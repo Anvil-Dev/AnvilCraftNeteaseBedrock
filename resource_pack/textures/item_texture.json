@@ -4,14 +4,29 @@
         "anvilcraft_anvil_hammer": {
             "textures": "textures/anvilcraft/item/anvil_hammer"
         },
+        "anvilcraft_circuit_board": {
+            "textures": "textures/anvilcraft/item/circuit_board"
+        },
+        "anvilcraft_copper_nugget": {
+            "textures": "textures/anvilcraft/item/copper_nugget"
+        },
         "anvilcraft_guide_book": {
             "textures": "textures/anvilcraft/item/guide_book"
+        },
+        "anvilcraft_hardend_resin": {
+            "textures": "textures/anvilcraft/item/hardend_resin"
         },
         "anvilcraft_magnet": {
             "textures": "textures/anvilcraft/item/magnet"
         },
         "anvilcraft_magnet_ingot": {
             "textures": "textures/anvilcraft/item/magnet_ingot"
+        },
+        "anvilcraft_resin": {
+            "textures": "textures/anvilcraft/item/resin"
+        },
+        "anvilcraft_wood_fiber": {
+            "textures": "textures/anvilcraft/item/wood_fiber"
         }
     },
     "texture_name": "atlas.items"

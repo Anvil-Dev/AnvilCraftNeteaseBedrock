@@ -6,11 +6,12 @@ from math import floor
 from random import random
 
 from anvilcraft_scripts.common.industry import (
-    CHAIN, CUTTERS, DEVOURER, MACHINES, PROTECTED, SUPPRESSED, columns,
+    CHAIN, CRATE, CUTTERS, DEVOURER, MACHINES, PROTECTED, SUPPRESSED, WIRE, columns,
 )
 from anvilcraft_scripts.common.logistics import COLLECTION_AREA, DIRECTIONS, offset
 from anvilcraft_scripts.common.magnets import STATE_EVENT
 from anvilcraft_scripts.server.inventory import Inventories
+from anvilcraft_scripts.server.wires import Wires
 
 
 class Automation(object):
@@ -23,6 +24,7 @@ class Automation(object):
         self.name = logistics._name
         self.busy = self.stations.busy
         self.system = self.stations._system
+        self.wires = Wires(self)
         self.moves = Inventories(self.factory, self.level, self.stations._log, "anvilcraft:descend_v1")
 
     def active(self, dim, pos, value):
@@ -33,6 +35,10 @@ class Automation(object):
         self.system.BroadcastToAllClient(STATE_EVENT, {"pos": list(pos), "dimensionId": dim, "lit": value})
 
     def powered(self, dim, pos, ignored):
+        for index, side in enumerate(DIRECTIONS):
+            target = offset(pos, side)
+            if index != ignored and self.name(dim, target) == WIRE and self.wires.signal(dim, target, index ^ 1):
+                return True
         redstone = self.factory.CreateRedStone(self.level)
         if not redstone.GetBlockPoweredState(pos, dim) and redstone.GetStrength(pos, dim) <= 0:
             return False
@@ -60,6 +66,16 @@ class Automation(object):
                 self.flow._refund_locked(dim, pos)
         finally:
             self.busy.remove((dim, pos))
+        if name == WIRE:
+            self.wires.tick(dim, pos)
+            return
+        if name == CRATE:
+            record = self.flow._record(dim, pos)
+            dispose = any(self.name(dim, offset(pos, side)) == "anvilcraft:void_matter_block" for side in DIRECTIONS)
+            if bool(record.get("dispose")) != dispose:
+                record.update(dispose=dispose, logistics=True)
+                self.stations.inventory.write(dim, pos, record)
+            return
         facing = self.flow._facing(dim, pos)
         signal = self.powered(dim, pos, facing)
         if data["hold"]:

@@ -1,0 +1,11 @@
+{
+    "format_version": "1.10",
+    "minecraft:item": {
+        "components": {
+            "minecraft:icon": "anvilcraft_hardend_resin"
+        },
+        "description": {
+            "identifier": "anvilcraft:hardend_resin"
+        }
+    }
+}

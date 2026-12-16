@@ -1,0 +1,28 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 2,
+            "item": "anvilcraft:crate"
+        },
+        "pattern": [
+            "AAA",
+            "ABA",
+            "AAA"
+        ],
+        "description": {
+            "identifier": "anvilcraft:crate"
+        },
+        "key": {
+            "A": {
+                "tag": "minecraft:planks"
+            },
+            "B": {
+                "item": "anvilcraft:resin"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

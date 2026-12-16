@@ -11,6 +11,7 @@ from anvilcraft_scripts.server.magnet_work import MagnetWork
 from anvilcraft_scripts.server.hand_magnet import HandMagnet
 from anvilcraft_scripts.server.hammer import Hammer
 from anvilcraft_scripts.server.automation import Automation
+from anvilcraft_scripts.server.machine_menu import MachineMenu
 from anvilcraft_scripts.server.logistics_work import LogisticsWork
 from anvilcraft_scripts.common.magnets import REQUEST_EVENT
 from anvilcraft_scripts.common.logistics import SPLITTER
@@ -75,6 +76,8 @@ class ImpactEvents(object):
         self._hand = HandMagnet(self._api, system, self._log, self._stations)
         self._logistics = LogisticsWork(self._api, self._log, self._stations, self._drop_work)
         self._automation = Automation(self._logistics)
+        self._menu = MachineMenu(self._automation)
+        system.ListenForEvent("AnvilCraft", "Visuals", "MachineAction", self._menu, self._menu.choose)
         self._hammer = Hammer(self._api, system, self._stations, self._logistics, self._process)
         for event, callback in (
             ("StartDestroyBlockServerEvent", self._hammer.hit),
@@ -107,7 +110,7 @@ class ImpactEvents(object):
         system.ListenForEvent("AnvilCraft", "Visuals", REQUEST_EVENT, self._magnets, self._magnets.request_visual)
 
     def _machine_use(self, args):
-        if self._hammer.use(args) or self._logistics.attach(args):
+        if self._hammer.use(args) or self._logistics.attach(args) or self._menu.use(args):
             return
         self._magnets.use(args)
         self._stations.use(args)
@@ -277,6 +280,10 @@ class ImpactEvents(object):
         self._hammer.advance(self._tick)
         self._logistics.advance(self._tick)
         self._automation.advance(self._tick)
+        if self._tick % 300 == 0:
+            for player, session in self._menu.sessions.items():
+                if session[1] <= self._tick:
+                    del self._menu.sessions[player]
         self._drop_work.tick(self._tick)
         self._block_work.tick(self._tick)
         for entity, fall in self._vanilla.items():

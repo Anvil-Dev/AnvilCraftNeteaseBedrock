@@ -16,7 +16,12 @@ from anvilcraft_scripts.common.logistics import (
     SIMPLE_FORMS, chute_item,
 )
 
+MATERIALS = (
+    ("wood_fiber", u"木纤维"), ("resin", u"树脂"), ("hardend_resin", u"硬化树脂"),
+    ("copper_nugget", u"铜粒"), ("circuit_board", u"电路板"),
+)
 BLOCKS = (
+    ("crate", u"板条箱"), ("redstone_wire", u"红石导线"),
     ("block_devourer", u"方块吞噬器"),
     ("overflow_chute", u"溢流溜槽"), ("item_splitter", u"物品分配器"),
     ("magnet_block", u"磁铁块"), ("hollow_magnet_block", u"空心磁铁块"),
@@ -32,6 +37,7 @@ BLOCKS = (
     ("simple_chute_tall", u"简易溜槽"), ("simple_chute_tall_down", u"简易溜槽"),
 )
 RECIPES = (
+    "crate", "redstone_wire", "copper_nugget", "circuit_board",
     "block_devourer",
     "overflow_chute", "item_splitter",
     "ferrite_core_magnet_block", "magnet", "anvil_hammer",
@@ -46,6 +52,13 @@ def main(upstream):
         resources = json.load(handle)
     names = [u"item.anvilcraft:magnet_ingot.name=磁铁锭", u"item.anvilcraft:magnet.name=手持磁铁",
              u"item.anvilcraft:anvil_hammer.name=铁砧锤"]
+    for name, title in MATERIALS:
+        identifier = "anvilcraft:" + name
+        names.append(u"item." + identifier + u".name=" + title)
+        write("behavior_pack/netease_items_beh/" + name + ".json", {
+            "format_version": "1.10", "minecraft:item": {
+                "description": {"identifier": identifier, "category": "items"},
+                "components": {"minecraft:max_stack_size": 64}}})
     for name, title in BLOCKS:
         identifier = "anvilcraft:" + name
         held = name.startswith("held_")
@@ -77,6 +90,17 @@ def main(upstream):
             else:
                 components["netease:on_entity_inside"] = {"send_python_event": True}
             components["netease:neighborchanged_sendto_script"] = {"value": True}
+        if name == "crate":
+            for key in ("netease:face_directional", "netease:on_entity_inside", "netease:redstone"):
+                components.pop(key, None)
+            components["minecraft:destroy_time"] = 2.0
+            components["minecraft:explosion_resistance"] = 3.0
+        if name == "redstone_wire":
+            components.pop("netease:on_entity_inside", None)
+            components["minecraft:destroy_time"] = 0.0
+            components["netease:solid"] = {"value": False}
+            components["netease:aabb"] = {"collision": {"min": [0, 0, 0], "max": [0, 0, 0]},
+                                        "clip": {"min": [0, 0, 0], "max": [1, 1, 0.125]}}
         if name == "block_devourer":
             components.pop("netease:on_entity_inside", None)
             components["minecraft:explosion_resistance"] = 1200
@@ -152,6 +176,11 @@ def main(upstream):
             original["key"]["B"] = {"item": "minecraft:skull", "data": 5}
         if name == "ferrite_core_magnet_block":
             original["key"]["B"] = {"item": "minecraft:iron_ingot"}
+        aliases = {"c:nuggets/copper": "anvilcraft:copper_nugget", "c:ingots/copper": "minecraft:copper_ingot",
+                   "c:dusts/redstone": "minecraft:redstone", "c:ingots/iron": "minecraft:iron_ingot"}
+        for key, value in original.get("key", {}).items():
+            if value.get("tag") in aliases:
+                original["key"][key] = {"item": aliases[value["tag"]]}
         if shaped:
             recipe.update(pattern=original["pattern"], key=original["key"])
         else:

@@ -8,7 +8,7 @@ from collections import Counter
 from anvilcraft_scripts.common.logistics import EJECTION_AREA
 from anvilcraft_scripts.server.inventory import Inventories
 from anvilcraft_scripts.common.drop_recipes import (
-    CAULDRON, Drop, RECIPES, in_recipe_area, match_drops, products, usable_platform,
+    CAULDRON, Drop, RECIPES, RESIN_COOKING, in_recipe_area, match_drops, products, usable_platform,
 )
 
 
@@ -272,7 +272,17 @@ class DropWork(object):
         self.load()
         self._busy.add(key)
         try:
-            batch = match_drops(platform, self._snapshot(platform, dim, pos))
+            drops = self._snapshot(platform, dim, pos)
+            batch = None
+            if platform == CAULDRON:
+                below = pos[0], pos[1] - 1, pos[2]
+                block = self._factory.CreateBlockInfo(self._level).GetBlockNew(below, dim) or {}
+                if block.get("name") == "minecraft:campfire":
+                    states = self._factory.CreateBlockState(self._level).GetBlockStates(below, dim) or {}
+                    if not states.get("extinguished", states.get("extinguished_bit", False)):
+                        batch = match_drops(platform, drops, (RESIN_COOKING,))
+            if not batch:
+                batch = match_drops(platform, drops)
             if batch and self._valid_platform(platform, dim, pos):
                 self._exchange(platform, dim, pos, tick, batch)
         finally:

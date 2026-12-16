@@ -1,0 +1,38 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "geometry": {
+                "material_0_0": "geometry.anvilcraft.redstone_wire.material_0_0",
+                "material_1_0": "geometry.anvilcraft.redstone_wire.material_1_0",
+                "material_2_0": "geometry.anvilcraft.redstone_wire.material_2_0",
+                "material_3_0": "geometry.anvilcraft.redstone_wire.material_3_0"
+            },
+            "identifier": "anvilcraft:redstone_wire",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "render_controllers": [
+                "controller.render.anvilcraft.redstone_wire.material_0",
+                "controller.render.anvilcraft.redstone_wire.material_1",
+                "controller.render.anvilcraft.redstone_wire.material_2",
+                "controller.render.anvilcraft.redstone_wire.material_3"
+            ],
+            "scripts": {
+                "initialize": [
+                    "variable.anvilcraft_port_0 = 0;",
+                    "variable.anvilcraft_port_1 = 0;",
+                    "variable.anvilcraft_port_2 = 0;",
+                    "variable.anvilcraft_port_3 = 0;",
+                    "variable.anvilcraft_lit = 0;"
+                ]
+            },
+            "textures": {
+                "material_0": "textures/anvilcraft/block/redstone_wire_dot",
+                "material_1": "textures/anvilcraft/block/redstone_wire_dot_overlay",
+                "material_2": "textures/anvilcraft/block/redstone_wire_line",
+                "material_3": "textures/anvilcraft/block/redstone_wire_line_overlay"
+            }
+        }
+    }
+}

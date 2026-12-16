@@ -4,7 +4,7 @@
 
 from collections import OrderedDict
 
-from anvilcraft_scripts.common.industry import ACTIVE_MODELS
+from anvilcraft_scripts.common.industry import ACTIVE_MODELS, WIRE
 from anvilcraft_scripts.common.logistics import CHUTE, OVERFLOW, PORT_FACES
 from anvilcraft_scripts.common.magnets import MAGNETS, REQUEST_EVENT, STATE_EVENT
 
@@ -34,7 +34,7 @@ class VisualEvents(object):
         return args["dimensionId"], (args["posX"], args["posY"], args["posZ"])
 
     def _load(self, args):
-        if args["blockName"] in (CHUTE, OVERFLOW) or args["blockName"] in MAGNETS + ACTIVE_MODELS:
+        if args["blockName"] in (CHUTE, OVERFLOW, WIRE) or args["blockName"] in MAGNETS + ACTIVE_MODELS:
             key = self._key(args)
             self._ports.pop(key, None)
             self._lit.pop(key, None)
@@ -59,6 +59,7 @@ class VisualEvents(object):
         if key in self._loaded:
             if "ports" in args:
                 self._ports[key] = args["ports"]
+                self._lit[key] = bool(args.get("lit"))
             else:
                 self._lit[key] = bool(args["lit"])
             self._refresh(key)
@@ -71,17 +72,20 @@ class VisualEvents(object):
         current = blocks.GetBlock(pos)
         if current is None:
             return
-        if current[0] == OVERFLOW:
+        if current[0] in (OVERFLOW, WIRE):
             if key not in self._ports:
                 self._request(key)
             elif current[1] in range(6):
                 mask = self._ports[key]
-                state = (current[1], mask)
+                state = (current[1], mask, self._lit.get(key))
                 if self._loaded[key] != state:
                     for index, face in enumerate(PORT_FACES[current[1]]):
                         value = float(bool(mask & (1 << face)))
                         if not blocks.SetBlockEntityMolangValue(pos, "variable.anvilcraft_port_%d" % index, value):
                             return
+                    if current[0] == WIRE and not blocks.SetBlockEntityMolangValue(
+                            pos, "variable.anvilcraft_lit", float(self._lit.get(key, False))):
+                        return
                     self._loaded[key] = state
             return
         if current[0] in MAGNETS + ACTIVE_MODELS:

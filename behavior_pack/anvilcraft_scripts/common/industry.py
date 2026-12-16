@@ -3,7 +3,10 @@
 """工业方块的类型、方向和采集区域。"""
 
 DEVOURER = "anvilcraft:block_devourer"
-MACHINES = (DEVOURER,)
+CRATE = "anvilcraft:crate"
+WIRE = "anvilcraft:redstone_wire"
+MACHINES = (DEVOURER, CRATE, WIRE)
+FIXED = (CRATE, WIRE)
 ACTIVE_MODELS = (DEVOURER,)
 CUTTERS = ("minecraft:stonecutter_block", "minecraft:stonecutter")
 CHAIN = ("minecraft:sand", "minecraft:red_sand", "minecraft:gravel")

@@ -43,6 +43,15 @@
         "anvilcraft_block_chute_top_directional": {
             "textures": "textures/anvilcraft/block/chute_top_directional"
         },
+        "anvilcraft_block_crate_bottom": {
+            "textures": "textures/anvilcraft/block/crate_bottom"
+        },
+        "anvilcraft_block_crate_side": {
+            "textures": "textures/anvilcraft/block/crate_side"
+        },
+        "anvilcraft_block_crate_top": {
+            "textures": "textures/anvilcraft/block/crate_top"
+        },
         "anvilcraft_block_damaged_anvil_top": {
             "textures": "textures/blocks/anvil_top_damaged_2"
         },
@@ -103,6 +112,21 @@
         "anvilcraft_block_processing_table_unpacking": {
             "textures": "textures/anvilcraft/block/processing_table_unpacking"
         },
+        "anvilcraft_block_red_cement": {
+            "textures": "textures/anvilcraft/block/red_cement"
+        },
+        "anvilcraft_block_redstone_wire_dot": {
+            "textures": "textures/anvilcraft/block/redstone_wire_dot"
+        },
+        "anvilcraft_block_redstone_wire_dot_overlay": {
+            "textures": "textures/anvilcraft/block/redstone_wire_dot_overlay"
+        },
+        "anvilcraft_block_redstone_wire_line": {
+            "textures": "textures/anvilcraft/block/redstone_wire_line"
+        },
+        "anvilcraft_block_redstone_wire_line_overlay": {
+            "textures": "textures/anvilcraft/block/redstone_wire_line_overlay"
+        },
         "anvilcraft_block_simple_chute": {
             "textures": "textures/anvilcraft/block/simple_chute"
         },
@@ -126,6 +150,9 @@
         },
         "anvilcraft_icon_chute": {
             "textures": "textures/anvilcraft/icons/chute"
+        },
+        "anvilcraft_icon_crate": {
+            "textures": "textures/anvilcraft/icons/crate"
         },
         "anvilcraft_icon_crushing_table": {
             "textures": "textures/anvilcraft/icons/crushing_table"
@@ -157,6 +184,9 @@
         "anvilcraft_icon_overflow_chute": {
             "textures": "textures/anvilcraft/icons/overflow_chute"
         },
+        "anvilcraft_icon_redstone_wire": {
+            "textures": "textures/anvilcraft/icons/redstone_wire"
+        },
         "anvilcraft_icon_sifting_table": {
             "textures": "textures/anvilcraft/icons/sifting_table"
         },
@@ -169,14 +199,29 @@
         "anvilcraft_item_anvil_hammer": {
             "textures": "textures/anvilcraft/item/anvil_hammer"
         },
+        "anvilcraft_item_circuit_board": {
+            "textures": "textures/anvilcraft/item/circuit_board"
+        },
+        "anvilcraft_item_copper_nugget": {
+            "textures": "textures/anvilcraft/item/copper_nugget"
+        },
         "anvilcraft_item_guide_book": {
             "textures": "textures/anvilcraft/item/guide_book"
+        },
+        "anvilcraft_item_hardend_resin": {
+            "textures": "textures/anvilcraft/item/hardend_resin"
         },
         "anvilcraft_item_magnet": {
             "textures": "textures/anvilcraft/item/magnet"
         },
         "anvilcraft_item_magnet_ingot": {
             "textures": "textures/anvilcraft/item/magnet_ingot"
+        },
+        "anvilcraft_item_resin": {
+            "textures": "textures/anvilcraft/item/resin"
+        },
+        "anvilcraft_item_wood_fiber": {
+            "textures": "textures/anvilcraft/item/wood_fiber"
         }
     },
     "texture_name": "atlas.terrain"

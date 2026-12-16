@@ -1,0 +1,27 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:circuit_board"
+        },
+        "pattern": [
+            "W",
+            "R"
+        ],
+        "description": {
+            "identifier": "anvilcraft:circuit_board"
+        },
+        "key": {
+            "R": {
+                "item": "anvilcraft:hardend_resin"
+            },
+            "W": {
+                "item": "anvilcraft:redstone_wire"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

@@ -29,6 +29,16 @@
         "sound": "metal",
         "textures": "anvilcraft_block_chute"
     },
+    "anvilcraft:crate": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_crate",
+            "destroyed_textures": "anvilcraft_block_crate_bottom",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:crate"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_crate_bottom"
+    },
     "anvilcraft:crushing_table": {
         "client_entity": {
             "block_icon": "anvilcraft_icon_crushing_table",
@@ -158,6 +168,16 @@
         },
         "sound": "metal",
         "textures": "anvilcraft_block_overflow_chute"
+    },
+    "anvilcraft:redstone_wire": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_redstone_wire",
+            "destroyed_textures": "anvilcraft_block_redstone_wire_line",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:redstone_wire"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_redstone_wire_line"
     },
     "anvilcraft:sifting_table": {
         "client_entity": {

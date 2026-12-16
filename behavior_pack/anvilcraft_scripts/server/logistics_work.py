@@ -4,7 +4,7 @@
 
 from copy import deepcopy
 
-from anvilcraft_scripts.common.industry import DEVOURER, MACHINES
+from anvilcraft_scripts.common.industry import CRATE, DEVOURER, MACHINES, WIRE
 from anvilcraft_scripts.common.drop_recipes import TABLES, item_name
 from anvilcraft_scripts.common.logistics import (
     CHUTES, COLLECTION_AREA, CONTAINERS, COOLDOWN_KEY, DIRECTIONS, EJECTION_AREA, LOGISTICS,
@@ -32,6 +32,7 @@ class LogisticsWork(object):
         self._forms = ChuteForms(api, log, stations, drop_work)
         self._ticked = {}
         self._changed = set()
+        self.wire_axes = {}
         self._item_changes = set()
         self._reported_items = set()
 
@@ -76,6 +77,12 @@ class LogisticsWork(object):
             args["cancel"] = True
             return
         facing = placement_facing(name, face, sneaking, look, neighbours)
+        if name == WIRE:
+            if neighbours[facing][0] in (WIRE, "minecraft:air", "minecraft:water", "minecraft:lava"):
+                args["cancel"] = True
+                return
+            axis = max(PORT_FACES[facing], key=lambda i: sum(a * b for a, b in zip(look, DIRECTIONS[i])))
+            self.wire_axes[dim, pos] = self._stations.tick + 10, axis
         desired = chute_form(chute_item(name), facing, neighbours) if facing is not None else None
         if desired is None:
             args["cancel"] = True
@@ -155,6 +162,10 @@ class LogisticsWork(object):
             contents.append(item if item and item.get("count", 0) > 0 else None)
         return name, contents
 
+    def volume(self, item):
+        maximum = self._stations.maximum(item)
+        return ((63 + maximum) // maximum) * item["count"]
+
     def _accept(self, record, name, item):
         if record.get("form_token"):
             return record["items"], 0
@@ -164,6 +175,14 @@ class LogisticsWork(object):
             payload = deepcopy(item)
             payload["count"] = min(item["count"], self._stations.maximum(item))
             return [payload] + record["items"], payload["count"]
+        if name == CRATE:
+            maximum = self._stations.maximum(item)
+            used = sum(self.volume(row) for row in record["items"])
+            fit = max(0, (2048 - used) // ((63 + maximum) // maximum))
+            contents, taken = insert(record["items"], dict(item, count=min(item["count"], fit)), 2048, maximum)
+            if record.get("dispose") and not item.get("eternal"):
+                taken = item["count"]
+            return contents, taken
         if name in (OVERFLOW, SPLITTER):
             return insert(record["items"], item, 1 if name == OVERFLOW else 16, self._stations.maximum(item))
         wanted = record.get("filter")
@@ -236,7 +255,7 @@ class LogisticsWork(object):
         source_name, target_name = self._name(dim, source), self._name(dim, target)
         if source_name not in LOGISTICS or (dim, target) in self._busy:
             return 0
-        if target_name == DEVOURER:
+        if target_name in (DEVOURER, WIRE):
             return 0
         if target_name in LOGISTICS:
             target_name = self._forms.update(dim, target)
@@ -320,6 +339,12 @@ class LogisticsWork(object):
         if (dim, source) in self._busy:
             return
         name = self._name(dim, source)
+        if name == CRATE:
+            self._busy.remove((dim, pos))
+            try:
+                return self._move(dim, source, pos)
+            finally:
+                self._busy.add((dim, pos))
         if name in (OVERFLOW, SPLITTER) + MACHINES:
             # 由上游主动分配，禁止下游抢走本应分给其他出口的份额。
             return
@@ -402,7 +427,7 @@ class LogisticsWork(object):
 
     def _container_at(self, dim, pos):
         name = self._name(dim, pos)
-        return (name in TABLES + LOGISTICS or name in CONTAINERS
+        return (name in TABLES + LOGISTICS and name not in (DEVOURER, WIRE) or name in CONTAINERS
                 or bool(name and name.endswith("_shulker_box")))
 
     def _clear_center(self, dim, pos):
@@ -487,16 +512,16 @@ class LogisticsWork(object):
             self._busy.remove(key)
             self._orphan(dim, pos)
 
-    def _withdraw(self, player, dim, pos, record):
+    def _withdraw(self, player, dim, pos, record, index=0, whole=False):
         if not record["items"] or self._factory.CreateGame(self._level).GetPlayerGameType(player) not in (0, 1):
             return
         key = dim, pos
         self._busy.add(key)
         try:
-            stack = record["items"][0]
-            take = stack["count"] if self._factory.CreatePlayer(player).isSneaking() else 1
+            stack = record["items"][index]
+            take = stack["count"] if whole or self._factory.CreatePlayer(player).isSneaking() else 1
             payload = dict(stack, count=take)
-            self._debit(record, SPLITTER, 0, take)
+            self._debit(record, SPLITTER, index, take)
             point = self._factory.CreatePos(player).GetFootPos()
             if point is None:
                 return
@@ -706,6 +731,15 @@ class LogisticsWork(object):
         self._drops.commit(dim, pos, remaining, [(point, item) for item in record["items"]])
 
     def advance(self, tick):
+        for key, (expiry, axis) in self.wire_axes.items():
+            if self._name(*key) == WIRE:
+                data = self._forms.entity_data(*key)
+                if data is not None:
+                    data["axis"] = axis
+                    del self.wire_axes[key]
+                    continue
+            if expiry < tick:
+                del self.wire_axes[key]
         for _ in range(min(16, len(self._changed))):
             dim, pos = self._changed.pop()
             self._forms.update(dim, pos)

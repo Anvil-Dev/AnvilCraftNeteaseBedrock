@@ -1,0 +1,57 @@
+# -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LGPL-3.0-or-later
+"""验证配方链、按堆叠折算的板条箱和跨格信号。"""
+
+import unittest
+from test_magnet_logistics import LogisticsFixture
+from anvilcraft_scripts.common.industry import CRATE, WIRE
+from anvilcraft_scripts.common.drop_recipes import CRUSH, Drop, match_drops, products
+
+
+class MaterialTests(LogisticsFixture, unittest.TestCase):
+    def test_log_makes_fibre_and_resin(self):
+        batch = match_drops(CRUSH, [Drop(0, self.pos, self.item("oak_log", 3))])
+        self.assertEqual({"anvilcraft:wood_fiber": 3, "anvilcraft:resin": 3},
+                         {item["newItemName"]: item["count"] for item in products(batch)})
+
+    def test_crate_volume_and_stale_selection(self):
+        self.cell(self.pos, CRATE)
+        self.record(self.pos, *([self.item("stone", 64)] * 31))
+        menu = self.events._menu
+        self.world.carried = self.item("iron_sword", 1)
+        menu.open("player", 0, self.pos, CRATE)
+        args = dict(playerId="player", token=self.world.messages[-1][2]["token"], index=0)
+        menu.choose(args)
+        self.assertFalse(self.world.carried)
+        self.world.carried = self.item("coal", 1)
+        menu.choose(args)
+        self.assertEqual(32, len(self.contents(self.pos)))
+        self.assertEqual(0, self.logistics._accept(self.logistics._record(0, self.pos), CRATE, self.world.carried)[1])
+
+    def test_disabled_wall_port_disconnects_in_both_update_orders(self):
+        wall = (1, 62, 0)
+        self.cell(self.pos, WIRE)
+        self.cell(wall, WIRE, aux=4)
+        self.cell((0, 62, 0), "minecraft:stone")
+        self.cell((-1, 63, 0), "minecraft:redstone_block")
+        self.world.power.add((0, (-1, 63, 0)))
+        data = self.world.GetBlockEntityData(0, wall)
+        self.tick(self.pos)
+        self.assertEqual(15, data["power"])
+        data["disabled"] = 2
+        for first, second in ((self.pos, wall), (wall, self.pos)):
+            self.tick(first)
+            self.events._automation.wires.tick(0, second)
+            self.assertEqual(0, data["power"])
+
+    def test_no_attenuation_and_removed_input(self):
+        for x in range(17):
+            self.cell((x, 63, 0), WIRE)
+            self.cell((x, 62, 0), "minecraft:stone")
+        self.cell((-1, 63, 0), "minecraft:redstone_block")
+        self.world.power.add((0, (-1, 63, 0)))
+        self.tick(self.pos)
+        self.assertEqual(15, self.world.block_data[0, (16, 63, 0)]["power"])
+        self.world.power.clear()
+        self.tick(self.pos)
+        self.assertEqual(0, self.world.block_data[0, (16, 63, 0)]["power"])

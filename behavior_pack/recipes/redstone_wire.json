@@ -1,0 +1,26 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 4,
+            "item": "anvilcraft:redstone_wire"
+        },
+        "pattern": [
+            "CRC"
+        ],
+        "description": {
+            "identifier": "anvilcraft:redstone_wire"
+        },
+        "key": {
+            "C": {
+                "item": "anvilcraft:copper_nugget"
+            },
+            "R": {
+                "item": "minecraft:redstone"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

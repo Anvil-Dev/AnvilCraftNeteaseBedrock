@@ -22,12 +22,20 @@ Recipe = namedtuple("Recipe", "source inputs outputs")
 Batch = namedtuple("Batch", "recipe times debits")
 
 
+LOGS = tuple("minecraft:" + name for name in ("log", "log2", "crimson_stem", "warped_stem",
+    "stripped_crimson_stem", "stripped_warped_stem", "crimson_hyphae", "warped_hyphae", "wood")) + tuple(
+    "minecraft:" + prefix + wood + suffix for prefix in ("", "stripped_")
+    for wood in ("oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak")
+    for suffix in ("_log", "_wood"))
+RESIN_COOKING = Recipe("fast_cooking/hardend_resin", ((("anvilcraft:resin",), 1),),
+                       (("anvilcraft:hardend_resin", 1),))
 RECIPES = {
     CAULDRON: tuple(Recipe(*row) for row in COMPRESS),
     TRAPDOOR: tuple(Recipe(*row) for row in UNPACK),
     SCAFFOLDING: tuple(Recipe(*row) for row in MESH),
     STAMP: tuple(Recipe(*row) for row in STAMPING),
-    CRUSH: tuple(Recipe(*row) for row in ITEM_CRUSH),
+    CRUSH: tuple(Recipe(*row) for row in ITEM_CRUSH) + (
+        Recipe("item_crush/wood_fiber", ((LOGS, 1),), (("anvilcraft:wood_fiber", 1), ("anvilcraft:resin", 1))),),
     SIFT: tuple(Recipe(*row) for row in MESH),
     UNPACKING: tuple(Recipe(*row) for row in UNPACK),
 }
@@ -88,7 +96,7 @@ def _empty_cart_data(tag):
     return True
 
 
-def match_drops(platform, drops):
+def match_drops(platform, drops, recipes=None):
     """一次落砧只选一种配方，最多处理上游默认的 64 份。"""
     # 只拆能确认未载货的矿车，保留带战利品表或未知库存格式的掉落物。
     drops = [drop for drop in drops if item_name(drop.item) not in
@@ -99,7 +107,7 @@ def match_drops(platform, drops):
     totals = Counter()
     for drop in drops:
         totals[item_name(drop.item)] += drop.item["count"]
-    for recipe in RECIPES[platform]:
+    for recipe in recipes if recipes is not None else RECIPES[platform]:
         times = min([64] + [sum(totals[name] for name in options) // count
                             for options, count in recipe.inputs])
         if not times:

@@ -12,10 +12,13 @@ from cStringIO import StringIO
 
 from PIL import Image
 from build_machine_assets import ROOT
+from build_logistics_assets import MATERIALS
 from java_models import JavaModels, geometry, resource_config
 from item_icons import render_icon
 
 MODELS = (
+    ("crate", "anvilcraft:block/crate"),
+    ("redstone_wire", "anvilcraft:block/redstone_wire_item"),
     ("block_devourer", "anvilcraft:block/block_devourer"),
     ("overflow_chute", "anvilcraft:block/overflow_chute_overflow"),
     ("item_splitter", "anvilcraft:block/item_splitter"),
@@ -96,6 +99,9 @@ def compile_assets(upstream, minecraft):
         variants = [(model, None)]
         head = None
         port = None
+        if name == "redstone_wire":
+            variants[0] = (models.read("anvilcraft:block/redstone_wire_dot"), [-90, 0, 0])
+            port = models.read("anvilcraft:block/redstone_wire_side")
         if name == "chute":
             variants.insert(0, (models.read("anvilcraft:block/chute"), [-90, 0, 0]))
         elif name == "overflow_chute":
@@ -131,7 +137,11 @@ def compile_assets(upstream, minecraft):
                     row["bones"].append(joint)
                 if port:
                     for side, angle in enumerate(([90, 0, 0], [-90, 0, 0], [0, 90, 0], [0, -90, 0])):
+                        if name == "redstone_wire":
+                            angle = [0, (180, 0, 90, -90)[side], 0]
                         joint = geometry(models, port, tex, identifier, sizes[tex], angle)["bones"][0]
+                        if name == "redstone_wire":
+                            joint["parent"] = "root"
                         joint["name"] = "port_%d" % side
                         row["bones"].append(joint)
                 geometry_rows.append(row)
@@ -147,6 +157,8 @@ def compile_assets(upstream, minecraft):
             if port:
                 renderer["part_visibility"] = [{"port_%d" % i: "variable.anvilcraft_port_%d" % i}
                                                for i in range(4)]
+            if name == "redstone_wire":
+                renderer["color"] = {"r": "variable.anvilcraft_lit ? 1 : 0.42", "g": 0.15, "b": 0.1, "a": 1}
             controllers[render_id] = renderer
             renderers.append(render_id)
         particle = models.texture(model, model["textures"]["particle"])
@@ -159,6 +171,8 @@ def compile_assets(upstream, minecraft):
             description["scripts"] = {"initialize": ["variable.anvilcraft_down = 1;"]}
         elif name.endswith("magnet_block") or name == "block_devourer":
             description["scripts"] = {"initialize": ["variable.anvilcraft_lit = 0;"]}
+        if name == "redstone_wire":
+            description["scripts"]["initialize"].append("variable.anvilcraft_lit = 0;")
         generated["resource_pack/entity/" + name + ".entity.json"] = encode({
             "format_version": "1.10.0", "minecraft:client_entity": {"description": description}})
         generated["resource_pack/models/entity/" + name + ".geo.json"] = encode({
@@ -182,7 +196,7 @@ def compile_assets(upstream, minecraft):
         generated["resource_pack/" + icon + ".png"] = render_icon(models, icon_model, images)
         terrain["anvilcraft_icon_" + name] = {"textures": icon}
     item_textures = {}
-    for name in ("magnet_ingot", "magnet", "anvil_hammer", "guide_book"):
+    for name in ("magnet_ingot", "magnet", "anvil_hammer", "guide_book") + tuple(n for n, _ in MATERIALS):
         tex = "anvilcraft:item/" + name
         item_textures["anvilcraft_" + name] = {"textures": texture(tex)}
         generated["resource_pack/netease_items_res/" + name + ".json"] = encode({

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """物流方块、输入区域与六个输出方向。"""
 
-from anvilcraft_scripts.common.industry import MACHINES
+from anvilcraft_scripts.common.industry import CRATE, MACHINES, WIRE
 
 CHUTE = "anvilcraft:chute"
 CHUTE_DOWN = "anvilcraft:chute_down"
@@ -80,6 +80,10 @@ def placement_facing(name, face, sneaking, look, neighbours):
         block, facing = neighbours[index]
         return block in PIPES and facing == direction
 
+    if name == CRATE:
+        return 0
+    if name == WIRE:
+        return face ^ 1
     if name in ORDINARY_CHUTES:
         facing = face if sneaking else face ^ 1
         if facing < 2:

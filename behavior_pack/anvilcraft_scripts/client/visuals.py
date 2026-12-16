@@ -18,9 +18,12 @@ class VisualsSystem(client_api.GetClientSystemCls()):
                                 ("PlayerTryDestroyBlockClientEvent", self._hit)):
             self.ListenForEvent(client_api.GetEngineNamespace(), client_api.GetEngineSystemName(),
                                 event, self, callback)
+        self.ListenForEvent("AnvilCraft", "Impact", "MachinePanel", self, self._panel)
         self.ListenForEvent("AnvilCraft", "Impact", "HammerWheel", self, self._wheel)
 
     def _register(self, args):
+        client_api.RegisterUI("AnvilCraft", "MachinePanel", "anvilcraft_scripts.client.machine_panel.MachinePanel",
+                              "anvilcraft_machines.menu")
         client_api.RegisterUI("AnvilCraft", "HammerWheel", "anvilcraft_scripts.client.hammer_wheel.HammerWheel",
                               "anvilcraft_hammer.wheel")
 
@@ -29,6 +32,9 @@ class VisualsSystem(client_api.GetClientSystemCls()):
         item = client_api.GetEngineCompFactory().CreateItem(player).GetCarriedItem() or {}
         if item.get("newItemName", item.get("itemName")) == "anvilcraft:anvil_hammer":
             args["cancel"] = True
+
+    def _panel(self, args):
+        client_api.PushScreen("AnvilCraft", "MachinePanel", args)
 
     def _wheel(self, args):
         client_api.PushScreen("AnvilCraft", "HammerWheel", args)

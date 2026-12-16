@@ -1,5 +1,6 @@
 {
     "ui_defs": [
-        "ui/anvilcraft_hammer.json"
+        "ui/anvilcraft_hammer.json",
+        "ui/anvilcraft_machines.json"
     ]
 }
