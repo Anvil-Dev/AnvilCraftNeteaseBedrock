@@ -177,6 +177,41 @@ class SimpleChuteTests(unittest.TestCase):
             else:
                 self.assertIn(self.item("gold_ingot", 7), [drop.item for drop in self.world.drops.values()])
 
+    def test_ordinary_reconnect_cancels_spill_and_restores_empty_first_slot(self):
+        self.cell(self.pos, SIMPLE_DOWN)
+        self.cell((0, 62, 0), "minecraft:stone")
+        original = [self.item(), self.item("gold_ingot", 7)]
+        self.record(original, simple_first=False)
+        self.world.refuse_cells.add((0, self.pos))
+        self.frame()
+        self.cell(self.above, CHUTE_DOWN)
+        self.world.refuse_cells.clear()
+        self.bind()
+        self.frame()
+        self.assertFalse(self.world.drops)
+        self.assertEqual(original, self.items())
+        self.assertFalse(self.inventory.get(0, self.pos)["simple_first"])
+        self.assertEqual(SIMPLE_TALL_DOWN, self.world.cells[0, self.pos])
+
+    def test_canceled_simplification_restores_filter_and_contents_after_reload(self):
+        for name in (CHUTE, MAGNETIC_CHUTE):
+            self.world = Factory()
+            self.bind()
+            self.cell(self.pos, name, 5)
+            self.cell((1, 63, 0), "minecraft:stone")
+            self.cell((-1, 63, 0), MAGNETIC_CHUTE, 5)
+            self.record([self.item(), self.item("gold_ingot", 7)], filter=["minecraft:diamond", 0])
+            self.world.refuse_cells.add((0, self.pos))
+            self.frame()
+            self.cell((-1, 63, 0), "minecraft:air")
+            self.world.refuse_cells.clear()
+            self.bind()
+            self.frame()
+            self.assertEqual(name, self.world.cells[0, self.pos])
+            self.assertEqual(["minecraft:diamond", 0], self.inventory.get(0, self.pos).get("filter"))
+            self.assertEqual([self.item(), self.item("gold_ingot", 7)], self.items())
+            self.assertFalse(self.world.drops)
+
     def test_magnetic_input_restored_before_retry_cancels_spill(self):
         self.cell(self.pos, SIMPLE_MAGNETIC, 5)
         self.cell((1, 63, 0), "minecraft:stone")

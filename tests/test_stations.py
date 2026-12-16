@@ -260,6 +260,30 @@ class StationTests(unittest.TestCase):
         self.assertEqual(3, self.outputs("minecraft:gold_ingot")[0]["count"])
         self.assertEqual(8, self.outputs("minecraft:iron_ingot")[0]["count"])
 
+    def test_conversion_uses_water_layer_after_hand_change(self):
+        water = {"name": "minecraft:water", "aux": 0}
+        for removing in (True, False):
+            self.setUp()
+            self.held("grindstone", 2)
+            if removing:
+                self.world.liquids[0, self.pos] = water
+            replace = self.world.SpawnItemToPlayerCarried
+            def change_water(item, player):
+                if removing:
+                    self.world.liquids.clear()
+                else:
+                    self.world.liquids[0, self.pos] = water
+                return replace(item, player)
+            setter = self.world.SetBlockNew
+            def clear_water(*args):
+                self.world.liquids.clear()
+                return setter(*args)
+            self.world.SetBlockNew = clear_water
+            self.world.SpawnItemToPlayerCarried = change_water
+            self.use(2)
+            self.assertEqual(CRUSH, self.world.cells[0, self.pos])
+            self.assertEqual(None if removing else water, self.world.GetLiquidBlock(self.pos, 0))
+
     def test_conversion_revalidates_after_hand_debit_and_defers_water_recovery(self):
         self.held("grindstone", 2)
         original = self.world.SpawnItemToPlayerCarried

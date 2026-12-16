@@ -7,7 +7,7 @@ from random import getrandbits
 
 from anvilcraft_scripts.common.logistics import (
     CHUTES, COOLDOWN_KEY, DIRECTIONS, FIXED_DOWN, FIXED_UP, FULL_MAGNETIC_CHUTES, LOGISTICS,
-    ORDINARY_CHUTES, SIMPLE_FORMS, SIMPLE_MAGNETIC_CHUTES, chute_form, offset,
+    ORDINARY_CHUTES, SIMPLE_FORMS, chute_form, offset,
 )
 from anvilcraft_scripts.server.inventory import Inventories, stack_equal
 
@@ -138,21 +138,6 @@ class ChuteForms(object):
             current = self.block(dim, pos)
             if current is None:
                 return False
-        if (current == before and before["name"] in SIMPLE_MAGNETIC_CHUTES
-                and after["name"] in FULL_MAGNETIC_CHUTES and not record.get("phase")):
-            # 区块重载或写方块失败后，入口可能已恢复。发放前允许撤销预留。
-            neighbours = self.neighbours(dim, pos)
-            if neighbours is None:
-                return False
-            facing = self.facing(dim, pos, before["name"])
-            if chute_form(before["name"], facing, neighbours)[0] in SIMPLE_MAGNETIC_CHUTES:
-                if spilling and inventory.get("form_token") == record["token"]:
-                    inventory["items"] = record["original"]
-                    inventory["simple_first"] = record["simple_first"]
-                    del inventory["form_token"]
-                    if not self._inventory.write(dim, pos, inventory):
-                        return False
-                return self._data.write(dim, pos, None)
         if current == record["before"]:
             if after["name"] in SIMPLE_FORMS:
                 liquid = blocks.GetLiquidBlock(pos, dim)
@@ -166,6 +151,27 @@ class ChuteForms(object):
                         return False
                     if self.block(dim, pos) != before or blocks.GetLiquidBlock(pos, dim) != liquid:
                         return False
+            # 重试及同步保存回调都可能改变入口。只在原形态仍在且尚未发放时撤销预留。
+            neighbours = self.neighbours(dim, pos)
+            if neighbours is None:
+                return False
+            facing = record.get("facing")
+            if facing is None:
+                facing = self.facing(dim, pos, before["name"])
+            desired = chute_form(before["name"], facing, neighbours)
+            if desired != (after["name"], after["aux"]) and not record.get("phase"):
+                if spilling and inventory.get("form_token") == record["token"]:
+                    inventory["items"] = record["original"]
+                    del inventory["form_token"]
+                if before["name"] in SIMPLE_FORMS:
+                    inventory["simple_first"] = record.get("simple_first", bool(inventory["items"]))
+                else:
+                    inventory.pop("simple_first", None)
+                    if "filter" in record:
+                        inventory["filter"] = record["filter"]
+                if not self._inventory.write(dim, pos, inventory):
+                    return False
+                return self._data.write(dim, pos, None)
             blocks.SetBlockNew(pos, record["after"], 0, dim)
             current = self.block(dim, pos)
             if current == record["before"] or current is None:
@@ -232,8 +238,8 @@ class ChuteForms(object):
             desired = chute_form(name, facing, neighbours)
             if desired is None:
                 return name
-            target, facing = desired
-            after = {"name": target, "aux": facing}
+            target, aux = desired
+            after = {"name": target, "aux": aux}
             if block == after:
                 return name
             inventory = self._inventory.get(dim, pos)
@@ -244,12 +250,14 @@ class ChuteForms(object):
                 return None
             changed_kind = (name in SIMPLE_FORMS) != (target in SIMPLE_FORMS)
             cooldown = 0 if changed_kind else data[COOLDOWN_KEY] or 0
-            record = {"items": [], "before": block, "after": after, "cooldown": cooldown}
+            record = {"items": [], "before": block, "after": after, "cooldown": cooldown, "facing": facing}
+            for field in ("simple_first", "filter"):
+                if field in inventory:
+                    record[field] = inventory[field]
             if name in SIMPLE_FORMS and target in FULL_MAGNETIC_CHUTES and inventory["items"]:
                 # 简易磁力溜槽拆除时逐槽掉落，普通溜槽才转入一叠。
                 original = deepcopy(inventory["items"])
-                record.update(original=original, kept=[], spill=original, token="%032x" % getrandbits(128),
-                              simple_first=inventory.get("simple_first", True))
+                record.update(original=original, kept=[], spill=original, token="%032x" % getrandbits(128))
             elif name in SIMPLE_FORMS and target in CHUTES and inventory["items"]:
                 original = deepcopy(inventory["items"])
                 first = deepcopy(original[0])

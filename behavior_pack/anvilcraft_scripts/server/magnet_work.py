@@ -154,10 +154,13 @@ class MagnetWork(object):
         if record["phase"] == "placing":
             current = self._block(dim, target)
             if current != held:
-                if not self._path_clear(dim, pos, record, held):
+                magnet = self._block(dim, pos)
+                if not current or not magnet:
                     return
-                if not current or current["name"] not in PASSABLE:
+                if magnet["name"] not in MAGNETS or current["name"] not in PASSABLE:
                     self._refund(dim, pos, record)
+                    return
+                if not self._path_clear(dim, pos, record, held):
                     return
                 if not self._put(dim, target, held):
                     return

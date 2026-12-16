@@ -445,6 +445,23 @@ class MechanismTests(unittest.TestCase):
         self.tick(self.magnet, 4)
         self.assertEqual(HELD["minecraft:anvil"], self.world.cells[0, (0, 67, 0)])
 
+    def test_removed_magnet_refunds_once_when_held_position_is_blocked(self):
+        self.cell(self.magnet, MAGNETS[0])
+        source, held = (0, 64, 0), (0, 67, 0)
+        self.cell(source, "minecraft:chipped_anvil", aux=2)
+        self.world.refuse_cells.add((0, held))
+        self.tick(self.magnet)
+        self.world.refuse_cells.clear()
+        self.cell(held, "minecraft:stone")
+        self.cell(self.magnet, "minecraft:air")
+        self.bind()
+        self.magnets.advance(30)
+        self.bind()
+        self.magnets.advance(60)
+        self.assertEqual("minecraft:stone", self.world.cells[0, held])
+        self.assertEqual([2], [d.item["newAuxValue"] for d in self.dropped("chipped_anvil")])
+        self.assertNotIn("phase", self.magnets._data.get(0, self.magnet))
+
     def test_failed_held_placement_does_not_block_powered_appearance(self):
         self.cell(self.magnet, MAGNETS[0])
         self.cell((0, 64, 0), "minecraft:anvil")

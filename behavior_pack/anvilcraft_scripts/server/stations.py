@@ -89,15 +89,21 @@ class Stations(object):
             blocks = self.factory.CreateBlockInfo(self.level)
             current = blocks.GetLiquidBlock(pos, dim)
             block = blocks.GetBlockNew(pos, dim) or {}
-            if block.get("name") == "minecraft:air":
+            if (block.get("name") == record.get("liquid_source", "")
+                    or (current and current.get("name") != "minecraft:air" and current != liquid)):
+                # 改装尚未写入或其他操作已替换水层，旧快照不再适用。
+                restored = True
+            elif block.get("name") == "minecraft:air":
                 restored = blocks.SetBlockNew(pos, liquid, 0, dim)
             elif block.get("name") == liquid.get("name"):
                 restored = True
             else:
                 restored = current == liquid or (block.get("name") in TABLES and
-                                                 blocks.SetLiquidBlock(pos, liquid, dim))
+                                                 blocks.SetLiquidBlock(pos, liquid, dim) and
+                                                 blocks.GetLiquidBlock(pos, dim) == liquid)
             if restored:
                 del record["liquid"]
+                record.pop("liquid_source", None)
                 self.inventory.write(dim, pos, record)
 
     def absorb(self, dim, pos, name):
@@ -176,20 +182,22 @@ class Stations(object):
         if target == name:
             return
         blocks = self.factory.CreateBlockInfo(self.level)
-        liquid = blocks.GetLiquidBlock(pos, dim)
-        if liquid and liquid.get("name") != "minecraft:air":
-            record = self.inventory.get(dim, pos)
-            if record.get("transfer") or record.get("form_token"):
-                return
-            record["liquid"] = liquid
-            if not self.inventory.write(dim, pos, record):
-                return
         if not self.replace_carried(player, item, 1):
             return
         unchanged = self._name(dim, pos) == name
         if unchanged:
-            blocks.SetBlockNew(pos, {"name": target, "aux": 0}, 0, dim)
+            # 扣除附件会触发背包回调，按回调结束后的水层准备改装。
+            liquid = blocks.GetLiquidBlock(pos, dim)
+            if liquid and liquid.get("name") != "minecraft:air":
+                record = self.inventory.get(dim, pos)
+                record["liquid"] = liquid
+                record["liquid_source"] = name
+                unchanged = (self.inventory.write(dim, pos, record) and self._name(dim, pos) == name
+                             and blocks.GetLiquidBlock(pos, dim) == liquid)
+            if unchanged:
+                blocks.SetBlockNew(pos, {"name": target, "aux": 0}, 0, dim)
         if not unchanged or self._name(dim, pos) != target:
+            self._restore_liquid(dim, pos)
             refund = deepcopy(item)
             refund["count"] = 1
             self.send(dim, self.factory.CreatePos(player).GetFootPos(), [refund])
