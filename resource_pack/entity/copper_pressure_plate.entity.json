@@ -1,0 +1,20 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "geometry": {
+                "material_0_0": "geometry.anvilcraft.copper_pressure_plate.material_0_0"
+            },
+            "identifier": "anvilcraft:copper_pressure_plate",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "render_controllers": [
+                "controller.render.anvilcraft.copper_pressure_plate.material_0"
+            ],
+            "textures": {
+                "material_0": "textures/blocks/copper_block"
+            }
+        }
+    }
+}

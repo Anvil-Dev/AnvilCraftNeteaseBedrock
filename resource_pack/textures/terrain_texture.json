@@ -67,6 +67,30 @@
         "anvilcraft_block_block_placer_top_on": {
             "textures": "textures/anvilcraft/block/block_placer_top_on"
         },
+        "anvilcraft_block_charge_collector_bottom": {
+            "textures": "textures/anvilcraft/block/charge_collector_bottom"
+        },
+        "anvilcraft_block_charge_collector_head": {
+            "textures": "textures/anvilcraft/block/charge_collector_head"
+        },
+        "anvilcraft_block_charge_collector_side": {
+            "textures": "textures/anvilcraft/block/charge_collector_side"
+        },
+        "anvilcraft_block_charge_collector_top": {
+            "textures": "textures/anvilcraft/block/charge_collector_top"
+        },
+        "anvilcraft_block_charger": {
+            "textures": "textures/anvilcraft/block/charger"
+        },
+        "anvilcraft_block_charger_bottom": {
+            "textures": "textures/anvilcraft/block/charger_bottom"
+        },
+        "anvilcraft_block_charger_overload": {
+            "textures": "textures/anvilcraft/block/charger_overload"
+        },
+        "anvilcraft_block_charger_top": {
+            "textures": "textures/anvilcraft/block/charger_top"
+        },
         "anvilcraft_block_chipped_anvil_top": {
             "textures": "textures/blocks/anvil_top_damaged_1"
         },
@@ -81,6 +105,9 @@
         },
         "anvilcraft_block_chute_top_directional": {
             "textures": "textures/anvilcraft/block/chute_top_directional"
+        },
+        "anvilcraft_block_copper_block": {
+            "textures": "textures/blocks/copper_block"
         },
         "anvilcraft_block_crab_claw": {
             "textures": "textures/anvilcraft/block/crab_claw"
@@ -109,6 +136,18 @@
         "anvilcraft_block_crate_top": {
             "textures": "textures/anvilcraft/block/crate_top"
         },
+        "anvilcraft_block_creative_generator_bottom": {
+            "textures": "textures/anvilcraft/block/creative_generator_bottom"
+        },
+        "anvilcraft_block_creative_generator_head": {
+            "textures": "textures/anvilcraft/block/creative_generator_head"
+        },
+        "anvilcraft_block_creative_generator_side": {
+            "textures": "textures/anvilcraft/block/creative_generator_side"
+        },
+        "anvilcraft_block_creative_generator_top": {
+            "textures": "textures/anvilcraft/block/creative_generator_top"
+        },
         "anvilcraft_block_damaged_anvil_top": {
             "textures": "textures/blocks/anvil_top_damaged_2"
         },
@@ -120,6 +159,12 @@
         },
         "anvilcraft_block_demagnetized_magnet_block_top": {
             "textures": "textures/anvilcraft/block/demagnetized_magnet_block_top"
+        },
+        "anvilcraft_block_discharger": {
+            "textures": "textures/anvilcraft/block/discharger"
+        },
+        "anvilcraft_block_discharger_overload": {
+            "textures": "textures/anvilcraft/block/discharger_overload"
         },
         "anvilcraft_block_iron_block": {
             "textures": "textures/blocks/iron_block"
@@ -157,8 +202,17 @@
         "anvilcraft_block_magnetic_chute_side": {
             "textures": "textures/anvilcraft/block/magnetic_chute_side"
         },
+        "anvilcraft_block_magnetoelectric_core": {
+            "textures": "textures/anvilcraft/block/magnetoelectric_core"
+        },
         "anvilcraft_block_overflow_chute": {
             "textures": "textures/anvilcraft/block/overflow_chute"
+        },
+        "anvilcraft_block_piezoelectric_crystal": {
+            "textures": "textures/anvilcraft/block/piezoelectric_crystal"
+        },
+        "anvilcraft_block_piezoelectric_crystal_top": {
+            "textures": "textures/anvilcraft/block/piezoelectric_crystal_top"
         },
         "anvilcraft_block_processing_table_bottom": {
             "textures": "textures/anvilcraft/block/processing_table_bottom"
@@ -226,6 +280,18 @@
         "anvilcraft_block_simple_magnetic_chute": {
             "textures": "textures/anvilcraft/block/simple_magnetic_chute"
         },
+        "anvilcraft_block_transmission_pole_base": {
+            "textures": "textures/anvilcraft/block/transmission_pole_base"
+        },
+        "anvilcraft_block_transmission_pole_bottom": {
+            "textures": "textures/anvilcraft/block/transmission_pole_bottom"
+        },
+        "anvilcraft_block_transmission_pole_head": {
+            "textures": "textures/anvilcraft/block/transmission_pole_head"
+        },
+        "anvilcraft_block_transmission_pole_head_overload": {
+            "textures": "textures/anvilcraft/block/transmission_pole_head_overload"
+        },
         "anvilcraft_entity_magnetized_node": {
             "textures": "textures/anvilcraft/entity/magnetized_node"
         },
@@ -238,8 +304,17 @@
         "anvilcraft_icon_block_placer": {
             "textures": "textures/anvilcraft/icons/block_placer"
         },
+        "anvilcraft_icon_charge_collector": {
+            "textures": "textures/anvilcraft/icons/charge_collector"
+        },
+        "anvilcraft_icon_charger": {
+            "textures": "textures/anvilcraft/icons/charger"
+        },
         "anvilcraft_icon_chute": {
             "textures": "textures/anvilcraft/icons/chute"
+        },
+        "anvilcraft_icon_copper_pressure_plate": {
+            "textures": "textures/anvilcraft/icons/copper_pressure_plate"
         },
         "anvilcraft_icon_crab_trap": {
             "textures": "textures/anvilcraft/icons/crab_trap"
@@ -247,8 +322,14 @@
         "anvilcraft_icon_crate": {
             "textures": "textures/anvilcraft/icons/crate"
         },
+        "anvilcraft_icon_creative_generator": {
+            "textures": "textures/anvilcraft/icons/creative_generator"
+        },
         "anvilcraft_icon_crushing_table": {
             "textures": "textures/anvilcraft/icons/crushing_table"
+        },
+        "anvilcraft_icon_discharger": {
+            "textures": "textures/anvilcraft/icons/discharger"
         },
         "anvilcraft_icon_ferrite_core_magnet_block": {
             "textures": "textures/anvilcraft/icons/ferrite_core_magnet_block"
@@ -277,8 +358,14 @@
         "anvilcraft_icon_magnetic_chute": {
             "textures": "textures/anvilcraft/icons/magnetic_chute"
         },
+        "anvilcraft_icon_magnetoelectric_core": {
+            "textures": "textures/anvilcraft/icons/magnetoelectric_core"
+        },
         "anvilcraft_icon_overflow_chute": {
             "textures": "textures/anvilcraft/icons/overflow_chute"
+        },
+        "anvilcraft_icon_piezoelectric_crystal": {
+            "textures": "textures/anvilcraft/icons/piezoelectric_crystal"
         },
         "anvilcraft_icon_pulse_generator": {
             "textures": "textures/anvilcraft/icons/pulse_generator"
@@ -292,11 +379,20 @@
         "anvilcraft_icon_stamping_platform": {
             "textures": "textures/anvilcraft/icons/stamping_platform"
         },
+        "anvilcraft_icon_transmission_pole": {
+            "textures": "textures/anvilcraft/icons/transmission_pole"
+        },
         "anvilcraft_icon_unpacking_table": {
             "textures": "textures/anvilcraft/icons/unpacking_table"
         },
         "anvilcraft_item_anvil_hammer": {
             "textures": "textures/anvilcraft/item/anvil_hammer"
+        },
+        "anvilcraft_item_capacitor": {
+            "textures": "textures/anvilcraft/item/capacitor"
+        },
+        "anvilcraft_item_capacitor_empty": {
+            "textures": "textures/anvilcraft/item/capacitor_empty"
         },
         "anvilcraft_item_circuit_board": {
             "textures": "textures/anvilcraft/item/circuit_board"

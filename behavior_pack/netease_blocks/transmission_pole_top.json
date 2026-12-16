@@ -1,0 +1,90 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:block": {
+        "description": {
+            "category": "none",
+            "identifier": "anvilcraft:transmission_pole_top"
+        },
+        "components": {
+            "netease:block_entity": {
+                "tick": true,
+                "movable": false
+            },
+            "netease:aabb": {
+                "collision": [
+                    {
+                        "max": [
+                            0.625,
+                            0.3125,
+                            0.625
+                        ],
+                        "min": [
+                            0.375,
+                            0.0,
+                            0.375
+                        ]
+                    },
+                    {
+                        "max": [
+                            0.8125,
+                            1.0,
+                            0.8125
+                        ],
+                        "min": [
+                            0.1875,
+                            0.3125,
+                            0.1875
+                        ]
+                    }
+                ],
+                "clip": [
+                    {
+                        "max": [
+                            0.625,
+                            0.3125,
+                            0.625
+                        ],
+                        "min": [
+                            0.375,
+                            0.0,
+                            0.375
+                        ]
+                    },
+                    {
+                        "max": [
+                            0.8125,
+                            1.0,
+                            0.8125
+                        ],
+                        "min": [
+                            0.1875,
+                            0.3125,
+                            0.1875
+                        ]
+                    }
+                ]
+            },
+            "netease:tier": {
+                "digger": "pickaxe",
+                "destroy_special": true,
+                "level": 1
+            },
+            "netease:solid": {
+                "value": false
+            },
+            "netease:neighborchanged_sendto_script": {
+                "value": true
+            },
+            "minecraft:block_light_absorption": 0,
+            "netease:listen_block_remove": {
+                "value": true
+            },
+            "minecraft:loot": "loot_tables/blocks/transmission_pole_top.json",
+            "minecraft:explosion_resistance": 6.0,
+            "minecraft:destroy_time": 5.0,
+            "netease:redstone": {
+                "type": "consumer"
+            }
+        }
+    }
+}

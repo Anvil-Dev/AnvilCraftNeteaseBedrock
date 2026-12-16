@@ -131,6 +131,7 @@ class ImpactEvents(object):
         self._logistics.block_tick(args)
 
     def _machine_remove(self, args):
+        self._automation.grid.remove(args)
         self._stations.remove(args)
         self._magnets.remove(args)
         self._logistics.remove(args)
@@ -317,6 +318,7 @@ class ImpactEvents(object):
     def _unload(self, args):
         dimension = args["dimension"]
         chunk = (args["chunkPosX"], args["chunkPosZ"])
+        self._automation.grid.net.unload(dimension, chunk[0], chunk[1])
         entities = set(str(entity) for entity in args["entities"] or ())
         for entity, fall in self._vanilla.items():
             if fall.dimension != dimension:

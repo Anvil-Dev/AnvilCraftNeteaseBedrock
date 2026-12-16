@@ -1,0 +1,28 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:capacitor_empty"
+        },
+        "pattern": [
+            "A",
+            "B",
+            "A"
+        ],
+        "description": {
+            "identifier": "anvilcraft:capacitor_empty"
+        },
+        "key": {
+            "A": {
+                "item": "anvilcraft:copper_pressure_plate"
+            },
+            "B": {
+                "item": "anvilcraft:resin"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

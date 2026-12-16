@@ -6,7 +6,7 @@ import json
 from random import getrandbits
 
 from anvilcraft_scripts.common.drop_recipes import item_name
-from anvilcraft_scripts.common.industry import COMPARE, CONTROLS, CRATE, DETECTOR, FILTER, PULSE, TRAP, WIRE
+from anvilcraft_scripts.common.industry import CELLS, CHARGER, COMPARE, CONTROLS, CRATE, FILTER, POWER, PULSE, TRAP, WIRE
 from anvilcraft_scripts.server.placement import harvest
 from anvilcraft_scripts.common.signals import content, sample
 from anvilcraft_scripts.common.logistics import DIRECTIONS, PORT_FACES, offset
@@ -27,7 +27,7 @@ class MachineMenu(object):
 
     def use(self, args):
         name = args["blockName"]
-        if args.get("cancel") or name not in (CRATE, TRAP, WIRE) + CONTROLS:
+        if args.get("cancel") or name not in (CRATE, POWER, TRAP, WIRE) + CONTROLS + CELLS:
             return False
         player, dim = args["playerId"], args["dimensionId"]
         pos = args["x"], args["y"], args["z"]
@@ -75,7 +75,7 @@ class MachineMenu(object):
         record = self.flow._record(dim, pos)
         if record.get("transfer"):
             return
-        if name in CONTROLS:
+        if name in CONTROLS + (POWER,):
             title, rows = self.controls(player, name, record.get("config", {}))
             self.present(player, dim, pos, name, title, rows, page, record)
             return
@@ -84,6 +84,10 @@ class MachineMenu(object):
         rows = [(u"存入手持物品", "deposit", 0)]
         rows.extend((u"取出 %s × %d" % (item_name(row).split(":")[-1], row["count"]), "take", i)
                     for i, row in enumerate(stacks))
+        if name in CELLS:
+            title = (u"充电器" if name == CHARGER else u"放电器") + u"  %d / 1200" % record.get("progress", 0)
+            if record.get("progress"):
+                rows = []
         self.present(player, dim, pos, name, title, rows, page, record)
 
     def present(self, player, dim, pos, name, title, rows, page, snapshot):
@@ -119,7 +123,7 @@ class MachineMenu(object):
         if action == "page":
             page = value
         elif record == previous:
-            if name in CONTROLS:
+            if name in CONTROLS + (POWER,):
                 self.configure(dim, pos, record, action, value)
             elif action == "deposit":
                 self.deposit(player, dim, pos, name, record)
@@ -137,6 +141,9 @@ class MachineMenu(object):
                 yield item
 
     def controls(self, player, name, config):
+        if name == POWER:
+            return u"创造发电机   %d" % config.get("supply", 8192), [
+                (u"调整功率 %+d" % value, "supply", value) for value in (-1, 1, -64, 64, -8192, 8192)]
         if name == COMPARE:
             return u"方块比较器", [(u"精确比较" if config.get("precise") else u"仅比较类型", "precise", None),
                                       (u"切换比较轴", "axis", None)]
@@ -160,7 +167,9 @@ class MachineMenu(object):
 
     def configure(self, dim, pos, record, key, value):
         config = record.setdefault("config", {})
-        if key == "remove":
+        if key == "supply":
+            config[key] = max(-65536, min(65536, config.get(key, 8192) + value))
+        elif key == "remove":
             config["samples"].pop(value)
         elif key == "add":
             config.setdefault("samples", []).append(value)

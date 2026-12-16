@@ -1,0 +1,66 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:block": {
+        "description": {
+            "category": "construction",
+            "identifier": "anvilcraft:copper_pressure_plate"
+        },
+        "components": {
+            "netease:block_entity": {
+                "tick": true,
+                "movable": false
+            },
+            "netease:aabb": {
+                "collision": [
+                    {
+                        "max": [
+                            0.9375,
+                            0.0625,
+                            0.9375
+                        ],
+                        "min": [
+                            0.0625,
+                            0.0,
+                            0.0625
+                        ]
+                    }
+                ],
+                "clip": [
+                    {
+                        "max": [
+                            0.9375,
+                            0.0625,
+                            0.9375
+                        ],
+                        "min": [
+                            0.0625,
+                            0.0,
+                            0.0625
+                        ]
+                    }
+                ]
+            },
+            "netease:tier": {
+                "digger": "pickaxe",
+                "destroy_special": true,
+                "level": 1
+            },
+            "netease:solid": {
+                "value": false
+            },
+            "netease:neighborchanged_sendto_script": {
+                "value": true
+            },
+            "minecraft:block_light_absorption": 0,
+            "netease:listen_block_remove": {
+                "value": true
+            },
+            "minecraft:loot": "loot_tables/blocks/copper_pressure_plate.json",
+            "minecraft:explosion_resistance": 6.0,
+            "minecraft:destroy_time": 5.0,
+            "netease:redstone": {
+                "type": "consumer"
+            }
+        }
+    }
+}

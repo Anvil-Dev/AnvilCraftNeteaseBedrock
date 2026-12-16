@@ -18,6 +18,16 @@ from item_icons import render_icon
 
 SWITCH_MODELS = ("block_placer", "block_devourer", "pulse_generator", "item_detector", "block_comparator")
 MODELS = (
+    ("magnetoelectric_core", "anvilcraft:block/magnetoelectric_core"),
+    ("creative_generator", "anvilcraft:block/creative_generator"),
+    ("charge_collector", "anvilcraft:block/charge_collector"),
+    ("piezoelectric_crystal", "anvilcraft:block/piezoelectric_crystal"),
+    ("transmission_pole", "anvilcraft:block/transmission_pole_base"),
+    ("transmission_pole_mid", "anvilcraft:block/transmission_pole_mid"),
+    ("transmission_pole_top", "anvilcraft:block/transmission_pole_top"),
+    ("charger", "anvilcraft:block/charger"),
+    ("discharger", "anvilcraft:block/discharger"),
+    ("copper_pressure_plate", "anvilcraft:block/copper_pressure_plate"),
     ("crab_trap", "anvilcraft:block/crab_trap"),
     ("block_placer", "anvilcraft:block/block_placer"),
     ("pulse_generator", "anvilcraft:block/pulse_generator"),
@@ -53,7 +63,7 @@ MODELS = (
     ("held_chipped_anvil", "minecraft:block/chipped_anvil"),
     ("held_damaged_anvil", "minecraft:block/damaged_anvil"),
 )
-VANILLA = {"minecraft:block/iron_block": "textures/blocks/iron_block",
+VANILLA = {"minecraft:block/copper_block": "textures/blocks/copper_block", "minecraft:block/iron_block": "textures/blocks/iron_block",
            "minecraft:block/anvil": "textures/blocks/anvil_base",
            "minecraft:block/anvil_top": "textures/blocks/anvil_top_damaged_0",
            "minecraft:block/chipped_anvil_top": "textures/blocks/anvil_top_damaged_1",
@@ -105,6 +115,8 @@ def compile_assets(upstream, minecraft):
         variants = [(model, None)]
         head = None
         port = None
+        if name in ("charger", "discharger", "transmission_pole_top"):
+            variants.append((models.read(original + "_overload"), None))
         if name == "redstone_wire":
             variants[0] = (models.read("anvilcraft:block/redstone_wire_dot"), [-90, 0, 0])
             port = models.read("anvilcraft:block/redstone_wire_side")
@@ -175,7 +187,7 @@ def compile_assets(upstream, minecraft):
             description["scripts"] = {"initialize": ["variable.anvilcraft_port_%d = 0;" % i for i in range(4)]}
         elif name == "chute":
             description["scripts"] = {"initialize": ["variable.anvilcraft_down = 1;"]}
-        elif name.endswith("magnet_block") or name in SWITCH_MODELS:
+        elif name.endswith("magnet_block") or name in SWITCH_MODELS + ("charger", "discharger", "transmission_pole_top"):
             description["scripts"] = {"initialize": ["variable.anvilcraft_lit = 0;"]}
         if name == "redstone_wire":
             description["scripts"]["initialize"].append("variable.anvilcraft_lit = 0;")
@@ -184,7 +196,9 @@ def compile_assets(upstream, minecraft):
         generated["resource_pack/models/entity/" + name + ".geo.json"] = encode({
             "format_version": "1.21.0", "minecraft:geometry": geometry_rows})
         icon_name = name
-        if "magnetic_chute" in name:
+        if name.startswith("transmission_pole"):
+            icon_name = "transmission_pole"
+        elif "magnetic_chute" in name:
             icon_name = "magnetic_chute"
         elif name == "chute_down" or name.startswith("simple_chute"):
             icon_name = "chute"

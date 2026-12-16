@@ -4,6 +4,12 @@
         "anvilcraft_anvil_hammer": {
             "textures": "textures/anvilcraft/item/anvil_hammer"
         },
+        "anvilcraft_capacitor": {
+            "textures": "textures/anvilcraft/item/capacitor"
+        },
+        "anvilcraft_capacitor_empty": {
+            "textures": "textures/anvilcraft/item/capacitor_empty"
+        },
         "anvilcraft_circuit_board": {
             "textures": "textures/anvilcraft/item/circuit_board"
         },

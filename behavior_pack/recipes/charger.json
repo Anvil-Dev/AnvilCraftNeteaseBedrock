@@ -1,0 +1,34 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:charger"
+        },
+        "pattern": [
+            "ADA",
+            "ABA",
+            "CCC"
+        ],
+        "description": {
+            "identifier": "anvilcraft:charger"
+        },
+        "key": {
+            "A": {
+                "item": "minecraft:copper_ingot"
+            },
+            "C": {
+                "item": "minecraft:iron_ingot"
+            },
+            "B": {
+                "item": "anvilcraft:magnetoelectric_core"
+            },
+            "D": {
+                "item": "minecraft:glass_pane"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

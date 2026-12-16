@@ -1,0 +1,28 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 4,
+            "item": "anvilcraft:piezoelectric_crystal"
+        },
+        "pattern": [
+            "ABA",
+            " B ",
+            "ABA"
+        ],
+        "description": {
+            "identifier": "anvilcraft:piezoelectric_crystal"
+        },
+        "key": {
+            "A": {
+                "item": "minecraft:copper_ingot"
+            },
+            "B": {
+                "item": "minecraft:quartz_block"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

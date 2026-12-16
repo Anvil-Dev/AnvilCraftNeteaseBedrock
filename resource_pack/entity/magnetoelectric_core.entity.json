@@ -1,0 +1,20 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "geometry": {
+                "material_0_0": "geometry.anvilcraft.magnetoelectric_core.material_0_0"
+            },
+            "identifier": "anvilcraft:magnetoelectric_core",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "render_controllers": [
+                "controller.render.anvilcraft.magnetoelectric_core.material_0"
+            ],
+            "textures": {
+                "material_0": "textures/anvilcraft/block/magnetoelectric_core"
+            }
+        }
+    }
+}

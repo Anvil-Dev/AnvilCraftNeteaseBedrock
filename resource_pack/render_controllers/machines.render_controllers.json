@@ -438,6 +438,126 @@
                 "Texture.material_9"
             ]
         },
+        "controller.render.anvilcraft.charge_collector.material_0": {
+            "geometry": "Geometry.material_0_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.charge_collector.material_1": {
+            "geometry": "Geometry.material_1_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_1"
+            ]
+        },
+        "controller.render.anvilcraft.charge_collector.material_2": {
+            "geometry": "Geometry.material_2_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_2"
+            ]
+        },
+        "controller.render.anvilcraft.charge_collector.material_3": {
+            "geometry": "Geometry.material_3_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_3"
+            ]
+        },
+        "controller.render.anvilcraft.charger.material_0": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_0_0",
+                        "Geometry.material_0_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.charger.material_1": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_1_0",
+                        "Geometry.material_1_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_1"
+            ]
+        },
+        "controller.render.anvilcraft.charger.material_2": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_2_0",
+                        "Geometry.material_2_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_2"
+            ]
+        },
+        "controller.render.anvilcraft.charger.material_3": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_3_0",
+                        "Geometry.material_3_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_3"
+            ]
+        },
         "controller.render.anvilcraft.chute.material_0": {
             "arrays": {
                 "geometries": {
@@ -585,6 +705,17 @@
                 "Texture.material_2"
             ]
         },
+        "controller.render.anvilcraft.copper_pressure_plate.material_0": {
+            "geometry": "Geometry.material_0_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
         "controller.render.anvilcraft.crab_trap.material_0": {
             "geometry": "Geometry.material_0_0",
             "materials": [
@@ -640,6 +771,50 @@
                 "Texture.material_2"
             ]
         },
+        "controller.render.anvilcraft.creative_generator.material_0": {
+            "geometry": "Geometry.material_0_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.creative_generator.material_1": {
+            "geometry": "Geometry.material_1_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_1"
+            ]
+        },
+        "controller.render.anvilcraft.creative_generator.material_2": {
+            "geometry": "Geometry.material_2_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_2"
+            ]
+        },
+        "controller.render.anvilcraft.creative_generator.material_3": {
+            "geometry": "Geometry.material_3_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_3"
+            ]
+        },
         "controller.render.anvilcraft.crushing_table.material_0": {
             "geometry": "Geometry.material_0_0",
             "materials": [
@@ -675,6 +850,82 @@
         },
         "controller.render.anvilcraft.crushing_table.material_3": {
             "geometry": "Geometry.material_3_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_3"
+            ]
+        },
+        "controller.render.anvilcraft.discharger.material_0": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_0_0",
+                        "Geometry.material_0_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.discharger.material_1": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_1_0",
+                        "Geometry.material_1_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_1"
+            ]
+        },
+        "controller.render.anvilcraft.discharger.material_2": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_2_0",
+                        "Geometry.material_2_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_2"
+            ]
+        },
+        "controller.render.anvilcraft.discharger.material_3": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_3_0",
+                        "Geometry.material_3_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
             "materials": [
                 {
                     "*": "Material.default"
@@ -1525,6 +1776,17 @@
                 "Texture.material_6"
             ]
         },
+        "controller.render.anvilcraft.magnetoelectric_core.material_0": {
+            "geometry": "Geometry.material_0_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
         "controller.render.anvilcraft.overflow_chute.material_0": {
             "geometry": "Geometry.material_0_0",
             "materials": [
@@ -1648,6 +1910,28 @@
             ],
             "textures": [
                 "Texture.material_4"
+            ]
+        },
+        "controller.render.anvilcraft.piezoelectric_crystal.material_0": {
+            "geometry": "Geometry.material_0_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.piezoelectric_crystal.material_1": {
+            "geometry": "Geometry.material_1_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_1"
             ]
         },
         "controller.render.anvilcraft.pulse_generator.material_0": {
@@ -2279,6 +2563,88 @@
             ],
             "textures": [
                 "Texture.material_2"
+            ]
+        },
+        "controller.render.anvilcraft.transmission_pole.material_0": {
+            "geometry": "Geometry.material_0_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.transmission_pole.material_1": {
+            "geometry": "Geometry.material_1_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_1"
+            ]
+        },
+        "controller.render.anvilcraft.transmission_pole.material_2": {
+            "geometry": "Geometry.material_2_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_2"
+            ]
+        },
+        "controller.render.anvilcraft.transmission_pole_mid.material_0": {
+            "geometry": "Geometry.material_0_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.transmission_pole_top.material_0": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_0_0",
+                        "Geometry.material_0_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.transmission_pole_top.material_1": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_1_0",
+                        "Geometry.material_1_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_1"
             ]
         },
         "controller.render.anvilcraft.unpacking_table.material_0": {

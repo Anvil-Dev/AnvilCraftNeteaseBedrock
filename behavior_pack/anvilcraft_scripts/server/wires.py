@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """按贴附面查找导线邻居，同一个连通分量使用最强输入。"""
 
-from anvilcraft_scripts.common.industry import CONTROLS, WIRE
+from anvilcraft_scripts.common.industry import CONTROLS, PLATE, WIRE
 from anvilcraft_scripts.common.logistics import DIRECTIONS, PORT_FACES, offset
 from anvilcraft_scripts.common.magnets import STATE_EVENT
 
@@ -18,6 +18,9 @@ class Wires(object):
         if name in CONTROLS:
             if self.m.flow._facing(dim, pos) != toward ^ 1:
                 return 0
+            data = self.m.forms.entity_data(dim, pos)
+            return (data["power"] or 0) if data is not None else 0
+        if name == PLATE:
             data = self.m.forms.entity_data(dim, pos)
             return (data["power"] or 0) if data is not None else 0
         if name == WIRE:

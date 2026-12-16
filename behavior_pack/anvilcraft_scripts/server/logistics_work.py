@@ -4,7 +4,7 @@
 
 from copy import deepcopy
 
-from anvilcraft_scripts.common.industry import CRATE, FILTER, MACHINES, NO_INVENTORY, WIRE
+from anvilcraft_scripts.common.industry import CELLS, CHARGER, CRATE, EMPTY, FILTER, FULL, MACHINES, NO_INVENTORY, POLE, WIRE
 from anvilcraft_scripts.common.signals import matches
 from anvilcraft_scripts.common.drop_recipes import TABLES, item_name
 from anvilcraft_scripts.common.logistics import (
@@ -78,6 +78,9 @@ class LogisticsWork(object):
             args["cancel"] = True
             return
         facing = placement_facing(name, face, sneaking, look, neighbours)
+        if name == POLE and any(self._name(dim, (pos[0], pos[1] + h, pos[2])) != "minecraft:air" for h in (1, 2)):
+            args["cancel"] = True
+            return
         if name == WIRE:
             if neighbours[facing][0] in (WIRE, "minecraft:air", "minecraft:water", "minecraft:lava"):
                 args["cancel"] = True
@@ -176,6 +179,10 @@ class LogisticsWork(object):
             payload = deepcopy(item)
             payload["count"] = min(item["count"], self._stations.maximum(item))
             return [payload] + record["items"], payload["count"]
+        if name in CELLS:
+            if record["items"] or item_name(item) != (EMPTY if name == CHARGER else FULL):
+                return record["items"], 0
+            return [dict(item, count=1)], 1
         if name == CRATE:
             maximum = self._stations.maximum(item)
             used = sum(self.volume(row) for row in record["items"])
@@ -352,7 +359,11 @@ class LogisticsWork(object):
         if (dim, source) in self._busy:
             return
         name = self._name(dim, source)
-        if name == CRATE:
+        if name in CELLS:
+            record = self._record(dim, source)
+            if not record["items"] or item_name(record["items"][0]) != (FULL if name == CHARGER else EMPTY):
+                return
+        if name in CELLS + (CRATE,):
             self._busy.remove((dim, pos))
             try:
                 return self._move(dim, source, pos)
@@ -526,6 +537,8 @@ class LogisticsWork(object):
             self._orphan(dim, pos)
 
     def _withdraw(self, player, dim, pos, record, index=0, whole=False):
+        if record.get("progress") and self._name(dim, pos) in CELLS:
+            return
         if not record["items"] or self._factory.CreateGame(self._level).GetPlayerGameType(player) not in (0, 1):
             return
         key = dim, pos

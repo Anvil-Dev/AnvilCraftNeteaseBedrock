@@ -6,12 +6,13 @@ from math import floor
 from random import random
 
 from anvilcraft_scripts.common.industry import (
-    CHAIN, CONTROLS, CRATE, CUTTERS, DEVOURER, MACHINES, PLACER, PROTECTED, SUPPRESSED, TRAP, WIRE, columns,
+    CHAIN, CONTROLS, CRATE, CRYSTAL, CUTTERS, DEVOURER, ELECTRIC, MACHINES, PLACER, PROTECTED, SUPPRESSED, TRAP, WIRE, columns,
 )
 from anvilcraft_scripts.common.logistics import COLLECTION_AREA, DIRECTIONS, offset
 from anvilcraft_scripts.common.magnets import STATE_EVENT
 from anvilcraft_scripts.server.inventory import Inventories
 from anvilcraft_scripts.server.wires import Wires
+from anvilcraft_scripts.server.power_grid import Grid
 from anvilcraft_scripts.server.signals import control_tick
 from anvilcraft_scripts.server.placement import fish, harvest, place
 
@@ -27,6 +28,7 @@ class Automation(object):
         self.busy = self.stations.busy
         self.system = self.stations._system
         self.wires = Wires(self)
+        self.grid = Grid(self)
         self.moves = Inventories(self.factory, self.level, self.stations._log, "anvilcraft:descend_v1")
 
     def active(self, dim, pos, value):
@@ -44,7 +46,7 @@ class Automation(object):
         redstone = self.factory.CreateRedStone(self.level)
         if not redstone.GetBlockPoweredState(pos, dim) and redstone.GetStrength(pos, dim) <= 0:
             return False
-        if not redstone.GetStrength(offset(pos, DIRECTIONS[ignored]), dim):
+        if ignored == -1 or not redstone.GetStrength(offset(pos, DIRECTIONS[ignored]), dim):
             return True
         return any(redstone.GetStrength(offset(pos, side), dim) > 0
                    for index, side in enumerate(DIRECTIONS) if index != ignored)
@@ -72,6 +74,9 @@ class Automation(object):
         finally:
             self.busy.remove((dim, pos))
         if name == TRAP:
+            return
+        if name in ELECTRIC:
+            self.grid.tick(dim, pos, name, data)
             return
         if name == WIRE:
             self.wires.tick(dim, pos)
@@ -106,6 +111,9 @@ class Automation(object):
         if self.stations._name(dim, offset(pos, DIRECTIONS[0])) in CUTTERS:
             if (dim, pos) not in self.busy:
                 self.mine(dim, pos, name, False)
+            return True
+        if name == CRYSTAL:
+            self.grid.crystal(dim, pos, distance)
             return True
         if name == TRAP:
             harvest(self, dim, pos, True)

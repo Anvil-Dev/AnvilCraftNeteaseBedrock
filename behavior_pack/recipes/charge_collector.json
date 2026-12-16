@@ -1,0 +1,31 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:charge_collector"
+        },
+        "pattern": [
+            " A ",
+            "B B",
+            "CCC"
+        ],
+        "description": {
+            "identifier": "anvilcraft:charge_collector"
+        },
+        "key": {
+            "A": {
+                "item": "anvilcraft:magnetoelectric_core"
+            },
+            "C": {
+                "item": "minecraft:iron_ingot"
+            },
+            "B": {
+                "item": "minecraft:copper_ingot"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

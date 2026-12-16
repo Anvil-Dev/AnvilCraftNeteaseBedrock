@@ -1,0 +1,23 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:copper_pressure_plate"
+        },
+        "pattern": [
+            "AA"
+        ],
+        "description": {
+            "identifier": "anvilcraft:copper_pressure_plate_from_copper_ingot"
+        },
+        "key": {
+            "A": {
+                "item": "minecraft:copper_ingot"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

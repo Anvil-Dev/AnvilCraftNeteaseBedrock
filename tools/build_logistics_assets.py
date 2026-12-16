@@ -16,13 +16,27 @@ from anvilcraft_scripts.common.logistics import (
     SIMPLE_FORMS, chute_item,
 )
 
+from anvilcraft_scripts.common.industry import ELECTRIC, POLES
+
 MATERIALS = (
+    ("capacitor_empty", u"空电容器"),
+    ("capacitor", u"电容器"),
     ("crab_claw", u"螃蟹钳"),
     ("filter", u"过滤器"),
     ("wood_fiber", u"木纤维"), ("resin", u"树脂"), ("hardend_resin", u"硬化树脂"),
     ("copper_nugget", u"铜粒"), ("circuit_board", u"电路板"),
 )
 BLOCKS = (
+    ("magnetoelectric_core", u"磁电核心"),
+    ("creative_generator", u"创造发电机"),
+    ("charge_collector", u"集电器"),
+    ("piezoelectric_crystal", u"压电水晶"),
+    ("transmission_pole", u"输电杆"),
+    ("transmission_pole_mid", u"输电杆"),
+    ("transmission_pole_top", u"输电杆"),
+    ("charger", u"充电器"),
+    ("discharger", u"放电器"),
+    ("copper_pressure_plate", u"铜制压力板"),
     ("crab_trap", u"捕蟹笼"),
     ("block_placer", u"方块放置器"),
     ("pulse_generator", u"脉冲发生器"),
@@ -44,6 +58,7 @@ BLOCKS = (
     ("simple_chute_tall", u"简易溜槽"), ("simple_chute_tall_down", u"简易溜槽"),
 )
 RECIPES = (
+    "magnetoelectric_core", "charge_collector", "piezoelectric_crystal", "piezoelectric_crystal_amethyst", "transmission_pole", "charger", "capacitor_empty", "copper_pressure_plate_from_copper_ingot",
     "crab_trap", "block_placer",
     "pulse_generator", "item_detector", "block_comparator", "filter",
     "crate", "redstone_wire", "copper_nugget", "circuit_board",
@@ -109,6 +124,21 @@ def main(upstream):
             else:
                 box = {"min": [0, 0, 0], "max": [1, 0.25, 1]}
                 components["netease:aabb"] = {"collision": box, "clip": box}
+        if identifier in ELECTRIC:
+            components.pop("netease:face_directional", None)
+            components.pop("netease:on_entity_inside", None)
+            components["netease:tier"] = {"digger": "pickaxe", "level": 1, "destroy_special": True}
+            shapes = {"transmission_pole": [(0, 0, 16, 4), (3, 4, 13, 10), (6, 10, 10, 16)],
+                      "transmission_pole_mid": [(6, 0, 10, 16)],
+                      "transmission_pole_top": [(6, 0, 10, 5), (3, 5, 13, 16)],
+                      "creative_generator": [(0, 0, 16, 4)], "charge_collector": [(0, 0, 16, 4)],
+                      "copper_pressure_plate": [(1, 0, 15, 1)],
+                      "piezoelectric_crystal": [(0, 0, 16, 2), (2, 2, 14, 14), (0, 14, 16, 16)]}
+            if name in shapes:
+                boxes = [{"min": [a / 16., b / 16., a / 16.], "max": [c / 16., d / 16., c / 16.]}
+                         for a, b, c, d in shapes[name]]
+                components["netease:aabb"] = {"collision": boxes, "clip": boxes}
+                components["netease:solid"] = {"value": False}
         if name == "crab_trap":
             components["netease:random_tick"] = {"enable": True, "tick_to_script": True}
             components["netease:water_source"] = {"value": True}
@@ -206,7 +236,8 @@ def main(upstream):
         if name == "ferrite_core_magnet_block":
             original["key"]["B"] = {"item": "minecraft:iron_ingot"}
         aliases = {"c:nuggets/copper": "anvilcraft:copper_nugget", "c:ingots/copper": "minecraft:copper_ingot",
-                   "c:dusts/redstone": "minecraft:redstone", "c:ingots/iron": "minecraft:iron_ingot"}
+                   "c:dusts/redstone": "minecraft:redstone", "c:ingots/iron": "minecraft:iron_ingot",
+                   "c:plates/copper": "anvilcraft:copper_pressure_plate", "c:glass_panes": "minecraft:glass_pane"}
         for key, value in original.get("key", {}).items():
             if value.get("tag") in aliases:
                 original["key"][key] = {"item": aliases[value["tag"]]}

@@ -1,0 +1,105 @@
+{
+    "format_version": "1.21.0",
+    "minecraft:geometry": [
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -15,
+                                0,
+                                1
+                            ],
+                            "size": [
+                                14,
+                                1,
+                                14
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        15.0,
+                                        15.0
+                                    ],
+                                    "uv_size": [
+                                        -14.0,
+                                        -14.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        1.0,
+                                        15.0
+                                    ],
+                                    "uv_size": [
+                                        14.0,
+                                        1.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        1.0,
+                                        15.0
+                                    ],
+                                    "uv_size": [
+                                        14.0,
+                                        1.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        1.0,
+                                        15.0
+                                    ],
+                                    "uv_size": [
+                                        14.0,
+                                        1.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        15.0,
+                                        15.0
+                                    ],
+                                    "uv_size": [
+                                        -14.0,
+                                        -14.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        1.0,
+                                        15.0
+                                    ],
+                                    "uv_size": [
+                                        14.0,
+                                        1.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.copper_pressure_plate.material_0_0",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        }
+    ]
+}

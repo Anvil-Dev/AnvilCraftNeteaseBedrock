@@ -7,7 +7,7 @@ from random import getrandbits
 from anvilcraft_scripts.common.drop_recipes import ATTACHMENTS, STAMP, TABLES, item_name
 from anvilcraft_scripts.common.logistics import LOGISTICS, ORDINARY_CHUTES, OVERFLOW, SPLITTER, chute_item
 from anvilcraft_scripts.common.magnets import MAGNETS
-from anvilcraft_scripts.common.industry import COMPARE, DEVOURER, FIXED, HORIZONTAL, PLACER, TRAP
+from anvilcraft_scripts.common.industry import CELLS, COMPARE, CRYSTAL, DEVOURER, FIXED, HORIZONTAL, PLACER, TRAP
 from anvilcraft_scripts.server.hand_magnet import wear
 from anvilcraft_scripts.server.inventory import Inventories
 from anvilcraft_scripts.server.drop_work import DropDelivery
@@ -48,7 +48,7 @@ class Hammer(object):
         self._until[player] = self._stations.tick + 8
         if wear(self._api, player, self._stations, item):
             distance = 0
-            if expected in (DEVOURER, SPLITTER, PLACER):
+            if expected in (CRYSTAL, DEVOURER, SPLITTER, PLACER):
                 distance = self._factory.CreateEntityDefinitions(player).GetEntityFallDistance() or 0
             self._strike(dim, pos, expected, "hammer", max(0, int(distance)) + 1)
 
@@ -69,6 +69,17 @@ class Hammer(object):
             self._press.pop(player, None)
             self._until[player] = tick + 8
             self._remove(dim, pos, name)
+        elif name in CELLS:
+            self._until[player] = tick + 8
+            key = dim, pos
+            record = self._stations.inventory.get(dim, pos)
+            if key not in self._stations.busy and not record.get("transfer") and not record["items"]:
+                self._stations.busy.add(key)
+                try:
+                    self._factory.CreateBlockInfo(self._level).SetBlockNew(
+                        pos, {"name": CELLS[1 - CELLS.index(name)], "aux": 0}, 0, dim)
+                finally:
+                    self._stations.busy.remove(key)
         elif name in TABLES:
             self._until[player] = tick + 8
             if args.get("face") != 1:

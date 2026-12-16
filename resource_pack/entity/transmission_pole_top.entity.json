@@ -1,0 +1,30 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "geometry": {
+                "material_0_0": "geometry.anvilcraft.transmission_pole_top.material_0_0",
+                "material_0_1": "geometry.anvilcraft.transmission_pole_top.material_0_1",
+                "material_1_0": "geometry.anvilcraft.transmission_pole_top.material_1_0",
+                "material_1_1": "geometry.anvilcraft.transmission_pole_top.material_1_1"
+            },
+            "identifier": "anvilcraft:transmission_pole_top",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "render_controllers": [
+                "controller.render.anvilcraft.transmission_pole_top.material_0",
+                "controller.render.anvilcraft.transmission_pole_top.material_1"
+            ],
+            "scripts": {
+                "initialize": [
+                    "variable.anvilcraft_lit = 0;"
+                ]
+            },
+            "textures": {
+                "material_0": "textures/anvilcraft/block/transmission_pole_head",
+                "material_1": "textures/anvilcraft/block/transmission_pole_head_overload"
+            }
+        }
+    }
+}

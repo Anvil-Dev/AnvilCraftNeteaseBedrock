@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """物流方块、输入区域与六个输出方向。"""
 
-from anvilcraft_scripts.common.industry import CRATE, HORIZONTAL, MACHINES, PULSE, TRAP, WIRE
+from anvilcraft_scripts.common.industry import CRATE, ELECTRIC, HORIZONTAL, MACHINES, POLE, POLES, PULSE, TRAP, WIRE
 
 CHUTE = "anvilcraft:chute"
 CHUTE_DOWN = "anvilcraft:chute_down"
@@ -69,6 +69,8 @@ def offset(pos, direction):
 
 def chute_item(name):
     """从内部形态还原玩家可获得的物品。"""
+    if name in POLES:
+        return POLE
     if name in (OVERFLOW, SPLITTER) + MACHINES:
         return name
     return MAGNETIC_CHUTE if name in MAGNETIC_CHUTES else CHUTE
@@ -83,7 +85,7 @@ def placement_facing(name, face, sneaking, look, neighbours):
     if name in HORIZONTAL:
         face = max(range(2, 6), key=lambda i: sum(a * b for a, b in zip(look, DIRECTIONS[i])))
         return face ^ int(name in (PULSE, TRAP))
-    if name == CRATE:
+    if name in (CRATE,) + ELECTRIC:
         return 0
     if name == WIRE:
         return face ^ 1

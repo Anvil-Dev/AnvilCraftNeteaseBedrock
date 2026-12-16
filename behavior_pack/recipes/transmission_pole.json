@@ -1,0 +1,31 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:transmission_pole"
+        },
+        "pattern": [
+            "A",
+            "B",
+            "C"
+        ],
+        "description": {
+            "identifier": "anvilcraft:transmission_pole"
+        },
+        "key": {
+            "A": {
+                "item": "anvilcraft:magnetoelectric_core"
+            },
+            "C": {
+                "item": "minecraft:iron_block"
+            },
+            "B": {
+                "item": "minecraft:lightning_rod"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

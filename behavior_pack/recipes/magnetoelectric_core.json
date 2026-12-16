@@ -1,0 +1,31 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:magnetoelectric_core"
+        },
+        "pattern": [
+            "ABA",
+            "BCB",
+            "ABA"
+        ],
+        "description": {
+            "identifier": "anvilcraft:magnetoelectric_core"
+        },
+        "key": {
+            "A": {
+                "item": "minecraft:copper_ingot"
+            },
+            "C": {
+                "item": "anvilcraft:hollow_magnet_block"
+            },
+            "B": {
+                "item": "minecraft:glass"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}
