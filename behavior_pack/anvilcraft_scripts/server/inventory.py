@@ -49,6 +49,9 @@ class Inventories(object):
         self._key = key or self.KEY
         self._store = None
         self._records = {}
+        self._pages = {}
+        self._versions = None
+        self._keys = None
         self.outbox = []
         self._cursors = {}
         self._saving = False
@@ -56,8 +59,57 @@ class Inventories(object):
     def load(self):
         if self._store is None:
             self._store = self._factory.CreateExtraData(self._level)
-            self._records = dict(self._store.GetExtraData(self._key) or {})
-            self.outbox = self._records.pop("outbox", [])
+            data = dict(self._store.GetExtraData(self._key) or {})
+            versions = data.pop("pages", None)
+            pages = {}
+            records = {}
+            for page, version in (versions or {}).iteritems():
+                key = self._page_key(page, version)
+                values = self._store.GetExtraData(key)
+                if not isinstance(values, dict):
+                    self._store = None
+                    raise ValueError("missing inventory page: " + key)
+                pages[page] = values
+                records.update(values)
+            self.outbox = data.pop("outbox", [])
+            self._records = records if versions is not None else data
+            self._pages, self._versions = pages, versions
+
+    def _page_key(self, page, version):
+        return "%s_%s_%d" % (self._key, page, version)
+
+    def _save_pages(self, changes, pending):
+        # 只改写受影响页的备用副本。最后一次索引写入同时切换转出页、转入页和发放清单。
+        versions = dict(self._versions or {})
+        if self._versions is None:
+            initial = dict(self._records)
+            initial.update(changes)
+            changes = initial
+        staged = {}
+        for key, value in changes.iteritems():
+            dim, x, y, z = (int(part) for part in key.split(":"))
+            page = str((dim * 7 + x * 31 + y * 17 + z * 13) % 64)
+            if page not in staged:
+                staged[page] = dict(self._pages.get(page, {}))
+            if value is None:
+                staged[page].pop(key, None)
+            else:
+                staged[page][key] = value
+        for page, values in staged.iteritems():
+            if not values:
+                versions.pop(page, None)
+                continue
+            version = 1 - versions.get(page, 1)
+            if not self._store.SetExtraData(self._page_key(page, version), values, True):
+                self._log.error("[AnvilCraft] could not save inventory page=%s", page)
+                return False
+            versions[page] = version
+        if not self._store.SetExtraData(self._key, {"pages": versions, "outbox": pending}, True):
+            self._log.error("[AnvilCraft] could not switch inventory pages")
+            return False
+        self._versions = versions
+        self._pages.update(staged)
+        return True
 
     def get(self, dim, pos):
         self.load()
@@ -65,7 +117,9 @@ class Inventories(object):
 
     def scan(self, limit, channel="all"):
         self.load()
-        keys = sorted(self._records)
+        if self._keys is None:
+            self._keys = sorted(self._records)
+        keys = self._keys
         if not keys:
             return []
         result = []
@@ -88,21 +142,36 @@ class Inventories(object):
         if self._saving:
             self._log.warning("[AnvilCraft] deferred reentrant inventory save key=%s", self._key)
             return False
-        records = deepcopy(self._records)
-        for dim, pos, record in updates:
-            key = cell_key(dim, pos)
-            if record is None:
-                records.pop(key, None)
-            else:
-                records[key] = deepcopy(record)
+        changes = {cell_key(dim, pos): deepcopy(record) for dim, pos, record in updates}
         pending = self.outbox if outbox is None else deepcopy(outbox)
-        payload = dict(records, outbox=pending) if pending else records
         self._saving = True
         try:
-            if not self._store.SetExtraData(self._key, payload, True):
-                self._log.error("[AnvilCraft] could not save machine inventories key=%s", self._key)
-                return False
-            self._records = records
+            size = len(self._records) + sum((value is not None) - (key in self._records)
+                                            for key, value in changes.iteritems())
+            if self._versions is not None or (self._key == self.KEY and size > 64):
+                if not self._save_pages(changes, pending):
+                    return False
+            else:
+                # 小存档和独立的磁铁、形态凭据保留原格式，仅复制改动记录。
+                payload = dict(self._records)
+                for key, value in changes.iteritems():
+                    if value is None:
+                        payload.pop(key, None)
+                    else:
+                        payload[key] = value
+                if pending:
+                    payload["outbox"] = pending
+                if not self._store.SetExtraData(self._key, payload, True):
+                    self._log.error("[AnvilCraft] could not save machine inventories key=%s", self._key)
+                    return False
+            for key, value in changes.iteritems():
+                if value is None:
+                    self._records.pop(key, None)
+                    self._keys = None
+                else:
+                    if key not in self._records:
+                        self._keys = None
+                    self._records[key] = value
             self.outbox = pending
             return True
         finally:

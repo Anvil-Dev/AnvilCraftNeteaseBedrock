@@ -625,6 +625,33 @@ class MechanismTests(unittest.TestCase):
         self.assertEqual(20, self.world.containers[0, below][0]["count"])
         self.assertEqual([], self.contents(self.pos))
 
+    def test_legacy_inventory_migration_and_page_switch_failures_keep_both_ends(self):
+        store = self.stations.inventory
+        source, target = (0, 63, 0), (1, 63, 0)
+        stack = self.item("diamond", 7, extraId="pages")
+        records = {"0:%d:63:0" % i: {"items": []} for i in range(100)}
+        records["0:0:63:0"]["items"] = [stack]
+        records["outbox"] = [[0, list(target), self.item("paper", 2)]]
+        self.world.save[store.KEY] = records
+        updates = [(0, source, {"items": []}), (0, target, {"items": [stack]})]
+        self.world.save_results = [True, False]
+        self.assertFalse(store.change(updates))
+        self.bind()
+        self.assertEqual([stack], self.contents(source))
+        self.assertTrue(self.stations.inventory.change(updates))
+        for failures in ([True, False], [True, True, False]):
+            self.world.save_results = list(failures)
+            self.assertFalse(self.stations.inventory.change([(0, source, {"items": [stack]}),
+                                                             (0, target, {"items": []})]))
+            self.bind()
+            self.assertEqual([], self.contents(source))
+            self.assertEqual([stack], self.contents(target))
+            self.assertEqual(records["outbox"], self.stations.inventory.outbox)
+        self.assertTrue(self.stations.inventory.write(0, target, None))
+        self.bind()
+        self.assertFalse(self.contents(target))
+        self.assertEqual(99, len(self.stations.inventory.scan(120)))
+
     def test_inventory_to_inventory_transfer_is_atomic_and_feeds_processing_table(self):
         self.cell(self.pos, MAGNETIC_CHUTE)
         target = (1, 63, 0)
