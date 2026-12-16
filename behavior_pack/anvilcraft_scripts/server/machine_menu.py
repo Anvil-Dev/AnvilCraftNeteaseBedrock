@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """机器分页界面只接受服务器本次展示的操作，库存变化后旧选项失效。"""
 
+import json
 from random import getrandbits
 
 from anvilcraft_scripts.common.drop_recipes import item_name
-from anvilcraft_scripts.common.industry import CRATE, WIRE
+from anvilcraft_scripts.common.industry import COMPARE, CONTROLS, CRATE, DETECTOR, FILTER, PULSE, WIRE
+from anvilcraft_scripts.common.signals import content, sample
 from anvilcraft_scripts.common.logistics import DIRECTIONS, PORT_FACES, offset
 
 
@@ -24,7 +26,7 @@ class MachineMenu(object):
 
     def use(self, args):
         name = args["blockName"]
-        if args.get("cancel") or name not in (CRATE, WIRE):
+        if args.get("cancel") or name not in (CRATE, WIRE) + CONTROLS:
             return False
         player, dim = args["playerId"], args["dimensionId"]
         pos = args["x"], args["y"], args["z"]
@@ -66,6 +68,10 @@ class MachineMenu(object):
         record = self.flow._record(dim, pos)
         if record.get("transfer"):
             return
+        if name in CONTROLS:
+            title, rows = self.controls(player, name, record.get("config", {}))
+            self.present(player, dim, pos, name, title, rows, page, record)
+            return
         stacks = record["items"]
         title = u"板条箱    %d / 2048" % sum(self.flow.volume(row) for row in stacks)
         rows = [(u"存入手持物品", "deposit", 0)]
@@ -94,6 +100,10 @@ class MachineMenu(object):
         if not session or session[0] != args.get("token"):
             return
         token, until, dim, pos, name, rows, previous, page = self.sessions.pop(player)
+        if name == FILTER:
+            if until > self.stations.tick and 0 <= index < len(rows) and self.stations.carried(player) == previous:
+                self.edit_filter(player, previous, rows[index], page)
+            return
         if (until <= self.stations.tick or not 0 <= index < len(rows)
                 or not self.valid(player, dim, pos, name)):
             return
@@ -102,12 +112,97 @@ class MachineMenu(object):
         if action == "page":
             page = value
         elif record == previous:
-            if action == "deposit":
+            if name in CONTROLS:
+                self.configure(dim, pos, record, action, value)
+            elif action == "deposit":
                 self.deposit(player, dim, pos, name, record)
             elif action == "take":
                 self.flow._withdraw(player, dim, pos, record, value, True)
         if self.valid(player, dim, pos, name):
             self.open(player, dim, pos, name, page)
+
+    def samples(self, player):
+        inventory = self.stations.factory.CreateItem(player)
+        kind = self.flow._api.GetMinecraftEnum().ItemPosType.INVENTORY
+        for slot in range(36):
+            item = inventory.GetPlayerItem(kind, slot, True)
+            if item and item.get("count", 0) > 0:
+                yield item
+
+    def controls(self, player, name, config):
+        if name == COMPARE:
+            return u"方块比较器", [(u"精确比较" if config.get("precise") else u"仅比较类型", "precise", None),
+                                      (u"切换比较轴", "axis", None)]
+        if name == PULSE:
+            rows = [((u"上升沿", u"下降沿", u"循环")[config.get("mode", 0)], "mode", 3),
+                    (u"反相输出" if config.get("invert") else u"正常输出", "invert", None)]
+            for key, label in (("delay", u"等待"), ("duration", u"持续")):
+                for delta in (-1, 1, -20, 20, -1000, 1000):
+                    rows.append((u"%s %d  %+d" % (label, config.get(key, 2), delta), key, delta))
+            return u"脉冲发生器 · 游戏刻", rows
+        rows = [(u"范围 %d 格" % config.get("range", 1), "range", 8),
+                (u"全部满足" if config.get("all") else u"任意满足", "all", None),
+                ((u"正常输出", u"反向输出", u"强度取反")[config.get("output", 0)], "output", 3)]
+        tests = config.get("samples", [])
+        for index, rule in enumerate(tests):
+            rows.append((u"移除 %s ×%d" % (item_name(rule).split(":")[-1], rule["count"]), "remove", index))
+        if len(tests) < 9:
+            for item in self.samples(player):
+                rows.append((u"添加 %s ×%d" % (item_name(item).split(":")[-1], item["count"]), "add", item))
+        return u"物品探测器", rows
+
+    def configure(self, dim, pos, record, key, value):
+        config = record.setdefault("config", {})
+        if key == "remove":
+            config["samples"].pop(value)
+        elif key == "add":
+            config.setdefault("samples", []).append(value)
+        elif key in ("delay", "duration"):
+            other = "duration" if key == "delay" else "delay"
+            config[key] = min(24000, max(0, config.get(key, 2) + value))
+            if not config[key] and not config.get(other, 2):
+                config[other] = 1
+        elif key == "range":
+            config[key] = config.get(key, 1) % value + 1
+        elif value is None:
+            config[key] = not config.get(key)
+        else:
+            config[key] = (config.get(key, 0) + 1) % value
+        record["logistics"] = True
+        self.stations.inventory.write(dim, pos, record)
+
+    def use_filter(self, args):
+        if item_name(args.get("itemDict") or {}) != FILTER:
+            return
+        player = args.get("playerId") or args.get("entityId")
+        item = self.stations.carried(player)
+        if item_name(item or {}) == FILTER:
+            args["cancel"] = True
+            self.edit_filter(player, item, (None, None, None), 0)
+
+    def edit_filter(self, player, item, row, page):
+        config = content(item)
+        entries = config.setdefault("entries", [])
+        _, key, value = row
+        if key == "page":
+            page = value
+        elif key:
+            if key == "remove":
+                entries.pop(value)
+            elif key == "add" and len(entries) < 18:
+                entries.append(value)
+            else:
+                config[key] = not config.get(key)
+            item = dict(item, extraId="acf:" + json.dumps(config, separators=(",", ":")))
+            if not self.stations.factory.CreateItem(player).SpawnItemToPlayerCarried(item, player):
+                return
+        rows = [(u"拒绝列表" if config.get("deny") else u"允许列表", "deny", None),
+                (u"匹配附加数据" if config.get("precise") else u"仅匹配种类", "precise", None)]
+        rows.extend((u"移除 " + rule[0].split(":")[-1], "remove", i) for i, rule in enumerate(entries))
+        if len(entries) < 18:
+            rows.extend((u"添加 " + item_name(s).split(":")[-1], "add", sample(s))
+                        for s in self.samples(player) if item_name(s) != FILTER)
+        self.present(player, None, None, FILTER, u"过滤器  %d / 18" % len(entries), rows, page, item)
 
     def deposit(self, player, dim, pos, name, record):
         item = self.stations.carried(player)

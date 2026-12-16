@@ -1,0 +1,31 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:filter"
+        },
+        "pattern": [
+            "ACA",
+            "ABA",
+            "AAA"
+        ],
+        "description": {
+            "identifier": "anvilcraft:filter"
+        },
+        "key": {
+            "A": {
+                "item": "anvilcraft:hardend_resin"
+            },
+            "C": {
+                "item": "anvilcraft:circuit_board"
+            },
+            "B": {
+                "item": "minecraft:hopper"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

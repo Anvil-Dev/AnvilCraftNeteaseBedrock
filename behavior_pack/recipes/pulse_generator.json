@@ -1,0 +1,33 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:pulse_generator"
+        },
+        "pattern": [
+            "BCR",
+            "III"
+        ],
+        "description": {
+            "identifier": "anvilcraft:pulse_generator"
+        },
+        "key": {
+            "I": {
+                "item": "minecraft:iron_ingot"
+            },
+            "R": {
+                "item": "minecraft:redstone_torch"
+            },
+            "C": {
+                "item": "minecraft:clock"
+            },
+            "B": {
+                "item": "anvilcraft:circuit_board"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

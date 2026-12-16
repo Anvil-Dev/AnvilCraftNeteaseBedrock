@@ -17,10 +17,14 @@ from anvilcraft_scripts.common.logistics import (
 )
 
 MATERIALS = (
+    ("filter", u"过滤器"),
     ("wood_fiber", u"木纤维"), ("resin", u"树脂"), ("hardend_resin", u"硬化树脂"),
     ("copper_nugget", u"铜粒"), ("circuit_board", u"电路板"),
 )
 BLOCKS = (
+    ("pulse_generator", u"脉冲发生器"),
+    ("item_detector", u"物品探测器"),
+    ("block_comparator", u"方块比较器"),
     ("crate", u"板条箱"), ("redstone_wire", u"红石导线"),
     ("block_devourer", u"方块吞噬器"),
     ("overflow_chute", u"溢流溜槽"), ("item_splitter", u"物品分配器"),
@@ -37,6 +41,7 @@ BLOCKS = (
     ("simple_chute_tall", u"简易溜槽"), ("simple_chute_tall_down", u"简易溜槽"),
 )
 RECIPES = (
+    "pulse_generator", "item_detector", "block_comparator", "filter",
     "crate", "redstone_wire", "copper_nugget", "circuit_board",
     "block_devourer",
     "overflow_chute", "item_splitter",
@@ -58,7 +63,7 @@ def main(upstream):
         write("behavior_pack/netease_items_beh/" + name + ".json", {
             "format_version": "1.10", "minecraft:item": {
                 "description": {"identifier": identifier, "category": "items"},
-                "components": {"minecraft:max_stack_size": 64}}})
+                "components": {"minecraft:max_stack_size": 1 if name == "filter" else 64}}})
     for name, title in BLOCKS:
         identifier = "anvilcraft:" + name
         held = name.startswith("held_")
@@ -90,6 +95,16 @@ def main(upstream):
             else:
                 components["netease:on_entity_inside"] = {"send_python_event": True}
             components["netease:neighborchanged_sendto_script"] = {"value": True}
+        if name in ("pulse_generator", "item_detector", "block_comparator"):
+            components.pop("netease:on_entity_inside", None)
+            components["netease:solid"] = {"value": False}
+            components["minecraft:destroy_time"] = 0.0
+            if name == "block_comparator":
+                components["netease:water_source"] = {"value": True}
+                components["netease:water_destory"] = {"value": False}
+            else:
+                box = {"min": [0, 0, 0], "max": [1, 0.25, 1]}
+                components["netease:aabb"] = {"collision": box, "clip": box}
         if name == "crate":
             for key in ("netease:face_directional", "netease:on_entity_inside", "netease:redstone"):
                 components.pop(key, None)

@@ -1,0 +1,50 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "geometry": {
+                "material_0_0": "geometry.anvilcraft.pulse_generator.material_0_0",
+                "material_0_1": "geometry.anvilcraft.pulse_generator.material_0_1",
+                "material_1_0": "geometry.anvilcraft.pulse_generator.material_1_0",
+                "material_1_1": "geometry.anvilcraft.pulse_generator.material_1_1",
+                "material_2_0": "geometry.anvilcraft.pulse_generator.material_2_0",
+                "material_2_1": "geometry.anvilcraft.pulse_generator.material_2_1",
+                "material_3_0": "geometry.anvilcraft.pulse_generator.material_3_0",
+                "material_3_1": "geometry.anvilcraft.pulse_generator.material_3_1",
+                "material_4_0": "geometry.anvilcraft.pulse_generator.material_4_0",
+                "material_4_1": "geometry.anvilcraft.pulse_generator.material_4_1",
+                "material_5_0": "geometry.anvilcraft.pulse_generator.material_5_0",
+                "material_5_1": "geometry.anvilcraft.pulse_generator.material_5_1",
+                "material_6_0": "geometry.anvilcraft.pulse_generator.material_6_0",
+                "material_6_1": "geometry.anvilcraft.pulse_generator.material_6_1"
+            },
+            "identifier": "anvilcraft:pulse_generator",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "render_controllers": [
+                "controller.render.anvilcraft.pulse_generator.material_0",
+                "controller.render.anvilcraft.pulse_generator.material_1",
+                "controller.render.anvilcraft.pulse_generator.material_2",
+                "controller.render.anvilcraft.pulse_generator.material_3",
+                "controller.render.anvilcraft.pulse_generator.material_4",
+                "controller.render.anvilcraft.pulse_generator.material_5",
+                "controller.render.anvilcraft.pulse_generator.material_6"
+            ],
+            "scripts": {
+                "initialize": [
+                    "variable.anvilcraft_lit = 0;"
+                ]
+            },
+            "textures": {
+                "material_0": "textures/anvilcraft/block/advanced_diode_bottom",
+                "material_1": "textures/anvilcraft/block/pulse_generator",
+                "material_2": "textures/anvilcraft/block/pulse_generator_inner",
+                "material_3": "textures/anvilcraft/block/pulse_generator_on",
+                "material_4": "textures/anvilcraft/block/pulse_generator_on_side",
+                "material_5": "textures/anvilcraft/block/pulse_generator_side",
+                "material_6": "textures/anvilcraft/block/redstone_torch_unified"
+            }
+        }
+    }
+}

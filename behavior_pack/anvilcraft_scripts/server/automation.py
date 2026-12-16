@@ -6,12 +6,13 @@ from math import floor
 from random import random
 
 from anvilcraft_scripts.common.industry import (
-    CHAIN, CRATE, CUTTERS, DEVOURER, MACHINES, PROTECTED, SUPPRESSED, WIRE, columns,
+    CHAIN, CONTROLS, CRATE, CUTTERS, DEVOURER, MACHINES, PROTECTED, SUPPRESSED, WIRE, columns,
 )
 from anvilcraft_scripts.common.logistics import COLLECTION_AREA, DIRECTIONS, offset
 from anvilcraft_scripts.common.magnets import STATE_EVENT
 from anvilcraft_scripts.server.inventory import Inventories
 from anvilcraft_scripts.server.wires import Wires
+from anvilcraft_scripts.server.signals import control_tick
 
 
 class Automation(object):
@@ -37,7 +38,7 @@ class Automation(object):
     def powered(self, dim, pos, ignored):
         for index, side in enumerate(DIRECTIONS):
             target = offset(pos, side)
-            if index != ignored and self.name(dim, target) == WIRE and self.wires.signal(dim, target, index ^ 1):
+            if index != ignored and self.name(dim, target) in CONTROLS + (WIRE,) and self.wires.signal(dim, target, index ^ 1):
                 return True
         redstone = self.factory.CreateRedStone(self.level)
         if not redstone.GetBlockPoweredState(pos, dim) and redstone.GetStrength(pos, dim) <= 0:
@@ -77,6 +78,9 @@ class Automation(object):
                 self.stations.inventory.write(dim, pos, record)
             return
         facing = self.flow._facing(dim, pos)
+        if name in CONTROLS:
+            control_tick(self, name, dim, pos, facing, data)
+            return
         signal = self.powered(dim, pos, facing)
         if data["hold"]:
             data["hold"] -= 1

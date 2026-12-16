@@ -1,4 +1,14 @@
 {
+    "anvilcraft:block_comparator": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_block_comparator",
+            "destroyed_textures": "anvilcraft_block_block_comparator",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:block_comparator"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_block_comparator"
+    },
     "anvilcraft:block_devourer": {
         "client_entity": {
             "block_icon": "anvilcraft_icon_block_devourer",
@@ -99,6 +109,16 @@
         "sound": "metal",
         "textures": "anvilcraft_block_magnet_block_side"
     },
+    "anvilcraft:item_detector": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_item_detector",
+            "destroyed_textures": "anvilcraft_block_item_detector",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:item_detector"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_item_detector"
+    },
     "anvilcraft:item_splitter": {
         "client_entity": {
             "block_icon": "anvilcraft_icon_item_splitter",
@@ -168,6 +188,16 @@
         },
         "sound": "metal",
         "textures": "anvilcraft_block_overflow_chute"
+    },
+    "anvilcraft:pulse_generator": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_pulse_generator",
+            "destroyed_textures": "anvilcraft_block_pulse_generator",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:pulse_generator"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_pulse_generator"
     },
     "anvilcraft:redstone_wire": {
         "client_entity": {

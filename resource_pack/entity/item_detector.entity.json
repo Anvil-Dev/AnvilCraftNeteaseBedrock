@@ -1,0 +1,42 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "geometry": {
+                "material_0_0": "geometry.anvilcraft.item_detector.material_0_0",
+                "material_0_1": "geometry.anvilcraft.item_detector.material_0_1",
+                "material_1_0": "geometry.anvilcraft.item_detector.material_1_0",
+                "material_1_1": "geometry.anvilcraft.item_detector.material_1_1",
+                "material_2_0": "geometry.anvilcraft.item_detector.material_2_0",
+                "material_2_1": "geometry.anvilcraft.item_detector.material_2_1",
+                "material_3_0": "geometry.anvilcraft.item_detector.material_3_0",
+                "material_3_1": "geometry.anvilcraft.item_detector.material_3_1",
+                "material_4_0": "geometry.anvilcraft.item_detector.material_4_0",
+                "material_4_1": "geometry.anvilcraft.item_detector.material_4_1"
+            },
+            "identifier": "anvilcraft:item_detector",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "render_controllers": [
+                "controller.render.anvilcraft.item_detector.material_0",
+                "controller.render.anvilcraft.item_detector.material_1",
+                "controller.render.anvilcraft.item_detector.material_2",
+                "controller.render.anvilcraft.item_detector.material_3",
+                "controller.render.anvilcraft.item_detector.material_4"
+            ],
+            "scripts": {
+                "initialize": [
+                    "variable.anvilcraft_lit = 0;"
+                ]
+            },
+            "textures": {
+                "material_0": "textures/anvilcraft/block/advanced_diode_bottom",
+                "material_1": "textures/anvilcraft/block/item_detector",
+                "material_2": "textures/anvilcraft/block/item_detector_bottom",
+                "material_3": "textures/anvilcraft/block/item_detector_side",
+                "material_4": "textures/anvilcraft/block/redstone_torch_unified"
+            }
+        }
+    }
+}

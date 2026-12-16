@@ -1,0 +1,40 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:block": {
+        "description": {
+            "category": "construction",
+            "identifier": "anvilcraft:block_comparator"
+        },
+        "components": {
+            "netease:block_entity": {
+                "tick": true,
+                "movable": false
+            },
+            "netease:solid": {
+                "value": false
+            },
+            "netease:water_destory": {
+                "value": false
+            },
+            "netease:neighborchanged_sendto_script": {
+                "value": true
+            },
+            "minecraft:block_light_absorption": 0,
+            "netease:listen_block_remove": {
+                "value": true
+            },
+            "minecraft:loot": "loot_tables/blocks/block_comparator.json",
+            "netease:face_directional": {
+                "type": "facing_direction"
+            },
+            "minecraft:explosion_resistance": 6.0,
+            "minecraft:destroy_time": 0.0,
+            "netease:water_source": {
+                "value": true
+            },
+            "netease:redstone": {
+                "type": "consumer"
+            }
+        }
+    }
+}

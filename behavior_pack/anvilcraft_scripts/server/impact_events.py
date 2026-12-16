@@ -93,7 +93,7 @@ class ImpactEvents(object):
             ("OnScriptTickServer", self._advance),
             ("ServerBlockUseEvent", self._machine_use),
             ("BlockRandomTickServerEvent", self._magnets.random_tick),
-            ("ServerItemTryUseEvent", self._hand.use),
+            ("ServerItemTryUseEvent", self._use_item),
             ("ServerItemUseOnEvent", self._hand.use),
             ("ServerBlockEntityTickEvent", self._machine_tick),
             ("BlockRemoveServerEvent", self._machine_remove),
@@ -108,6 +108,10 @@ class ImpactEvents(object):
                                   event, self, callback)
         system.ListenForEvent("AnvilCraft", "Visuals", "HammerDirection", self._hammer, self._hammer.choose)
         system.ListenForEvent("AnvilCraft", "Visuals", REQUEST_EVENT, self._magnets, self._magnets.request_visual)
+
+    def _use_item(self, args):
+        self._menu.use_filter(args)
+        self._hand.use(args)
 
     def _machine_use(self, args):
         if self._hammer.use(args) or self._logistics.attach(args) or self._menu.use(args):

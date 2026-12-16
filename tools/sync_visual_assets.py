@@ -16,7 +16,11 @@ from build_logistics_assets import MATERIALS
 from java_models import JavaModels, geometry, resource_config
 from item_icons import render_icon
 
+SWITCH_MODELS = ("block_devourer", "pulse_generator", "item_detector", "block_comparator")
 MODELS = (
+    ("pulse_generator", "anvilcraft:block/pulse_generator"),
+    ("item_detector", "anvilcraft:block/item_detector"),
+    ("block_comparator", "anvilcraft:block/block_comparator"),
     ("crate", "anvilcraft:block/crate"),
     ("redstone_wire", "anvilcraft:block/redstone_wire_item"),
     ("block_devourer", "anvilcraft:block/block_devourer"),
@@ -113,8 +117,8 @@ def compile_assets(upstream, minecraft):
             variants[0] = (model, [angle, 0, 0])
             if "_head" in name:
                 head = models.read("anvilcraft:block/simple_magnetic_chute_head")
-        elif name == "block_devourer":
-            variants.append((models.read("anvilcraft:block/block_devourer_on"), None))
+        elif name in SWITCH_MODELS:
+            variants.append((models.read("anvilcraft:block/" + name + "_on"), None))
         elif name.endswith("magnet_block"):
             variants.append((models.read("anvilcraft:block/demagnetized_" + name), None))
         parts = variants + ([(head, None)] if head else [])
@@ -169,7 +173,7 @@ def compile_assets(upstream, minecraft):
             description["scripts"] = {"initialize": ["variable.anvilcraft_port_%d = 0;" % i for i in range(4)]}
         elif name == "chute":
             description["scripts"] = {"initialize": ["variable.anvilcraft_down = 1;"]}
-        elif name.endswith("magnet_block") or name == "block_devourer":
+        elif name.endswith("magnet_block") or name in SWITCH_MODELS:
             description["scripts"] = {"initialize": ["variable.anvilcraft_lit = 0;"]}
         if name == "redstone_wire":
             description["scripts"]["initialize"].append("variable.anvilcraft_lit = 0;")

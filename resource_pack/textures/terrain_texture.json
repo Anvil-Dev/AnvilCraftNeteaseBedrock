@@ -1,11 +1,26 @@
 {
     "resource_pack_name": "anvilcraft",
     "texture_data": {
+        "anvilcraft_block_advanced_diode_bottom": {
+            "textures": "textures/anvilcraft/block/advanced_diode_bottom"
+        },
         "anvilcraft_block_anvil": {
             "textures": "textures/blocks/anvil_base"
         },
         "anvilcraft_block_anvil_top": {
             "textures": "textures/blocks/anvil_top_damaged_0"
+        },
+        "anvilcraft_block_block_comparator": {
+            "textures": "textures/anvilcraft/block/block_comparator"
+        },
+        "anvilcraft_block_block_comparator_body": {
+            "textures": "textures/anvilcraft/block/block_comparator_body"
+        },
+        "anvilcraft_block_block_comparator_eyes": {
+            "textures": "textures/anvilcraft/block/block_comparator_eyes"
+        },
+        "anvilcraft_block_block_comparator_on": {
+            "textures": "textures/anvilcraft/block/block_comparator_on"
         },
         "anvilcraft_block_block_devourer_bottom": {
             "textures": "textures/anvilcraft/block/block_devourer_bottom"
@@ -67,6 +82,15 @@
         "anvilcraft_block_iron_block": {
             "textures": "textures/blocks/iron_block"
         },
+        "anvilcraft_block_item_detector": {
+            "textures": "textures/anvilcraft/block/item_detector"
+        },
+        "anvilcraft_block_item_detector_bottom": {
+            "textures": "textures/anvilcraft/block/item_detector_bottom"
+        },
+        "anvilcraft_block_item_detector_side": {
+            "textures": "textures/anvilcraft/block/item_detector_side"
+        },
         "anvilcraft_block_item_splitter_back": {
             "textures": "textures/anvilcraft/block/item_splitter_back"
         },
@@ -112,8 +136,26 @@
         "anvilcraft_block_processing_table_unpacking": {
             "textures": "textures/anvilcraft/block/processing_table_unpacking"
         },
+        "anvilcraft_block_pulse_generator": {
+            "textures": "textures/anvilcraft/block/pulse_generator"
+        },
+        "anvilcraft_block_pulse_generator_inner": {
+            "textures": "textures/anvilcraft/block/pulse_generator_inner"
+        },
+        "anvilcraft_block_pulse_generator_on": {
+            "textures": "textures/anvilcraft/block/pulse_generator_on"
+        },
+        "anvilcraft_block_pulse_generator_on_side": {
+            "textures": "textures/anvilcraft/block/pulse_generator_on_side"
+        },
+        "anvilcraft_block_pulse_generator_side": {
+            "textures": "textures/anvilcraft/block/pulse_generator_side"
+        },
         "anvilcraft_block_red_cement": {
             "textures": "textures/anvilcraft/block/red_cement"
+        },
+        "anvilcraft_block_redstone_torch_unified": {
+            "textures": "textures/anvilcraft/block/redstone_torch_unified"
         },
         "anvilcraft_block_redstone_wire_dot": {
             "textures": "textures/anvilcraft/block/redstone_wire_dot"
@@ -145,6 +187,9 @@
         "anvilcraft_entity_magnetized_node": {
             "textures": "textures/anvilcraft/entity/magnetized_node"
         },
+        "anvilcraft_icon_block_comparator": {
+            "textures": "textures/anvilcraft/icons/block_comparator"
+        },
         "anvilcraft_icon_block_devourer": {
             "textures": "textures/anvilcraft/icons/block_devourer"
         },
@@ -172,6 +217,9 @@
         "anvilcraft_icon_hollow_magnet_block": {
             "textures": "textures/anvilcraft/icons/hollow_magnet_block"
         },
+        "anvilcraft_icon_item_detector": {
+            "textures": "textures/anvilcraft/icons/item_detector"
+        },
         "anvilcraft_icon_item_splitter": {
             "textures": "textures/anvilcraft/icons/item_splitter"
         },
@@ -183,6 +231,9 @@
         },
         "anvilcraft_icon_overflow_chute": {
             "textures": "textures/anvilcraft/icons/overflow_chute"
+        },
+        "anvilcraft_icon_pulse_generator": {
+            "textures": "textures/anvilcraft/icons/pulse_generator"
         },
         "anvilcraft_icon_redstone_wire": {
             "textures": "textures/anvilcraft/icons/redstone_wire"
@@ -204,6 +255,9 @@
         },
         "anvilcraft_item_copper_nugget": {
             "textures": "textures/anvilcraft/item/copper_nugget"
+        },
+        "anvilcraft_item_filter": {
+            "textures": "textures/anvilcraft/item/filter"
         },
         "anvilcraft_item_guide_book": {
             "textures": "textures/anvilcraft/item/guide_book"

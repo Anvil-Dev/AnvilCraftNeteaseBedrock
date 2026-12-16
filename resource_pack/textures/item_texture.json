@@ -10,6 +10,9 @@
         "anvilcraft_copper_nugget": {
             "textures": "textures/anvilcraft/item/copper_nugget"
         },
+        "anvilcraft_filter": {
+            "textures": "textures/anvilcraft/item/filter"
+        },
         "anvilcraft_guide_book": {
             "textures": "textures/anvilcraft/item/guide_book"
         },

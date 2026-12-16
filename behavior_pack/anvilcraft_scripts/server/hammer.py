@@ -7,7 +7,7 @@ from random import getrandbits
 from anvilcraft_scripts.common.drop_recipes import ATTACHMENTS, STAMP, TABLES, item_name
 from anvilcraft_scripts.common.logistics import LOGISTICS, ORDINARY_CHUTES, OVERFLOW, SPLITTER, chute_item
 from anvilcraft_scripts.common.magnets import MAGNETS
-from anvilcraft_scripts.common.industry import DEVOURER, FIXED
+from anvilcraft_scripts.common.industry import COMPARE, DEVOURER, FIXED, HORIZONTAL
 from anvilcraft_scripts.server.hand_magnet import wear
 from anvilcraft_scripts.server.inventory import Inventories
 from anvilcraft_scripts.server.drop_work import DropDelivery
@@ -128,9 +128,17 @@ class Hammer(object):
             if not block or not self._valid(player, dim, pos) or self._logistics._forms.block(dim, pos) != block:
                 continue
             allowed = ORDER[:-1] if block["name"] in ORDINARY_CHUTES else ORDER
+            if block["name"] in HORIZONTAL:
+                allowed = ORDER[1:-1]
             facing = self._logistics._facing(dim, pos)
             if last - start < 10:
-                if block["name"] == OVERFLOW:
+                if block["name"] == COMPARE:
+                    record = self._stations.inventory.get(dim, pos)
+                    config = record.setdefault("config", {})
+                    config["axis"] = not config.get("axis")
+                    record["logistics"] = True
+                    self._stations.inventory.write(dim, pos, record)
+                elif block["name"] == OVERFLOW:
                     self._logistics.toggle_port(dim, pos, face)
                 elif facing in allowed:
                     self._logistics.turn(dim, pos, allowed[(allowed.index(facing) + 1) % len(allowed)])

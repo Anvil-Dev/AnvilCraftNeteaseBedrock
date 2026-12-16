@@ -1,0 +1,34 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:item_detector"
+        },
+        "pattern": [
+            "CC ",
+            "CBR",
+            "III"
+        ],
+        "description": {
+            "identifier": "anvilcraft:item_detector"
+        },
+        "key": {
+            "I": {
+                "item": "minecraft:iron_ingot"
+            },
+            "R": {
+                "item": "minecraft:comparator"
+            },
+            "C": {
+                "item": "minecraft:copper_ingot"
+            },
+            "B": {
+                "item": "anvilcraft:circuit_board"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

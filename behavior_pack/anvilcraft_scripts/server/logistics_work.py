@@ -4,7 +4,8 @@
 
 from copy import deepcopy
 
-from anvilcraft_scripts.common.industry import CRATE, DEVOURER, MACHINES, WIRE
+from anvilcraft_scripts.common.industry import CRATE, FILTER, MACHINES, NO_INVENTORY, WIRE
+from anvilcraft_scripts.common.signals import matches
 from anvilcraft_scripts.common.drop_recipes import TABLES, item_name
 from anvilcraft_scripts.common.logistics import (
     CHUTES, COLLECTION_AREA, CONTAINERS, COOLDOWN_KEY, DIRECTIONS, EJECTION_AREA, LOGISTICS,
@@ -187,7 +188,10 @@ class LogisticsWork(object):
             return insert(record["items"], item, 1 if name == OVERFLOW else 16, self._stations.maximum(item))
         wanted = record.get("filter")
         variant = item.get("newAuxValue", item.get("auxValue", 0))
-        if wanted and wanted != [item_name(item), variant]:
+        if isinstance(wanted, dict):
+            if not matches(wanted, item):
+                return record["items"], 0
+        elif wanted and wanted != [item_name(item), variant]:
             return record["items"], 0
         return insert(record["items"], item, 8 if name in TABLES else 9,
                       self._stations.maximum(item), name in TABLES)
@@ -255,7 +259,7 @@ class LogisticsWork(object):
         source_name, target_name = self._name(dim, source), self._name(dim, target)
         if source_name not in LOGISTICS or (dim, target) in self._busy:
             return 0
-        if target_name in (DEVOURER, WIRE):
+        if target_name in NO_INVENTORY:
             return 0
         if target_name in LOGISTICS:
             target_name = self._forms.update(dim, target)
@@ -427,7 +431,7 @@ class LogisticsWork(object):
 
     def _container_at(self, dim, pos):
         name = self._name(dim, pos)
-        return (name in TABLES + LOGISTICS and name not in (DEVOURER, WIRE) or name in CONTAINERS
+        return (name in TABLES + LOGISTICS and name not in NO_INVENTORY or name in CONTAINERS
                 or bool(name and name.endswith("_shulker_box")))
 
     def _clear_center(self, dim, pos):
@@ -846,6 +850,8 @@ class LogisticsWork(object):
             if self._factory.CreatePlayer(player).isSneaking():
                 if item and item.get("count", 0):
                     wanted = [item_name(item), item.get("newAuxValue", item.get("auxValue", 0))]
+                    if item_name(item) == FILTER:
+                        wanted = item
                     record["filter"] = None if record.get("filter") == wanted else wanted
                     self._inventory.write(dim, pos, record)
                 return
