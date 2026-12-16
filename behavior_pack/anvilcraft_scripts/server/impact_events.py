@@ -12,6 +12,7 @@ from anvilcraft_scripts.server.hand_magnet import HandMagnet
 from anvilcraft_scripts.server.hammer import Hammer
 from anvilcraft_scripts.server.logistics_work import LogisticsWork
 from anvilcraft_scripts.common.magnets import REQUEST_EVENT
+from anvilcraft_scripts.common.logistics import SPLITTER
 
 
 def _nbt_value(tag):
@@ -150,6 +151,7 @@ class ImpactEvents(object):
             self._settle(args["dimensionId"], args["fallingBlockId"], name, pos, "gravity")
 
     def _settle(self, dimension, entity, name, pos, source):
+        distance = self._falls.distance(dimension, entity, pos)
         target = self._falls.land(dimension, entity, name, pos)
         fall = self._vanilla.get(str(entity))
         expected = None
@@ -162,14 +164,17 @@ class ImpactEvents(object):
         for other in self._vanilla.itervalues():
             if other.dimension == dimension and other.landing == pos:
                 other.landing = None
-        self._process(dimension, target, expected, source)
+        self._process(dimension, target, expected, source, int(distance) + 1)
 
-    def _process(self, dimension, target, expected, source):
+    def _process(self, dimension, target, expected, source, shares=1):
         # 双方块配方已匹配但写入失败时，也不能继续粉碎其原料。
         if self._block_work.process(dimension, target, expected):
             return
         support = self._blocks.GetBlockNew(target, dimension) or {}
         platform = support.get("name")
+        if platform == SPLITTER and expected in (None, SPLITTER):
+            self._logistics.split_space(dimension, target, shares)
+            return
         if platform in RECIPES and (expected is None or expected == platform):
             if platform in TABLES:
                 self._stations.process(platform, dimension, target)

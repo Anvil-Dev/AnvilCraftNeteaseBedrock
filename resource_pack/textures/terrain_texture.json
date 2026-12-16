@@ -37,6 +37,15 @@
         "anvilcraft_block_iron_block": {
             "textures": "textures/blocks/iron_block"
         },
+        "anvilcraft_block_item_splitter_back": {
+            "textures": "textures/anvilcraft/block/item_splitter_back"
+        },
+        "anvilcraft_block_item_splitter_front": {
+            "textures": "textures/anvilcraft/block/item_splitter_front"
+        },
+        "anvilcraft_block_item_splitter_side": {
+            "textures": "textures/anvilcraft/block/item_splitter_side"
+        },
         "anvilcraft_block_magnet_block_bottom": {
             "textures": "textures/anvilcraft/block/magnet_block_bottom"
         },
@@ -51,6 +60,9 @@
         },
         "anvilcraft_block_magnetic_chute_side": {
             "textures": "textures/anvilcraft/block/magnetic_chute_side"
+        },
+        "anvilcraft_block_overflow_chute": {
+            "textures": "textures/anvilcraft/block/overflow_chute"
         },
         "anvilcraft_block_processing_table_bottom": {
             "textures": "textures/anvilcraft/block/processing_table_bottom"
@@ -109,11 +121,17 @@
         "anvilcraft_icon_hollow_magnet_block": {
             "textures": "textures/anvilcraft/icons/hollow_magnet_block"
         },
+        "anvilcraft_icon_item_splitter": {
+            "textures": "textures/anvilcraft/icons/item_splitter"
+        },
         "anvilcraft_icon_magnet_block": {
             "textures": "textures/anvilcraft/icons/magnet_block"
         },
         "anvilcraft_icon_magnetic_chute": {
             "textures": "textures/anvilcraft/icons/magnetic_chute"
+        },
+        "anvilcraft_icon_overflow_chute": {
+            "textures": "textures/anvilcraft/icons/overflow_chute"
         },
         "anvilcraft_icon_sifting_table": {
             "textures": "textures/anvilcraft/icons/sifting_table"

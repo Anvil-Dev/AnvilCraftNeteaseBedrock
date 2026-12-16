@@ -27,12 +27,18 @@ MAGNETIC_CHUTES = FULL_MAGNETIC_CHUTES + SIMPLE_MAGNETIC_CHUTES
 FIXED_DOWN = DOWN_CHUTES + (MAGNETIC_HEAD_DOWN, SIMPLE_MAGNETIC_HEAD_DOWN)
 FIXED_UP = (MAGNETIC_HEAD_UP, SIMPLE_MAGNETIC_HEAD_UP)
 SIMPLE_FORMS = SIMPLE_CHUTES + SIMPLE_MAGNETIC_CHUTES
-LOGISTICS = ORDINARY_CHUTES + MAGNETIC_CHUTES
+OVERFLOW = "anvilcraft:overflow_chute"
+SPLITTER = "anvilcraft:item_splitter"
+PIPES = ORDINARY_CHUTES + MAGNETIC_CHUTES + (OVERFLOW,)
+LOGISTICS = PIPES + (SPLITTER,)
+# 模型朝北时的下、上、西、东四个侧口，随主口旋转后各自对应的世界面。
+PORT_FACES = ((3, 2, 4, 5), (2, 3, 4, 5), (0, 1, 4, 5), (0, 1, 5, 4), (0, 1, 3, 2), (0, 1, 2, 3))
 COLLECTION_AREA = "anvilcraft:collection_area"
 EJECTION_AREA = "anvilcraft:ejection_area"
 COOLDOWN_KEY = "anvilcraft:chute_cooldown"
 DIRECTIONS = ((0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0))
 CHUTE_BOXES = {
+    OVERFLOW: (((3, 3, 0), (13, 13, 8)), ((2, 2, 8), (14, 14, 16))),
     CHUTE: (((2, 8, 2), (14, 12, 14)), ((4, 4, 0), (12, 12, 12)), ((0, 12, 0), (16, 16, 16))),
     CHUTE_DOWN: (((0, 12, 0), (16, 16, 16)), ((2, 0, 2), (14, 12, 14))),
     SIMPLE_CHUTE: (((4, 4, 0), (12, 12, 12)),),
@@ -61,6 +67,8 @@ def offset(pos, direction):
 
 def chute_item(name):
     """从内部形态还原玩家可获得的物品。"""
+    if name in (OVERFLOW, SPLITTER):
+        return name
     return MAGNETIC_CHUTE if name in MAGNETIC_CHUTES else CHUTE
 
 
@@ -68,7 +76,7 @@ def placement_facing(name, face, sneaking, look, neighbours):
     """按 Java 放置规则选择输出面，入口两端相互对冲时返回 None 拒绝放置。"""
     def points(index, direction):
         block, facing = neighbours[index]
-        return block in LOGISTICS and facing == direction
+        return block in PIPES and facing == direction
 
     if name in ORDINARY_CHUTES:
         facing = face if sneaking else face ^ 1
@@ -88,7 +96,9 @@ def placement_facing(name, face, sneaking, look, neighbours):
     facing = max(range(6), key=lambda index: sum(look[i] * DIRECTIONS[index][i] for i in range(3)))
     if sneaking:
         facing ^= 1
-    if neighbours[face ^ 1][0] in MAGNETIC_CHUTES and points(face ^ 1, face):
+    if name == SPLITTER:
+        return facing
+    if name in MAGNETIC_CHUTES and neighbours[face ^ 1][0] in MAGNETIC_CHUTES and points(face ^ 1, face):
         facing = face
     if points(facing, facing ^ 1):
         facing ^= 1
@@ -97,11 +107,13 @@ def placement_facing(name, face, sneaking, look, neighbours):
 
 def chute_form(name, facing, neighbours):
     """根据指向本格的出口选择普通、简易及高接头形态，保留既有简易溜槽的方向。"""
+    if name in (OVERFLOW, SPLITTER):
+        return name, facing
     incoming = [side for side, (other, direction) in enumerate(neighbours)
-                if other in LOGISTICS and direction == side ^ 1]
+                if other in PIPES and direction == side ^ 1]
     if name in MAGNETIC_CHUTES:
         head = 1 in incoming and neighbours[1][0] in ORDINARY_CHUTES
-        simple = any(neighbours[side][0] in MAGNETIC_CHUTES for side in incoming)
+        simple = any(neighbours[side][0] in MAGNETIC_CHUTES + (OVERFLOW,) for side in incoming)
         if not head:
             return (SIMPLE_MAGNETIC if simple else MAGNETIC_CHUTE), facing
         # 竖直出口与向上的接头分别旋转，固定模型不使用原生朝向附加值。
@@ -120,7 +132,7 @@ def chute_form(name, facing, neighbours):
                 if facing == side:
                     facing ^= 1
                 other, direction = neighbours[facing]
-                if other in LOGISTICS and direction == facing ^ 1:
+                if other in PIPES and direction == facing ^ 1:
                     return None
     if not incoming:
         return (CHUTE_DOWN if facing == 0 else CHUTE), facing
@@ -132,6 +144,9 @@ def chute_form(name, facing, neighbours):
 def touches_chute(name, facing, pos, feet):
     """只收集与原版槽体碰撞盒相交的掉落物，避免从管道旁边的空隙吸入。"""
     x, y, z = (16 * (feet[i] - pos[i]) for i in range(3))
+    if name == OVERFLOW and facing < 2:
+        # 掉落物的纵向范围是脚底到顶端，不能直接交换 y、z 坐标。
+        y, z = z - 2, y + 2 if facing == 0 else 14 - y
     if name in MAGNETIC_CHUTES and facing < 2:
         if name in SIMPLE_MAGNETIC_CHUTES:
             name = SIMPLE_MAGNETIC_HEAD_UP if facing else SIMPLE_MAGNETIC_HEAD_DOWN

@@ -16,6 +16,8 @@ from java_models import JavaModels, geometry, resource_config
 from item_icons import render_icon
 
 MODELS = (
+    ("overflow_chute", "anvilcraft:block/overflow_chute_overflow"),
+    ("item_splitter", "anvilcraft:block/item_splitter"),
     ("stamping_platform", "anvilcraft:block/processing_table"),
     ("crushing_table", "anvilcraft:block/processing_table_crushing"),
     ("sifting_table", "anvilcraft:block/processing_table_sifting"),
@@ -92,8 +94,12 @@ def compile_assets(upstream, minecraft):
         model = models.read(original)
         variants = [(model, None)]
         head = None
+        port = None
         if name == "chute":
             variants.insert(0, (models.read("anvilcraft:block/chute"), [-90, 0, 0]))
+        elif name == "overflow_chute":
+            variants[0] = (model, [90, 0, 0])
+            port = models.read("anvilcraft:block/overflow_chute_base")
         elif "magnetic_chute" in name:
             # 上游管身朝上，原生六面旋转以北为基准。竖直接头的管身单独旋转。
             angle = 180 if name.endswith("_down") else 0 if name.endswith("_up") else 90
@@ -103,6 +109,8 @@ def compile_assets(upstream, minecraft):
         elif name.endswith("magnet_block"):
             variants.append((models.read("anvilcraft:block/demagnetized_" + name), None))
         parts = variants + ([(head, None)] if head else [])
+        if port:
+            parts.append((port, None))
         used = sorted(set(models.texture(variant, face["texture"]) for variant, _ in parts
                           for element in variant["elements"] for face in element["faces"].values()))
         textures, geometries, renderers, geometry_rows = {}, {}, [], []
@@ -118,6 +126,11 @@ def compile_assets(upstream, minecraft):
                     joint = geometry(models, head, tex, identifier, sizes[tex])["bones"][0]
                     joint["name"] = "head"
                     row["bones"].append(joint)
+                if port:
+                    for side, angle in enumerate(([90, 0, 0], [-90, 0, 0], [0, 90, 0], [0, -90, 0])):
+                        joint = geometry(models, port, tex, identifier, sizes[tex], angle)["bones"][0]
+                        joint["name"] = "port_%d" % side
+                        row["bones"].append(joint)
                 geometry_rows.append(row)
                 geometries[alias] = identifier
                 identifiers.append("Geometry." + alias)
@@ -128,13 +141,18 @@ def compile_assets(upstream, minecraft):
                 renderer["arrays"] = {"geometries": {"Array.shape": identifiers}}
                 selector = "variable.anvilcraft_down ? 0 : 1" if name == "chute" else "variable.anvilcraft_lit"
                 renderer["geometry"] = "Array.shape[" + selector + "]"
+            if port:
+                renderer["part_visibility"] = [{"port_%d" % i: "variable.anvilcraft_port_%d" % i}
+                                               for i in range(4)]
             controllers[render_id] = renderer
             renderers.append(render_id)
         particle = models.texture(model, model["textures"]["particle"])
         texture(particle)
         description = {"identifier": "anvilcraft:" + name, "materials": {"default": "entity_alphatest"},
                        "textures": textures, "geometry": geometries, "render_controllers": renderers}
-        if name == "chute":
+        if port:
+            description["scripts"] = {"initialize": ["variable.anvilcraft_port_%d = 0;" % i for i in range(4)]}
+        elif name == "chute":
             description["scripts"] = {"initialize": ["variable.anvilcraft_down = 1;"]}
         elif name.endswith("magnet_block"):
             description["scripts"] = {"initialize": ["variable.anvilcraft_lit = 0;"]}

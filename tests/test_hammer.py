@@ -6,7 +6,7 @@ import unittest
 
 from test_magnetic_tools import MagneticWorld, LOG, ImpactEvents
 from anvilcraft_scripts.common.drop_recipes import STAMP, CRUSH
-from anvilcraft_scripts.common.logistics import CHUTE, MAGNETIC_CHUTE
+from anvilcraft_scripts.common.logistics import CHUTE, MAGNETIC_CHUTE, SPLITTER
 from anvilcraft_scripts.server.hammer import HAMMER
 
 
@@ -81,6 +81,19 @@ class HammerTests(unittest.TestCase):
             events.listen(w)
             events._hammer.advance(30)
         self.assertEqual(["minecraft:grindstone"], [drop.item["newItemName"] for drop in w.drops.values()])
+
+    def test_splitter_uses_players_fall_distance_on_hammer_hit(self):
+        w = self.w
+        w.cells[0, self.pos] = SPLITTER
+        w.aux[0, self.pos] = 5
+        w.CreateEntityDefinitions = lambda player: w
+        w.GetEntityFallDistance = lambda: 2.75
+        self.e._stations.inventory.write(0, self.pos, dict(logistics=True, items=[
+            dict(newItemName="minecraft:stone", count=10)]))
+        w.callbacks["StartDestroyBlockServerEvent"](dict(playerId="player", dimensionId=0,
+            pos=self.pos, blockName=SPLITTER))
+        self.assertEqual([3, 3, 3], [row.item["count"] for row in w.drops.values()])
+        self.assertEqual(1, self.e._stations.inventory.get(0, self.pos)["items"][0]["count"])
 
     def test_hit_and_destroy_callbacks_only_charge_once(self):
         self.w.cells[0, self.pos] = "minecraft:cobblestone"

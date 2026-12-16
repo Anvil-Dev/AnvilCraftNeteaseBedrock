@@ -79,6 +79,16 @@
         "sound": "metal",
         "textures": "anvilcraft_block_magnet_block_side"
     },
+    "anvilcraft:item_splitter": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_item_splitter",
+            "destroyed_textures": "anvilcraft_block_item_splitter_back",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:item_splitter"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_item_splitter_back"
+    },
     "anvilcraft:magnet_block": {
         "client_entity": {
             "block_icon": "anvilcraft_icon_magnet_block",
@@ -128,6 +138,16 @@
         },
         "sound": "metal",
         "textures": "anvilcraft_block_magnetic_chute_bottom"
+    },
+    "anvilcraft:overflow_chute": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_overflow_chute",
+            "destroyed_textures": "anvilcraft_block_overflow_chute",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:overflow_chute"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_overflow_chute"
     },
     "anvilcraft:sifting_table": {
         "client_entity": {

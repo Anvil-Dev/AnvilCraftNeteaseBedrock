@@ -1,0 +1,31 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:item_splitter"
+        },
+        "pattern": [
+            "AAA",
+            "BBC",
+            "AAA"
+        ],
+        "description": {
+            "identifier": "anvilcraft:item_splitter"
+        },
+        "key": {
+            "A": {
+                "item": "minecraft:iron_ingot"
+            },
+            "C": {
+                "item": "anvilcraft:chute"
+            },
+            "B": {
+                "item": "minecraft:dropper"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

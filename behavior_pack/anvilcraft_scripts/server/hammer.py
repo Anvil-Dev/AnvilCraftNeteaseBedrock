@@ -5,7 +5,7 @@
 from random import getrandbits
 
 from anvilcraft_scripts.common.drop_recipes import ATTACHMENTS, STAMP, TABLES, item_name
-from anvilcraft_scripts.common.logistics import LOGISTICS, ORDINARY_CHUTES, chute_item
+from anvilcraft_scripts.common.logistics import LOGISTICS, ORDINARY_CHUTES, OVERFLOW, SPLITTER, chute_item
 from anvilcraft_scripts.common.magnets import MAGNETS
 from anvilcraft_scripts.server.hand_magnet import wear
 from anvilcraft_scripts.server.inventory import Inventories
@@ -46,7 +46,10 @@ class Hammer(object):
             return
         self._until[player] = self._stations.tick + 8
         if wear(self._api, player, self._stations, item):
-            self._strike(dim, pos, expected, "hammer")
+            distance = 0
+            if expected == SPLITTER:
+                distance = self._factory.CreateEntityDefinitions(player).GetEntityFallDistance() or 0
+            self._strike(dim, pos, expected, "hammer", max(0, int(distance)) + 1)
 
     def use(self, args):
         name = args["blockName"]
@@ -126,7 +129,9 @@ class Hammer(object):
             allowed = ORDER[:-1] if block["name"] in ORDINARY_CHUTES else ORDER
             facing = self._logistics._facing(dim, pos)
             if last - start < 10:
-                if facing in allowed:
+                if block["name"] == OVERFLOW:
+                    self._logistics.toggle_port(dim, pos, face)
+                elif facing in allowed:
                     self._logistics.turn(dim, pos, allowed[(allowed.index(facing) + 1) % len(allowed)])
                 continue
             token = "%032x" % getrandbits(128)

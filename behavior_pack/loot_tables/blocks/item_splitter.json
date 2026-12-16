@@ -1,0 +1,14 @@
+{
+    "pools": [
+        {
+            "rolls": 1,
+            "entries": [
+                {
+                    "type": "item",
+                    "name": "anvilcraft:item_splitter",
+                    "weight": 1
+                }
+            ]
+        }
+    ]
+}

@@ -19,7 +19,7 @@ from item_icons import render_icon
 from cStringIO import StringIO
 from PIL import Image
 from anvilcraft_scripts.client.visual_events import VisualEvents
-from anvilcraft_scripts.common.logistics import CHUTE
+from anvilcraft_scripts.common.logistics import CHUTE, OVERFLOW
 from anvilcraft_scripts.common.magnets import MAGNETS, REQUEST_EVENT, STATE_EVENT
 
 
@@ -181,6 +181,21 @@ class VisualTests(unittest.TestCase):
     def advance(self, world):
         for _ in range(15):
             world.callbacks["OnScriptTickClient"]()
+
+    def test_overflow_world_port_tracks_rotation_and_late_join(self):
+        world = Client()
+        VisualEvents(world).listen(world)
+        pos = (0, 64, 0)
+        world.blocks[pos] = OVERFLOW, 2
+        world.callbacks["ModBlockEntityLoadedClientEvent"](dict(
+            blockName=OVERFLOW, dimensionId=0, posX=0, posY=64, posZ=0))
+        self.assertEqual(REQUEST_EVENT, world.requests[-1][0])
+        world.callbacks[STATE_EVENT](dict(dimensionId=0, pos=list(pos), ports=1 << 4))
+        self.assertEqual(1, world.variables[pos, "variable.anvilcraft_port_2"])
+        world.blocks[pos] = OVERFLOW, 3
+        self.advance(world)
+        self.assertEqual(0, world.variables[pos, "variable.anvilcraft_port_2"])
+        self.assertEqual(1, world.variables[pos, "variable.anvilcraft_port_3"])
 
     def test_bounded_poll_visits_every_location_before_repeating(self):
         world = Client()

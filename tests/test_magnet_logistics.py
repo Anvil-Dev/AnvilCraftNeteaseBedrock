@@ -165,7 +165,7 @@ class Factory(Machines):
         return True
 
 
-class MechanismTests(unittest.TestCase):
+class LogisticsFixture(object):
 
     def setUp(self):
         self.world = Factory()
@@ -216,6 +216,8 @@ class MechanismTests(unittest.TestCase):
         self.world.callbacks["ServerEntityTryPlaceBlockEvent"](event)
         return event
 
+
+class MechanismTests(LogisticsFixture, unittest.TestCase):
     def test_chute_placement_matches_clicked_face_and_sneaking_including_downward(self):
         for sneaking in (False, True):
             self.world.sneaking = sneaking

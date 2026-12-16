@@ -17,6 +17,7 @@ from anvilcraft_scripts.common.logistics import (
 )
 
 BLOCKS = (
+    ("overflow_chute", u"溢流溜槽"), ("item_splitter", u"物品分配器"),
     ("magnet_block", u"磁铁块"), ("hollow_magnet_block", u"空心磁铁块"),
     ("ferrite_core_magnet_block", u"铁芯磁铁块"),
     ("held_anvil", u"铁砧"), ("held_chipped_anvil", u"开裂的铁砧"),
@@ -30,6 +31,7 @@ BLOCKS = (
     ("simple_chute_tall", u"简易溜槽"), ("simple_chute_tall_down", u"简易溜槽"),
 )
 RECIPES = (
+    "overflow_chute", "item_splitter",
     "ferrite_core_magnet_block", "magnet", "anvil_hammer",
     "chute", "magnetic_chute", "magnet_block", "hollow_magnet_block",
     "magnet_block_from_hollow_magnet_block", "hollow_magnet_block_from_magnet_block",
@@ -66,7 +68,12 @@ def main(upstream):
         if chute:
             if identifier not in FIXED_UP + FIXED_DOWN:
                 components["netease:face_directional"] = {"type": "facing_direction"}
-            components["netease:on_entity_inside"] = {"send_python_event": True}
+            if name == "item_splitter":
+                components["netease:tier"] = {"digger": "pickaxe", "destroy_special": True, "level": 1}
+                components["minecraft:block_light_absorption"] = 15
+                del components["netease:redstone"]
+            else:
+                components["netease:on_entity_inside"] = {"send_python_event": True}
             components["netease:neighborchanged_sendto_script"] = {"value": True}
         if identifier in CHUTE_BOXES:
             boxes = [{"min": [value / 16.0 for value in low],
@@ -99,6 +106,10 @@ def main(upstream):
             particle = "anvilcraft_block_magnet_block_side"
         elif identifier in SIMPLE_FORMS and name != "simple_chute_down":
             particle = "anvilcraft_block_simple_chute"
+        elif name == "overflow_chute":
+            particle = "anvilcraft_block_overflow_chute"
+        elif name == "item_splitter":
+            particle = "anvilcraft_block_item_splitter_back"
         elif identifier in ORDINARY_CHUTES:
             particle = "anvilcraft_block_chute"
         else:

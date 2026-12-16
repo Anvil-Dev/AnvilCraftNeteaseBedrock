@@ -1,0 +1,23 @@
+{
+    "minecraft:recipe_shapeless": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:overflow_chute"
+        },
+        "ingredients": [
+            {
+                "item": "anvilcraft:magnetic_chute"
+            },
+            {
+                "item": "anvilcraft:chute"
+            }
+        ],
+        "description": {
+            "identifier": "anvilcraft:overflow_chute"
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

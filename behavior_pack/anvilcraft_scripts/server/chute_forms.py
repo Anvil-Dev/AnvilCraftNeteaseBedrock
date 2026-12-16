@@ -7,7 +7,7 @@ from random import getrandbits
 
 from anvilcraft_scripts.common.logistics import (
     CHUTES, COOLDOWN_KEY, DIRECTIONS, FIXED_DOWN, FIXED_UP, FULL_MAGNETIC_CHUTES, LOGISTICS,
-    ORDINARY_CHUTES, SIMPLE_FORMS, chute_form, offset,
+    ORDINARY_CHUTES, OVERFLOW, PIPES, PORT_FACES, SIMPLE_FORMS, chute_form, offset,
 )
 from anvilcraft_scripts.server.inventory import Inventories, stack_equal
 
@@ -42,6 +42,10 @@ class ChuteForms(object):
         states = self._factory.CreateBlockState(self._level).GetBlockStates(pos, dim) or {}
         return states.get("facing_direction", 0)
 
+    def ports(self, dim, pos, facing):
+        mask = self._inventory.get(dim, pos).get("ports", 0)
+        return [face for face in sorted(PORT_FACES[facing]) if mask & (1 << face)]
+
     def neighbours(self, dim, pos):
         """邻区块未加载时返回 None，避免把未知入口当成已拆除。"""
         result = []
@@ -51,7 +55,11 @@ class ChuteForms(object):
             if block is None:
                 return None
             name = block["name"]
-            result.append((name, self.facing(dim, cell, name) if name in LOGISTICS else None))
+            facing = self.facing(dim, cell, name) if name in PIPES else None
+            toward = len(result) ^ 1
+            if name == OVERFLOW and toward in self.ports(dim, cell, facing):
+                facing = toward
+            result.append((name, facing))
         return result
 
     def entity_data(self, dim, pos):

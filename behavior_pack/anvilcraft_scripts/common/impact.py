@@ -18,6 +18,10 @@ class FallingAnvils(object):
         # 文档中开始事件的 ID 为 str，落地事件的同一 ID 为 int。
         self._starts.setdefault((dimension, str(entity)), (name, pos, tick))
 
+    def distance(self, dimension, entity, pos):
+        entry = self._starts.get((dimension, str(entity)))
+        return max(0, entry[1][1] - pos[1]) if entry else 0
+
     def land(self, dimension, entity, name, pos):
         entry = self._starts.pop((dimension, str(entity)), None)
         if entry is None or entry[1][1] <= pos[1]:

@@ -505,6 +505,39 @@
                 "Texture.material_5"
             ]
         },
+        "controller.render.anvilcraft.item_splitter.material_0": {
+            "geometry": "Geometry.material_0_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.item_splitter.material_1": {
+            "geometry": "Geometry.material_1_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_1"
+            ]
+        },
+        "controller.render.anvilcraft.item_splitter.material_2": {
+            "geometry": "Geometry.material_2_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_2"
+            ]
+        },
         "controller.render.anvilcraft.magnet_block.material_0": {
             "arrays": {
                 "geometries": {
@@ -903,6 +936,131 @@
             ],
             "textures": [
                 "Texture.material_6"
+            ]
+        },
+        "controller.render.anvilcraft.overflow_chute.material_0": {
+            "geometry": "Geometry.material_0_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "part_visibility": [
+                {
+                    "port_0": "variable.anvilcraft_port_0"
+                },
+                {
+                    "port_1": "variable.anvilcraft_port_1"
+                },
+                {
+                    "port_2": "variable.anvilcraft_port_2"
+                },
+                {
+                    "port_3": "variable.anvilcraft_port_3"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.overflow_chute.material_1": {
+            "geometry": "Geometry.material_1_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "part_visibility": [
+                {
+                    "port_0": "variable.anvilcraft_port_0"
+                },
+                {
+                    "port_1": "variable.anvilcraft_port_1"
+                },
+                {
+                    "port_2": "variable.anvilcraft_port_2"
+                },
+                {
+                    "port_3": "variable.anvilcraft_port_3"
+                }
+            ],
+            "textures": [
+                "Texture.material_1"
+            ]
+        },
+        "controller.render.anvilcraft.overflow_chute.material_2": {
+            "geometry": "Geometry.material_2_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "part_visibility": [
+                {
+                    "port_0": "variable.anvilcraft_port_0"
+                },
+                {
+                    "port_1": "variable.anvilcraft_port_1"
+                },
+                {
+                    "port_2": "variable.anvilcraft_port_2"
+                },
+                {
+                    "port_3": "variable.anvilcraft_port_3"
+                }
+            ],
+            "textures": [
+                "Texture.material_2"
+            ]
+        },
+        "controller.render.anvilcraft.overflow_chute.material_3": {
+            "geometry": "Geometry.material_3_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "part_visibility": [
+                {
+                    "port_0": "variable.anvilcraft_port_0"
+                },
+                {
+                    "port_1": "variable.anvilcraft_port_1"
+                },
+                {
+                    "port_2": "variable.anvilcraft_port_2"
+                },
+                {
+                    "port_3": "variable.anvilcraft_port_3"
+                }
+            ],
+            "textures": [
+                "Texture.material_3"
+            ]
+        },
+        "controller.render.anvilcraft.overflow_chute.material_4": {
+            "geometry": "Geometry.material_4_0",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "part_visibility": [
+                {
+                    "port_0": "variable.anvilcraft_port_0"
+                },
+                {
+                    "port_1": "variable.anvilcraft_port_1"
+                },
+                {
+                    "port_2": "variable.anvilcraft_port_2"
+                },
+                {
+                    "port_3": "variable.anvilcraft_port_3"
+                }
+            ],
+            "textures": [
+                "Texture.material_4"
             ]
         },
         "controller.render.anvilcraft.sifting_table.material_0": {

@@ -4,7 +4,7 @@
 
 from collections import OrderedDict
 
-from anvilcraft_scripts.common.logistics import CHUTE
+from anvilcraft_scripts.common.logistics import CHUTE, OVERFLOW, PORT_FACES
 from anvilcraft_scripts.common.magnets import MAGNETS, REQUEST_EVENT, STATE_EVENT
 
 
@@ -18,6 +18,7 @@ class VisualEvents(object):
         self._loaded = OrderedDict()
         self._tick = 0
         self._lit = {}
+        self._ports = {}
 
     def listen(self, system):
         self._system = system
@@ -32,8 +33,10 @@ class VisualEvents(object):
         return args["dimensionId"], (args["posX"], args["posY"], args["posZ"])
 
     def _load(self, args):
-        if args["blockName"] == CHUTE or args["blockName"] in MAGNETS:
+        if args["blockName"] in (CHUTE, OVERFLOW) or args["blockName"] in MAGNETS:
             key = self._key(args)
+            self._ports.pop(key, None)
+            self._lit.pop(key, None)
             self._loaded[key] = None
             self._refresh(key)
 
@@ -41,6 +44,7 @@ class VisualEvents(object):
         key = self._key(args)
         self._loaded.pop(key, None)
         self._lit.pop(key, None)
+        self._ports.pop(key, None)
 
     def _request(self, key):
         dim, pos = key
@@ -52,7 +56,10 @@ class VisualEvents(object):
     def _state(self, args):
         key = args["dimensionId"], tuple(args["pos"])
         if key in self._loaded:
-            self._lit[key] = bool(args["lit"])
+            if "ports" in args:
+                self._ports[key] = args["ports"]
+            else:
+                self._lit[key] = bool(args["lit"])
             self._refresh(key)
 
     def _refresh(self, key):
@@ -63,6 +70,19 @@ class VisualEvents(object):
         current = blocks.GetBlock(pos)
         if current is None:
             return
+        if current[0] == OVERFLOW:
+            if key not in self._ports:
+                self._request(key)
+            elif current[1] in range(6):
+                mask = self._ports[key]
+                state = (current[1], mask)
+                if self._loaded[key] != state:
+                    for index, face in enumerate(PORT_FACES[current[1]]):
+                        value = float(bool(mask & (1 << face)))
+                        if not blocks.SetBlockEntityMolangValue(pos, "variable.anvilcraft_port_%d" % index, value):
+                            return
+                    self._loaded[key] = state
+            return
         if current[0] in MAGNETS:
             if key not in self._lit:
                 self._request(key)
@@ -72,6 +92,7 @@ class VisualEvents(object):
             return
         if current[0] != CHUTE:
             self._loaded.pop(key, None)
+            self._ports.pop(key, None)
             self._lit.pop(key, None)
             return
         down = current[1] == 0
