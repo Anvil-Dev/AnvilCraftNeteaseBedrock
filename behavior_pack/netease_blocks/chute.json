@@ -8,7 +8,6 @@
         "components": {
             "netease:block_entity": {
                 "tick": true,
-                "client_tick": true,
                 "movable": false
             },
             "netease:aabb": {

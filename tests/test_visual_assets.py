@@ -134,6 +134,7 @@ class Client(object):
         self.dimension = 0
         self.allow_update = True
         self.requests = []
+        self.reads = []
 
     def GetEngineCompFactory(self):
         return self
@@ -166,6 +167,7 @@ class Client(object):
         return self.dimension
 
     def GetBlock(self, pos):
+        self.reads.append(pos)
         return self.blocks.get(pos)
 
     def SetBlockEntityMolangValue(self, pos, name, value):
@@ -175,6 +177,24 @@ class Client(object):
 
 
 class VisualTests(unittest.TestCase):
+
+    def advance(self, world):
+        for _ in range(15):
+            world.callbacks["OnScriptTickClient"]()
+
+    def test_bounded_poll_visits_every_location_before_repeating(self):
+        world = Client()
+        events = VisualEvents(world)
+        events.listen(world)
+        for x in range(64):
+            world.blocks[x, 64, 0] = CHUTE, 2
+            world.callbacks["ModBlockEntityLoadedClientEvent"](dict(
+                blockName=CHUTE, dimensionId=0, posX=x, posY=64, posZ=0))
+        world.reads = []
+        for turn in range(4):
+            self.advance(world)
+            self.assertEqual(16 * (turn + 1), len(world.reads))
+        self.assertEqual(set(world.blocks), set(world.reads))
 
     def test_powered_magnet_loaded_late_retries_model_and_survives_dimension_changes(self):
         world = Client()
@@ -189,13 +209,13 @@ class VisualTests(unittest.TestCase):
             world.allow_update = False
             world.callbacks[STATE_EVENT](dict(dimensionId=0, pos=list(pos), lit=True))
             world.allow_update = True
-            world.callbacks["ModBlockEntityTickClientEvent"](args)
+            self.advance(world)
             self.assertEqual(1, world.variables[pos, "variable.anvilcraft_lit"])
             world.dimension = 1
             world.callbacks[STATE_EVENT](dict(dimensionId=0, pos=list(pos), lit=False))
             self.assertEqual(1, world.variables[pos, "variable.anvilcraft_lit"])
             world.dimension = 0
-            world.callbacks["ModBlockEntityTickClientEvent"](args)
+            self.advance(world)
             self.assertEqual(0, world.variables[pos, "variable.anvilcraft_lit"])
             world.callbacks["ModBlockEntityRemoveClientEvent"](args)
 
@@ -210,7 +230,7 @@ class VisualTests(unittest.TestCase):
         world.callbacks["ModBlockEntityLoadedClientEvent"](args)
         self.assertEqual({}, world.variables)
         world.allow_update = True
-        world.callbacks["ModBlockEntityTickClientEvent"](args)
+        self.advance(world)
         self.assertEqual(1, world.variables[pos, "variable.anvilcraft_down"])
         world.blocks[pos] = CHUTE, 5
         for _ in range(15):
@@ -218,7 +238,7 @@ class VisualTests(unittest.TestCase):
         self.assertEqual(0, world.variables[pos, "variable.anvilcraft_down"])
         world.dimension = 1
         world.blocks[pos] = CHUTE, 0
-        world.callbacks["ModBlockEntityTickClientEvent"](args)
+        self.advance(world)
         self.assertEqual(0, world.variables[pos, "variable.anvilcraft_down"])
         world.callbacks["ModBlockEntityRemoveClientEvent"](args)
         world.dimension = 0

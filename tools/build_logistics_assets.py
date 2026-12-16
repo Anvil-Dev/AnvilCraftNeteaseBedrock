@@ -56,15 +56,11 @@ def main(upstream):
         }
         if chute or not held:
             components["netease:redstone"] = {"type": "consumer"}
-        if name in ("magnet_block", "hollow_magnet_block"):
-            components["netease:block_entity"]["client_tick"] = True
         if chute:
             if identifier not in FIXED_UP + FIXED_DOWN:
                 components["netease:face_directional"] = {"type": "facing_direction"}
             components["netease:on_entity_inside"] = {"send_python_event": True}
             components["netease:neighborchanged_sendto_script"] = {"value": True}
-            if name == "chute":
-                components["netease:block_entity"]["client_tick"] = True
         if identifier in CHUTE_BOXES:
             boxes = [{"min": [value / 16.0 for value in low],
                       "max": [value / 16.0 for value in high]}
