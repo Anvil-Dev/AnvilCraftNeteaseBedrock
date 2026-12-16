@@ -642,6 +642,18 @@ class MechanismTests(unittest.TestCase):
         self.assertEqual(20, self.world.containers[0, below][0]["count"])
         self.assertEqual([], self.contents(self.pos))
 
+    def test_missing_page_retries_loading_previous_outbox_before_new_delivery(self):
+        store = self.stations.inventory
+        self.world.save[store.KEY] = {"pages": {"0": 0}, "outbox": [
+            [0, list(self.pos), self.item("paper", 2)]]}
+        self.assertRaises(ValueError, self.events._drop_work.tick, 30)
+        self.world.save[store.KEY + "_0_0"] = {"0:0:63:0": {"items": [self.item("diamond", 7)]}}
+        self.cell(self.pos, CHUTE_DOWN)
+        self.tick(self.pos)
+        self.events._drop_work.tick(60)
+        self.assertEqual([7], [d.item["count"] for d in self.dropped("diamond")])
+        self.assertEqual([2], [d.item["count"] for d in self.dropped("paper")])
+
     def test_legacy_inventory_migration_and_page_switch_failures_keep_both_ends(self):
         store = self.stations.inventory
         source, target = (0, 63, 0), (1, 63, 0)

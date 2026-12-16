@@ -32,12 +32,13 @@ class DropDelivery(object):
 
     def load(self):
         if self._store is None:
-            self._store = self._factory.CreateExtraData(self._level)
+            store = self._factory.CreateExtraData(self._level)
             if self._inventory is not None:
                 self._inventory.load()
                 self.pending = list(self._inventory.outbox)
             else:
-                self.pending = self._store.GetExtraData(self.KEY) or []
+                self.pending = store.GetExtraData(self.KEY) or []
+            self._store = store
             # 旧 ID 的西瓜片需要先迁移，再补发并写回存档。
             for row in self.pending:
                 if row[-1] == "issuing":
