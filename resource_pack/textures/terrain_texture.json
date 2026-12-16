@@ -34,6 +34,9 @@
         "anvilcraft_block_demagnetized_magnet_block_top": {
             "textures": "textures/anvilcraft/block/demagnetized_magnet_block_top"
         },
+        "anvilcraft_block_iron_block": {
+            "textures": "textures/blocks/iron_block"
+        },
         "anvilcraft_block_magnet_block_bottom": {
             "textures": "textures/anvilcraft/block/magnet_block_bottom"
         },
@@ -82,11 +85,17 @@
         "anvilcraft_block_simple_magnetic_chute": {
             "textures": "textures/anvilcraft/block/simple_magnetic_chute"
         },
+        "anvilcraft_entity_magnetized_node": {
+            "textures": "textures/anvilcraft/entity/magnetized_node"
+        },
         "anvilcraft_icon_chute": {
             "textures": "textures/anvilcraft/icons/chute"
         },
         "anvilcraft_icon_crushing_table": {
             "textures": "textures/anvilcraft/icons/crushing_table"
+        },
+        "anvilcraft_icon_ferrite_core_magnet_block": {
+            "textures": "textures/anvilcraft/icons/ferrite_core_magnet_block"
         },
         "anvilcraft_icon_held_anvil": {
             "textures": "textures/anvilcraft/icons/held_anvil"
@@ -117,6 +126,9 @@
         },
         "anvilcraft_item_guide_book": {
             "textures": "textures/anvilcraft/item/guide_book"
+        },
+        "anvilcraft_item_magnet": {
+            "textures": "textures/anvilcraft/item/magnet"
         },
         "anvilcraft_item_magnet_ingot": {
             "textures": "textures/anvilcraft/item/magnet_ingot"

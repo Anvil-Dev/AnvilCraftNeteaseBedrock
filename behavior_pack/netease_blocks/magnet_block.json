@@ -10,13 +10,18 @@
                 "tick": true,
                 "movable": false
             },
+            "netease:tier": {
+                "digger": "pickaxe",
+                "destroy_special": true,
+                "level": 1
+            },
             "minecraft:block_light_absorption": 0,
             "netease:listen_block_remove": {
                 "value": true
             },
             "minecraft:loot": "loot_tables/blocks/magnet_block.json",
             "minecraft:explosion_resistance": 6.0,
-            "minecraft:destroy_time": 2.0,
+            "minecraft:destroy_time": 5.0,
             "netease:redstone": {
                 "type": "consumer"
             }

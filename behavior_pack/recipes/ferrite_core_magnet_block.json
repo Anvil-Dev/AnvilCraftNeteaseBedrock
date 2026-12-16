@@ -1,0 +1,28 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:ferrite_core_magnet_block"
+        },
+        "pattern": [
+            "AAA",
+            "ABA",
+            "AAA"
+        ],
+        "description": {
+            "identifier": "anvilcraft:ferrite_core_magnet_block"
+        },
+        "key": {
+            "A": {
+                "item": "anvilcraft:magnet_ingot"
+            },
+            "B": {
+                "item": "minecraft:iron_ingot"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

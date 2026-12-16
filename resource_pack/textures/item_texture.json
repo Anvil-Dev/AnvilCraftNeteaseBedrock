@@ -4,6 +4,9 @@
         "anvilcraft_guide_book": {
             "textures": "textures/anvilcraft/item/guide_book"
         },
+        "anvilcraft_magnet": {
+            "textures": "textures/anvilcraft/item/magnet"
+        },
         "anvilcraft_magnet_ingot": {
             "textures": "textures/anvilcraft/item/magnet_ingot"
         }

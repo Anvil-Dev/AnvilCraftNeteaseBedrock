@@ -20,6 +20,7 @@ MODELS = (
     ("crushing_table", "anvilcraft:block/processing_table_crushing"),
     ("sifting_table", "anvilcraft:block/processing_table_sifting"),
     ("unpacking_table", "anvilcraft:block/processing_table_unpacking"),
+    ("ferrite_core_magnet_block", "anvilcraft:block/ferrite_core_magnet_block"),
     ("magnet_block", "anvilcraft:block/magnet_block"),
     ("hollow_magnet_block", "anvilcraft:block/hollow_magnet_block"),
     ("chute", "anvilcraft:block/chute_side"),
@@ -40,7 +41,8 @@ MODELS = (
     ("held_chipped_anvil", "minecraft:block/chipped_anvil"),
     ("held_damaged_anvil", "minecraft:block/damaged_anvil"),
 )
-VANILLA = {"minecraft:block/anvil": "textures/blocks/anvil_base",
+VANILLA = {"minecraft:block/iron_block": "textures/blocks/iron_block",
+           "minecraft:block/anvil": "textures/blocks/anvil_base",
            "minecraft:block/anvil_top": "textures/blocks/anvil_top_damaged_0",
            "minecraft:block/chipped_anvil_top": "textures/blocks/anvil_top_damaged_1",
            "minecraft:block/damaged_anvil_top": "textures/blocks/anvil_top_damaged_2"}
@@ -98,7 +100,7 @@ def compile_assets(upstream, minecraft):
             variants[0] = (model, [angle, 0, 0])
             if "_head" in name:
                 head = models.read("anvilcraft:block/simple_magnetic_chute_head")
-        elif name in ("magnet_block", "hollow_magnet_block"):
+        elif name.endswith("magnet_block"):
             variants.append((models.read("anvilcraft:block/demagnetized_" + name), None))
         parts = variants + ([(head, None)] if head else [])
         used = sorted(set(models.texture(variant, face["texture"]) for variant, _ in parts
@@ -134,7 +136,7 @@ def compile_assets(upstream, minecraft):
                        "textures": textures, "geometry": geometries, "render_controllers": renderers}
         if name == "chute":
             description["scripts"] = {"initialize": ["variable.anvilcraft_down = 1;"]}
-        elif name in ("magnet_block", "hollow_magnet_block"):
+        elif name.endswith("magnet_block"):
             description["scripts"] = {"initialize": ["variable.anvilcraft_lit = 0;"]}
         generated["resource_pack/entity/" + name + ".entity.json"] = encode({
             "format_version": "1.10.0", "minecraft:client_entity": {"description": description}})
@@ -159,13 +161,14 @@ def compile_assets(upstream, minecraft):
         generated["resource_pack/" + icon + ".png"] = render_icon(models, icon_model, images)
         terrain["anvilcraft_icon_" + name] = {"textures": icon}
     item_textures = {}
-    for name in ("magnet_ingot", "guide_book"):
+    for name in ("magnet_ingot", "magnet", "guide_book"):
         tex = "anvilcraft:item/" + name
         item_textures["anvilcraft_" + name] = {"textures": texture(tex)}
         generated["resource_pack/netease_items_res/" + name + ".json"] = encode({
             "format_version": "1.10", "minecraft:item": {
                 "description": {"identifier": "anvilcraft:" + name},
                 "components": {"minecraft:icon": "anvilcraft_" + name}}})
+    texture("anvilcraft:entity/magnetized_node")
     generated["resource_pack/render_controllers/machines.render_controllers.json"] = encode({
         "format_version": "1.8.0", "render_controllers": controllers})
     generated["resource_pack/textures/terrain_texture.json"] = encode({

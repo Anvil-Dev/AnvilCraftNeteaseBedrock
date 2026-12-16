@@ -61,56 +61,29 @@
                         ]
                     }
                 ],
-                "clip": [
-                    {
-                        "max": [
-                            0.3125,
-                            1,
-                            1
-                        ],
-                        "min": [
-                            0,
-                            0,
-                            0
-                        ]
-                    },
-                    {
-                        "max": [
-                            1,
-                            1,
-                            1
-                        ],
-                        "min": [
-                            0.6875,
-                            0,
-                            0
-                        ]
-                    },
-                    {
-                        "max": [
-                            0.6875,
-                            1,
-                            0.3125
-                        ],
-                        "min": [
-                            0.3125,
-                            0,
-                            0
-                        ]
-                    },
-                    {
-                        "max": [
-                            0.6875,
-                            1,
-                            1
-                        ],
-                        "min": [
-                            0.3125,
-                            0,
-                            0.6875
-                        ]
-                    }
-                ]
+                "clip": {
+                    "max": [
+                        1,
+                        1,
+                        1
+                    ],
+                    "min": [
+                        0,
+                        0,
+                        0
+                    ]
+                }
+            },
+            "netease:tier": {
+                "digger": "pickaxe",
+                "destroy_special": true,
+                "level": 1
+            },
+            "netease:solid": {
+                "value": false
+            },
+            "netease:water_destory": {
+                "value": false
             },
             "minecraft:block_light_absorption": 0,
             "netease:listen_block_remove": {
@@ -118,7 +91,10 @@
             },
             "minecraft:loot": "loot_tables/blocks/hollow_magnet_block.json",
             "minecraft:explosion_resistance": 6.0,
-            "minecraft:destroy_time": 2.0,
+            "minecraft:destroy_time": 5.0,
+            "netease:water_source": {
+                "value": true
+            },
             "netease:redstone": {
                 "type": "consumer"
             }

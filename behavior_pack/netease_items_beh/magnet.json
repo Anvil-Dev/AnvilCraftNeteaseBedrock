@@ -1,0 +1,18 @@
+{
+    "format_version": "1.10",
+    "minecraft:item": {
+        "description": {
+            "identifier": "anvilcraft:magnet",
+            "category": "equipment",
+            "register_to_create_menu": true
+        },
+        "components": {
+            "minecraft:max_stack_size": 1,
+            "minecraft:max_damage": 255,
+            "minecraft:hand_equipped": true,
+            "netease:customtips": {
+                "value": "使用吸引物品和经验球，潜行点击方块切换磁化节点"
+            }
+        }
+    }
+}

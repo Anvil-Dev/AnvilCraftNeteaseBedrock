@@ -1,0 +1,135 @@
+{
+    "format_version": "1.12.0",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.anvilcraft.magnetized_node",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 1,
+                "visible_bounds_height": 1,
+                "visible_bounds_offset": [
+                    0,
+                    0.2,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "rotating",
+                    "pivot": [
+                        0,
+                        3,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                2,
+                                0,
+                                -1
+                            ],
+                            "size": [
+                                1,
+                                6,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                4
+                            ],
+                            "pivot": [
+                                0,
+                                3,
+                                0
+                            ],
+                            "rotation": [
+                                0,
+                                0,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                2,
+                                0,
+                                -1
+                            ],
+                            "size": [
+                                1,
+                                6,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                4
+                            ],
+                            "pivot": [
+                                0,
+                                3,
+                                0
+                            ],
+                            "rotation": [
+                                0,
+                                120,
+                                0
+                            ]
+                        },
+                        {
+                            "origin": [
+                                2,
+                                0,
+                                -1
+                            ],
+                            "size": [
+                                1,
+                                6,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                4
+                            ],
+                            "pivot": [
+                                0,
+                                3,
+                                0
+                            ],
+                            "rotation": [
+                                0,
+                                -120,
+                                0
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "main",
+                    "pivot": [
+                        0,
+                        3,
+                        0
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -1,
+                                2,
+                                -1
+                            ],
+                            "size": [
+                                2,
+                                2,
+                                2
+                            ],
+                            "uv": [
+                                0,
+                                0
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

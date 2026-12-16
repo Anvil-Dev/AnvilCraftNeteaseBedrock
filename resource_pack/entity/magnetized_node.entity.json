@@ -1,0 +1,28 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "anvilcraft:magnetized_node",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/anvilcraft/entity/magnetized_node"
+            },
+            "geometry": {
+                "default": "geometry.anvilcraft.magnetized_node"
+            },
+            "animations": {
+                "turn": "animation.anvilcraft.magnetized_node"
+            },
+            "scripts": {
+                "animate": [
+                    "turn"
+                ]
+            },
+            "render_controllers": [
+                "controller.render.default"
+            ]
+        }
+    }
+}

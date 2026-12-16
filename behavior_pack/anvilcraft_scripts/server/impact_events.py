@@ -8,6 +8,7 @@ from anvilcraft_scripts.server.drop_work import DropWork
 from anvilcraft_scripts.server.block_work import BlockWork
 from anvilcraft_scripts.server.stations import Stations
 from anvilcraft_scripts.server.magnet_work import MagnetWork
+from anvilcraft_scripts.server.hand_magnet import HandMagnet
 from anvilcraft_scripts.server.logistics_work import LogisticsWork
 from anvilcraft_scripts.common.magnets import REQUEST_EVENT
 
@@ -68,6 +69,7 @@ class ImpactEvents(object):
         self._drop_work = DropWork(self._api, system, self._log)
         self._stations = Stations(self._api, system, self._log, self._drop_work)
         self._magnets = MagnetWork(self._api, system, self._log, self._stations, self._can_lift)
+        self._hand = HandMagnet(self._api, system, self._log, self._stations)
         self._logistics = LogisticsWork(self._api, self._log, self._stations, self._drop_work)
         for event, callback in (
             ("LoadServerAddonScriptsAfter", self._load_tags),
@@ -80,6 +82,9 @@ class ImpactEvents(object):
             ("ChunkAcquireDiscardedServerEvent", self._unload),
             ("OnScriptTickServer", self._advance),
             ("ServerBlockUseEvent", self._machine_use),
+            ("BlockRandomTickServerEvent", self._magnets.random_tick),
+            ("ServerItemTryUseEvent", self._hand.use),
+            ("ServerItemUseOnEvent", self._hand.use),
             ("ServerBlockEntityTickEvent", self._machine_tick),
             ("BlockRemoveServerEvent", self._machine_remove),
             ("BlockStrengthChangedServerEvent", self._magnets.signal),
@@ -96,6 +101,7 @@ class ImpactEvents(object):
     def _machine_use(self, args):
         if self._logistics.attach(args):
             return
+        self._magnets.use(args)
         self._stations.use(args)
         self._logistics.use(args)
 
@@ -249,6 +255,7 @@ class ImpactEvents(object):
         self._tick += 1
         self._stations.advance(self._tick)
         self._magnets.advance(self._tick)
+        self._hand.advance(self._tick)
         self._logistics.advance(self._tick)
         self._drop_work.tick(self._tick)
         self._block_work.tick(self._tick)

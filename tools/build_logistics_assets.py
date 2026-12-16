@@ -18,6 +18,7 @@ from anvilcraft_scripts.common.logistics import (
 
 BLOCKS = (
     ("magnet_block", u"磁铁块"), ("hollow_magnet_block", u"空心磁铁块"),
+    ("ferrite_core_magnet_block", u"铁芯磁铁块"),
     ("held_anvil", u"铁砧"), ("held_chipped_anvil", u"开裂的铁砧"),
     ("held_damaged_anvil", u"损坏的铁砧"), ("chute", u"溜槽"), ("magnetic_chute", u"磁力溜槽"),
     ("magnetic_chute_head", u"磁力溜槽"), ("magnetic_chute_head_down", u"磁力溜槽"),
@@ -29,6 +30,7 @@ BLOCKS = (
     ("simple_chute_tall", u"简易溜槽"), ("simple_chute_tall_down", u"简易溜槽"),
 )
 RECIPES = (
+    "ferrite_core_magnet_block", "magnet",
     "chute", "magnetic_chute", "magnet_block", "hollow_magnet_block",
     "magnet_block_from_hollow_magnet_block", "hollow_magnet_block_from_magnet_block",
     "magnet_ingot_from_block", "magnet_ingot_from_hollow_block",
@@ -38,7 +40,7 @@ RECIPES = (
 def main(upstream):
     with open(os.path.join(ROOT, "resource_pack", "blocks.json"), "rb") as handle:
         resources = json.load(handle)
-    names = [u"item.anvilcraft:magnet_ingot.name=磁铁锭"]
+    names = [u"item.anvilcraft:magnet_ingot.name=磁铁锭", u"item.anvilcraft:magnet.name=手持磁铁"]
     for name, title in BLOCKS:
         identifier = "anvilcraft:" + name
         held = name.startswith("held_")
@@ -47,13 +49,17 @@ def main(upstream):
         hidden = held or identifier != base
         description = {"identifier": identifier, "category": "none" if hidden else "construction"}
         components = {
-            "minecraft:destroy_time": 5.0 if held or chute else 2.0,
+            "minecraft:destroy_time": 5.0,
             "minecraft:explosion_resistance": 6.0,
             "minecraft:loot": "loot_tables/blocks/" + name + ".json",
             "netease:listen_block_remove": {"value": True},
             "netease:block_entity": {"tick": not held, "movable": False},
             "minecraft:block_light_absorption": 0,
         }
+        if name.endswith("magnet_block"):
+            components["netease:tier"] = {"digger": "pickaxe", "destroy_special": True, "level": 1}
+        if name == "ferrite_core_magnet_block":
+            components["netease:random_tick"] = {"enable": True, "tick_to_script": True}
         if chute or not held:
             components["netease:redstone"] = {"type": "consumer"}
         if chute:
@@ -82,10 +88,13 @@ def main(upstream):
                      {"min": [0.6875, 0, 0], "max": [1, 1, 1]},
                      {"min": [0.3125, 0, 0], "max": [0.6875, 1, 0.3125]},
                      {"min": [0.3125, 0, 0.6875], "max": [0.6875, 1, 1]}]
-            components["netease:aabb"] = {"collision": boxes, "clip": boxes}
+            components["netease:aabb"] = {"collision": boxes, "clip": {"min": [0, 0, 0], "max": [1, 1, 1]}}
+            components["netease:water_source"] = {"value": True}
+            components["netease:water_destory"] = {"value": False}
+            components["netease:solid"] = {"value": False}
         if held:
             particle = "anvilcraft_block_anvil"
-        elif name in ("magnet_block", "hollow_magnet_block"):
+        elif name.endswith("magnet_block"):
             particle = "anvilcraft_block_magnet_block_side"
         elif identifier in SIMPLE_FORMS and name != "simple_chute_down":
             particle = "anvilcraft_block_simple_chute"
@@ -118,6 +127,8 @@ def main(upstream):
             original = json.load(handle)
         shaped = original["type"] == "minecraft:crafting_shaped"
         recipe = {"description": {"identifier": "anvilcraft:" + name}, "tags": ["crafting_table"]}
+        if name == "ferrite_core_magnet_block":
+            original["key"]["B"] = {"item": "minecraft:iron_ingot"}
         if shaped:
             recipe.update(pattern=original["pattern"], key=original["key"])
         else:

@@ -3,6 +3,10 @@
 """将原版铁砧吸到磁铁下方，通电时还原原版重力方块并释放。"""
 
 from math import floor
+from random import randrange
+
+from anvilcraft_scripts.common.drop_recipes import item_name
+from anvilcraft_scripts.common.logistics import DIRECTIONS, offset
 
 from anvilcraft_scripts.common.magnets import HELD, MAGNETS, PASSABLE, STATE_EVENT
 from anvilcraft_scripts.server.inventory import Inventories
@@ -22,6 +26,7 @@ class MagnetWork(object):
         self._released = set()
         self._release_started = set()
         self._reported = set()
+        self._used = {}
         self._lit = {}
         self._off_at = {}
 
@@ -242,6 +247,8 @@ class MagnetWork(object):
         name = args["fullName"]
         dim, cell = args["dimension"], (args["x"], args["y"], args["z"])
         if name in MAGNETS:
+            if (dim, cell) in self._busy:
+                return
             self._lit.pop((dim, cell), None)
             self._off_at.pop((dim, cell), None)
             # 拆除事件可能在方块替换完成前发出，下一次恢复扫描会释放铁砧。
@@ -252,6 +259,84 @@ class MagnetWork(object):
                 record = self._data.get(dim, pos)
                 if record.get("phase") == "held":
                     self._refund(dim, pos, record)
+
+    def _switch(self, dim, pos, target):
+        if not self._put(dim, pos, {"name": target, "aux": 0}):
+            return False
+        # 原位更换磁芯不打断悬持与断电延时，新模型需要重新接收当前状态。
+        lit = self._powered(dim, pos)
+        self._system.BroadcastToAllClient(STATE_EVENT, {
+            "dimensionId": dim, "pos": list(pos), "lit": lit})
+        return True
+
+    def random_tick(self, args):
+        """铁芯每次随机刻按六面相邻的完整磁铁数量提高磁化概率。"""
+        if args.get("fullName") != MAGNETS[2]:
+            return
+        dim, pos = args["dimensionId"], (args["posX"], args["posY"], args["posZ"])
+        key = dim, pos
+        if key in self._busy or not self._loaded(dim, pos) or (self._block(dim, pos) or {}).get("name") != MAGNETS[2]:
+            return
+        count = 0
+        for direction in DIRECTIONS:
+            side = offset(pos, direction)
+            if not self._loaded(dim, side):
+                return
+            if (self._block(dim, side) or {}).get("name") == MAGNETS[0]:
+                count += 1
+        if randrange(7) <= count:
+            self._busy.add(key)
+            try:
+                self._switch(dim, pos, MAGNETS[0])
+            finally:
+                self._busy.remove(key)
+
+    def use(self, args):
+        """插入或取出磁芯，位置锁阻止换块时的移除回调打断悬持。"""
+        name = args["blockName"]
+        if name not in MAGNETS or args.get("cancel"):
+            return
+        player, dim = args["playerId"], args["dimensionId"]
+        pos = args["x"], args["y"], args["z"]
+        core = {MAGNETS[0]: "anvilcraft:magnet_ingot", MAGNETS[2]: "minecraft:iron_ingot"}
+        item = self._stations.carried(player)
+        inserting = name == MAGNETS[1]
+        if inserting:
+            target = next((block for block, ingot in core.iteritems()
+                           if item and item.get("count") and item_name(item) == ingot), None)
+            if not target:
+                return
+        elif (item and item.get("count")) or not self._factory.CreatePlayer(player).isSneaking():
+            return
+        else:
+            target = MAGNETS[1]
+        args["cancel"] = True
+        key = dim, pos
+        if (key in self._busy or self._used.get(player, 0) > self._stations.tick
+                or not self._stations.reachable(player, dim, pos)):
+            return
+        mode = self._factory.CreateGame(self._level).GetPlayerGameType(player)
+        if mode not in (0, 1):
+            return
+        self._busy.add(key)
+        try:
+            old = self._block(dim, pos)
+            if not old or old["name"] != name:
+                return
+            self._used[player] = self._stations.tick + 8
+            paid = inserting and mode == 0
+            if paid and not self._stations.replace_carried(player, item, 1):
+                return
+            if self._block(dim, pos) != old or not self._switch(dim, pos, target):
+                if paid:
+                    self._stations.send(dim, pos, [dict(item, count=1)])
+                return
+            if not inserting:
+                refund = {"newItemName": core[name], "newAuxValue": 0, "count": 1}
+                if not self._factory.CreateItem(player).SpawnItemToPlayerInv(refund, player):
+                    self._stations.send(dim, self._factory.CreatePos(player).GetFootPos(), [refund])
+        finally:
+            self._busy.remove(key)
 
     def lightning(self, args):
         if args.get("engineTypeStr") != "minecraft:lightning_bolt":

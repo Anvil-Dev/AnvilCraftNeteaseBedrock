@@ -29,6 +29,16 @@
         "sound": "metal",
         "textures": "anvilcraft_block_processing_table_top"
     },
+    "anvilcraft:ferrite_core_magnet_block": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_ferrite_core_magnet_block",
+            "destroyed_textures": "anvilcraft_block_magnet_block_side",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:ferrite_core_magnet_block"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_magnet_block_side"
+    },
     "anvilcraft:held_anvil": {
         "client_entity": {
             "block_icon": "anvilcraft_icon_held_anvil",
