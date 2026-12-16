@@ -4,6 +4,7 @@
 
 from copy import deepcopy
 
+from anvilcraft_scripts.common.industry import DEVOURER, MACHINES
 from anvilcraft_scripts.common.drop_recipes import TABLES, item_name
 from anvilcraft_scripts.common.logistics import (
     CHUTES, COLLECTION_AREA, CONTAINERS, COOLDOWN_KEY, DIRECTIONS, EJECTION_AREA, LOGISTICS,
@@ -191,14 +192,17 @@ class LogisticsWork(object):
             receipt["outcome"] = applied
             if not self._inventory.write(dim, pos, record):
                 return False
-        if applied and receipt["op"] == "pull":
+        if applied and receipt["op"] in ("pull", "capture"):
             record["items"] = receipt["result"]
         elif not applied and receipt["op"] == "push":
             record["items"] = receipt["original"]
             if "simple_first" in receipt:
                 record["simple_first"] = receipt["simple_first"]
         del record["transfer"]
-        if not applied and receipt["op"] == "withdraw":
+        if applied and receipt["op"] == "capture":
+            saved = self._drops.commit(dim, pos, record, [(tuple(receipt["point"]), stack)
+                                                         for stack in receipt["change"]])
+        elif not applied and receipt["op"] == "withdraw":
             saved = self._drops.commit(dim, pos, record, [(tuple(receipt["point"]), receipt["reserved"][0])])
         else:
             saved = self._inventory.write(dim, pos, record)
@@ -231,6 +235,8 @@ class LogisticsWork(object):
     def _move(self, dim, source, target, limit=64):
         source_name, target_name = self._name(dim, source), self._name(dim, target)
         if source_name not in LOGISTICS or (dim, target) in self._busy:
+            return 0
+        if target_name == DEVOURER:
             return 0
         if target_name in LOGISTICS:
             target_name = self._forms.update(dim, target)
@@ -314,7 +320,7 @@ class LogisticsWork(object):
         if (dim, source) in self._busy:
             return
         name = self._name(dim, source)
-        if name in (OVERFLOW, SPLITTER):
+        if name in (OVERFLOW, SPLITTER) + MACHINES:
             # 由上游主动分配，禁止下游抢走本应分给其他出口的份额。
             return
         if name in LOGISTICS:
@@ -359,27 +365,40 @@ class LogisticsWork(object):
             if (source == pos and name in LOGISTICS
                     and not touches_chute(name, self._facing(dim, pos), pos, drop.pos)):
                 continue
-            record = self._record(dim, pos)
-            if record.get("transfer"):
-                return
-            payload = deepcopy(drop.item)
-            payload["count"] = min(64, payload["count"])
-            contents, take = self._accept(record, name, payload)
-            if not take:
-                continue
-            if not self._drops.take(drop, COLLECTION_AREA, dim, source, self._stations.tick):
-                continue
-            record["items"], record["logistics"] = contents, True
-            if name in SIMPLE_FORMS:
-                record["simple_first"] = True
-            remaining = deepcopy(drop.item)
-            remaining["count"] -= take
-            saved = self._inventory.write(dim, pos, record)
-            if not saved:
-                remaining = drop.item
-            if remaining["count"]:
-                self._stations.send(dim, drop.pos, [remaining])
-            return saved
+            if self.capture(dim, pos, source, drop):
+                return True
+
+    def capture(self, dim, pos, source, drop):
+        name = self._name(dim, pos)
+        record = self._record(dim, pos)
+        if record.get("transfer"):
+            return
+        payload = deepcopy(drop.item)
+        payload["count"] = min(64, payload["count"])
+        contents, take = self._accept(record, name, payload)
+        if not take:
+            return False
+        if name in MACHINES:
+            rest = dict(drop.item, count=drop.item["count"] - take)
+            record.update(logistics=True, transfer={"op": "capture", "point": list(drop.pos),
+                          "result": contents, "reserved": [drop.item], "change": [rest] if rest["count"] else []})
+            if not self._inventory.write(dim, pos, record):
+                return False
+            taken = self._drops.take(drop, COLLECTION_AREA, dim, source, self._stations.tick)
+            return self._recover(dim, pos, taken) and taken
+        if not self._drops.take(drop, COLLECTION_AREA, dim, source, self._stations.tick):
+            return False
+        record["items"], record["logistics"] = contents, True
+        if name in SIMPLE_FORMS:
+            record["simple_first"] = True
+        remaining = deepcopy(drop.item)
+        remaining["count"] -= take
+        saved = self._inventory.write(dim, pos, record)
+        if not saved:
+            remaining = drop.item
+        if remaining["count"]:
+            self._stations.send(dim, drop.pos, [remaining])
+        return saved
 
     def _container_at(self, dim, pos):
         name = self._name(dim, pos)
@@ -567,7 +586,7 @@ class LogisticsWork(object):
 
     def block_tick(self, args):
         name = args["blockName"]
-        if name not in LOGISTICS:
+        if name not in LOGISTICS or name in MACHINES:
             return
         dim, pos = args["dimension"], (args["posX"], args["posY"], args["posZ"])
         key = (dim, pos)
@@ -751,7 +770,7 @@ class LogisticsWork(object):
 
     def use(self, args):
         name = args["blockName"]
-        if name not in LOGISTICS:
+        if name not in LOGISTICS or name in MACHINES:
             return
         dim, pos = args["dimensionId"], (args["x"], args["y"], args["z"])
         name = self._forms.update(dim, pos)
@@ -860,7 +879,7 @@ class LogisticsWork(object):
         neighbours = self._forms.neighbours(dim, pos)
         if neighbours is None or (dim, pos) in self._busy:
             return
-        if item != SPLITTER and neighbours[face][1] == face ^ 1:
+        if item not in (SPLITTER,) + MACHINES and neighbours[face][1] == face ^ 1:
             if item == OVERFLOW:
                 return
             key = dim, pos

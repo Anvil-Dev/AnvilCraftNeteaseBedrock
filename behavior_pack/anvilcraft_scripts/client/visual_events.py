@@ -4,6 +4,7 @@
 
 from collections import OrderedDict
 
+from anvilcraft_scripts.common.industry import ACTIVE_MODELS
 from anvilcraft_scripts.common.logistics import CHUTE, OVERFLOW, PORT_FACES
 from anvilcraft_scripts.common.magnets import MAGNETS, REQUEST_EVENT, STATE_EVENT
 
@@ -33,7 +34,7 @@ class VisualEvents(object):
         return args["dimensionId"], (args["posX"], args["posY"], args["posZ"])
 
     def _load(self, args):
-        if args["blockName"] in (CHUTE, OVERFLOW) or args["blockName"] in MAGNETS:
+        if args["blockName"] in (CHUTE, OVERFLOW) or args["blockName"] in MAGNETS + ACTIVE_MODELS:
             key = self._key(args)
             self._ports.pop(key, None)
             self._lit.pop(key, None)
@@ -83,7 +84,7 @@ class VisualEvents(object):
                             return
                     self._loaded[key] = state
             return
-        if current[0] in MAGNETS:
+        if current[0] in MAGNETS + ACTIVE_MODELS:
             if key not in self._lit:
                 self._request(key)
             elif self._loaded[key] != self._lit[key]:

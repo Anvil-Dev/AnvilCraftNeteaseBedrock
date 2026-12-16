@@ -16,6 +16,7 @@ from java_models import JavaModels, geometry, resource_config
 from item_icons import render_icon
 
 MODELS = (
+    ("block_devourer", "anvilcraft:block/block_devourer"),
     ("overflow_chute", "anvilcraft:block/overflow_chute_overflow"),
     ("item_splitter", "anvilcraft:block/item_splitter"),
     ("stamping_platform", "anvilcraft:block/processing_table"),
@@ -106,6 +107,8 @@ def compile_assets(upstream, minecraft):
             variants[0] = (model, [angle, 0, 0])
             if "_head" in name:
                 head = models.read("anvilcraft:block/simple_magnetic_chute_head")
+        elif name == "block_devourer":
+            variants.append((models.read("anvilcraft:block/block_devourer_on"), None))
         elif name.endswith("magnet_block"):
             variants.append((models.read("anvilcraft:block/demagnetized_" + name), None))
         parts = variants + ([(head, None)] if head else [])
@@ -154,7 +157,7 @@ def compile_assets(upstream, minecraft):
             description["scripts"] = {"initialize": ["variable.anvilcraft_port_%d = 0;" % i for i in range(4)]}
         elif name == "chute":
             description["scripts"] = {"initialize": ["variable.anvilcraft_down = 1;"]}
-        elif name.endswith("magnet_block"):
+        elif name.endswith("magnet_block") or name == "block_devourer":
             description["scripts"] = {"initialize": ["variable.anvilcraft_lit = 0;"]}
         generated["resource_pack/entity/" + name + ".entity.json"] = encode({
             "format_version": "1.10.0", "minecraft:client_entity": {"description": description}})

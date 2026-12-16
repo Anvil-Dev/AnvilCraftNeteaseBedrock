@@ -10,6 +10,7 @@ from anvilcraft_scripts.server.stations import Stations
 from anvilcraft_scripts.server.magnet_work import MagnetWork
 from anvilcraft_scripts.server.hand_magnet import HandMagnet
 from anvilcraft_scripts.server.hammer import Hammer
+from anvilcraft_scripts.server.automation import Automation
 from anvilcraft_scripts.server.logistics_work import LogisticsWork
 from anvilcraft_scripts.common.magnets import REQUEST_EVENT
 from anvilcraft_scripts.common.logistics import SPLITTER
@@ -73,6 +74,7 @@ class ImpactEvents(object):
         self._magnets = MagnetWork(self._api, system, self._log, self._stations, self._can_lift)
         self._hand = HandMagnet(self._api, system, self._log, self._stations)
         self._logistics = LogisticsWork(self._api, self._log, self._stations, self._drop_work)
+        self._automation = Automation(self._logistics)
         self._hammer = Hammer(self._api, system, self._stations, self._logistics, self._process)
         for event, callback in (
             ("StartDestroyBlockServerEvent", self._hammer.hit),
@@ -114,6 +116,7 @@ class ImpactEvents(object):
     def _machine_tick(self, args):
         self._stations.block_tick(args)
         self._magnets.block_tick(args)
+        self._automation.tick(args)
         self._logistics.block_tick(args)
 
     def _machine_remove(self, args):
@@ -167,6 +170,8 @@ class ImpactEvents(object):
         self._process(dimension, target, expected, source, int(distance) + 1)
 
     def _process(self, dimension, target, expected, source, shares=1):
+        if self._automation.impact(dimension, target, expected, shares - 1):
+            return
         # 双方块配方已匹配但写入失败时，也不能继续粉碎其原料。
         if self._block_work.process(dimension, target, expected):
             return
@@ -271,6 +276,7 @@ class ImpactEvents(object):
         self._hand.advance(self._tick)
         self._hammer.advance(self._tick)
         self._logistics.advance(self._tick)
+        self._automation.advance(self._tick)
         self._drop_work.tick(self._tick)
         self._block_work.tick(self._tick)
         for entity, fall in self._vanilla.items():

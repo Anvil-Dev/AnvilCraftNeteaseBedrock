@@ -1,6 +1,139 @@
 {
     "format_version": "1.8.0",
     "render_controllers": {
+        "controller.render.anvilcraft.block_devourer.material_0": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_0_0",
+                        "Geometry.material_0_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_0"
+            ]
+        },
+        "controller.render.anvilcraft.block_devourer.material_1": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_1_0",
+                        "Geometry.material_1_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_1"
+            ]
+        },
+        "controller.render.anvilcraft.block_devourer.material_2": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_2_0",
+                        "Geometry.material_2_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_2"
+            ]
+        },
+        "controller.render.anvilcraft.block_devourer.material_3": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_3_0",
+                        "Geometry.material_3_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_3"
+            ]
+        },
+        "controller.render.anvilcraft.block_devourer.material_4": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_4_0",
+                        "Geometry.material_4_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_4"
+            ]
+        },
+        "controller.render.anvilcraft.block_devourer.material_5": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_5_0",
+                        "Geometry.material_5_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_5"
+            ]
+        },
+        "controller.render.anvilcraft.block_devourer.material_6": {
+            "arrays": {
+                "geometries": {
+                    "Array.shape": [
+                        "Geometry.material_6_0",
+                        "Geometry.material_6_1"
+                    ]
+                }
+            },
+            "geometry": "Array.shape[variable.anvilcraft_lit]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.material_6"
+            ]
+        },
         "controller.render.anvilcraft.chute.material_0": {
             "arrays": {
                 "geometries": {

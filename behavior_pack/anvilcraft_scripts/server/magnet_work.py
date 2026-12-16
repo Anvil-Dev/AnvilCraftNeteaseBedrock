@@ -6,6 +6,7 @@ from math import floor
 from random import randrange
 
 from anvilcraft_scripts.common.drop_recipes import item_name
+from anvilcraft_scripts.common.industry import ACTIVE_MODELS
 from anvilcraft_scripts.common.logistics import DIRECTIONS, OVERFLOW, offset
 
 from anvilcraft_scripts.common.magnets import HELD, MAGNETS, PASSABLE, STATE_EVENT
@@ -76,7 +77,12 @@ class MagnetWork(object):
         if feet is None or sum((feet[i] - pos[i] - 0.5) ** 2 for i in range(3)) > 128 ** 2:
             return
         block = self._block(dim, pos)
-        if block and block["name"] == OVERFLOW:
+        if block and block["name"] in ACTIVE_MODELS:
+            data = self._factory.CreateBlockEntityData(self._level).GetBlockEntityData(dim, pos)
+            if data is not None:
+                self._system.NotifyToClient(player, STATE_EVENT, {
+                    "dimensionId": dim, "pos": list(pos), "lit": bool(data["active"])})
+        elif block and block["name"] == OVERFLOW:
             self._system.NotifyToClient(player, STATE_EVENT, {
                 "dimensionId": dim, "pos": list(pos), "ports": self._stations.inventory.get(dim, pos).get("ports", 0)})
         elif block and block["name"] in MAGNETS:

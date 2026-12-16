@@ -7,6 +7,27 @@
         "anvilcraft_block_anvil_top": {
             "textures": "textures/blocks/anvil_top_damaged_0"
         },
+        "anvilcraft_block_block_devourer_bottom": {
+            "textures": "textures/anvilcraft/block/block_devourer_bottom"
+        },
+        "anvilcraft_block_block_devourer_bottom_on": {
+            "textures": "textures/anvilcraft/block/block_devourer_bottom_on"
+        },
+        "anvilcraft_block_block_devourer_head": {
+            "textures": "textures/anvilcraft/block/block_devourer_head"
+        },
+        "anvilcraft_block_block_devourer_jaw": {
+            "textures": "textures/anvilcraft/block/block_devourer_jaw"
+        },
+        "anvilcraft_block_block_devourer_side": {
+            "textures": "textures/anvilcraft/block/block_devourer_side"
+        },
+        "anvilcraft_block_block_devourer_side_on": {
+            "textures": "textures/anvilcraft/block/block_devourer_side_on"
+        },
+        "anvilcraft_block_block_devourer_top": {
+            "textures": "textures/anvilcraft/block/block_devourer_top"
+        },
         "anvilcraft_block_chipped_anvil_top": {
             "textures": "textures/blocks/anvil_top_damaged_1"
         },
@@ -99,6 +120,9 @@
         },
         "anvilcraft_entity_magnetized_node": {
             "textures": "textures/anvilcraft/entity/magnetized_node"
+        },
+        "anvilcraft_icon_block_devourer": {
+            "textures": "textures/anvilcraft/icons/block_devourer"
         },
         "anvilcraft_icon_chute": {
             "textures": "textures/anvilcraft/icons/chute"

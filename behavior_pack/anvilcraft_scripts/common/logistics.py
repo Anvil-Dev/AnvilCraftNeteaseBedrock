@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """物流方块、输入区域与六个输出方向。"""
 
+from anvilcraft_scripts.common.industry import MACHINES
+
 CHUTE = "anvilcraft:chute"
 CHUTE_DOWN = "anvilcraft:chute_down"
 SIMPLE_CHUTE = "anvilcraft:simple_chute"
@@ -30,7 +32,7 @@ SIMPLE_FORMS = SIMPLE_CHUTES + SIMPLE_MAGNETIC_CHUTES
 OVERFLOW = "anvilcraft:overflow_chute"
 SPLITTER = "anvilcraft:item_splitter"
 PIPES = ORDINARY_CHUTES + MAGNETIC_CHUTES + (OVERFLOW,)
-LOGISTICS = PIPES + (SPLITTER,)
+LOGISTICS = PIPES + (SPLITTER,) + MACHINES
 # 模型朝北时的下、上、西、东四个侧口，随主口旋转后各自对应的世界面。
 PORT_FACES = ((3, 2, 4, 5), (2, 3, 4, 5), (0, 1, 4, 5), (0, 1, 5, 4), (0, 1, 3, 2), (0, 1, 2, 3))
 COLLECTION_AREA = "anvilcraft:collection_area"
@@ -67,7 +69,7 @@ def offset(pos, direction):
 
 def chute_item(name):
     """从内部形态还原玩家可获得的物品。"""
-    if name in (OVERFLOW, SPLITTER):
+    if name in (OVERFLOW, SPLITTER) + MACHINES:
         return name
     return MAGNETIC_CHUTE if name in MAGNETIC_CHUTES else CHUTE
 
@@ -96,7 +98,7 @@ def placement_facing(name, face, sneaking, look, neighbours):
     facing = max(range(6), key=lambda index: sum(look[i] * DIRECTIONS[index][i] for i in range(3)))
     if sneaking:
         facing ^= 1
-    if name == SPLITTER:
+    if name in (SPLITTER,) + MACHINES:
         return facing
     if name in MAGNETIC_CHUTES and neighbours[face ^ 1][0] in MAGNETIC_CHUTES and points(face ^ 1, face):
         facing = face
@@ -107,7 +109,7 @@ def placement_facing(name, face, sneaking, look, neighbours):
 
 def chute_form(name, facing, neighbours):
     """根据指向本格的出口选择普通、简易及高接头形态，保留既有简易溜槽的方向。"""
-    if name in (OVERFLOW, SPLITTER):
+    if name in (OVERFLOW, SPLITTER) + MACHINES:
         return name, facing
     incoming = [side for side, (other, direction) in enumerate(neighbours)
                 if other in PIPES and direction == side ^ 1]

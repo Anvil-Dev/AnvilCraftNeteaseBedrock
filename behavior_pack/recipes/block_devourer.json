@@ -1,0 +1,35 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:block_devourer"
+        },
+        "pattern": [
+            "DA ",
+            "CBA",
+            "DA "
+        ],
+        "description": {
+            "identifier": "anvilcraft:block_devourer"
+        },
+        "key": {
+            "A": {
+                "item": "minecraft:netherite_ingot"
+            },
+            "C": {
+                "item": "minecraft:redstone"
+            },
+            "B": {
+                "item": "minecraft:skull",
+                "data": 5
+            },
+            "D": {
+                "item": "minecraft:cobblestone"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

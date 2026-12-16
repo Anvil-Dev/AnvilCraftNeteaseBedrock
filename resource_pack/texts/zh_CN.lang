@@ -6,6 +6,7 @@ tile.anvilcraft:unpacking_table.name=解包台
 item.anvilcraft:magnet_ingot.name=磁铁锭
 item.anvilcraft:magnet.name=手持磁铁
 item.anvilcraft:anvil_hammer.name=铁砧锤
+tile.anvilcraft:block_devourer.name=方块吞噬器
 tile.anvilcraft:overflow_chute.name=溢流溜槽
 tile.anvilcraft:item_splitter.name=物品分配器
 tile.anvilcraft:magnet_block.name=磁铁块

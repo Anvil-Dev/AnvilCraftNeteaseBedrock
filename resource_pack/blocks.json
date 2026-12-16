@@ -1,4 +1,14 @@
 {
+    "anvilcraft:block_devourer": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_block_devourer",
+            "destroyed_textures": "anvilcraft_block_block_devourer_top",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:block_devourer"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_block_devourer_top"
+    },
     "anvilcraft:chute": {
         "client_entity": {
             "block_icon": "anvilcraft_icon_chute",

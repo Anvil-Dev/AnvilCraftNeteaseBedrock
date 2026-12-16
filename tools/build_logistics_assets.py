@@ -17,6 +17,7 @@ from anvilcraft_scripts.common.logistics import (
 )
 
 BLOCKS = (
+    ("block_devourer", u"方块吞噬器"),
     ("overflow_chute", u"溢流溜槽"), ("item_splitter", u"物品分配器"),
     ("magnet_block", u"磁铁块"), ("hollow_magnet_block", u"空心磁铁块"),
     ("ferrite_core_magnet_block", u"铁芯磁铁块"),
@@ -31,6 +32,7 @@ BLOCKS = (
     ("simple_chute_tall", u"简易溜槽"), ("simple_chute_tall_down", u"简易溜槽"),
 )
 RECIPES = (
+    "block_devourer",
     "overflow_chute", "item_splitter",
     "ferrite_core_magnet_block", "magnet", "anvil_hammer",
     "chute", "magnetic_chute", "magnet_block", "hollow_magnet_block",
@@ -75,6 +77,13 @@ def main(upstream):
             else:
                 components["netease:on_entity_inside"] = {"send_python_event": True}
             components["netease:neighborchanged_sendto_script"] = {"value": True}
+        if name == "block_devourer":
+            components.pop("netease:on_entity_inside", None)
+            components["minecraft:explosion_resistance"] = 1200
+            components["netease:tier"] = {"digger": "pickaxe", "destroy_special": True, "level": 1}
+            components["netease:solid"] = {"value": False}
+            box = {"min": [0, 0, 0.5], "max": [1, 1, 1]}
+            components["netease:aabb"] = {"collision": box, "clip": box}
         if identifier in CHUTE_BOXES:
             boxes = [{"min": [value / 16.0 for value in low],
                       "max": [value / 16.0 for value in high]}
@@ -139,6 +148,8 @@ def main(upstream):
             original = json.load(handle)
         shaped = original["type"] == "minecraft:crafting_shaped"
         recipe = {"description": {"identifier": "anvilcraft:" + name}, "tags": ["crafting_table"]}
+        if name == "block_devourer":
+            original["key"]["B"] = {"item": "minecraft:skull", "data": 5}
         if name == "ferrite_core_magnet_block":
             original["key"]["B"] = {"item": "minecraft:iron_ingot"}
         if shaped:

@@ -1,0 +1,65 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:block": {
+        "description": {
+            "category": "construction",
+            "identifier": "anvilcraft:block_devourer"
+        },
+        "components": {
+            "netease:block_entity": {
+                "tick": true,
+                "movable": false
+            },
+            "netease:aabb": {
+                "collision": {
+                    "max": [
+                        1,
+                        1,
+                        1
+                    ],
+                    "min": [
+                        0,
+                        0,
+                        0.5
+                    ]
+                },
+                "clip": {
+                    "max": [
+                        1,
+                        1,
+                        1
+                    ],
+                    "min": [
+                        0,
+                        0,
+                        0.5
+                    ]
+                }
+            },
+            "netease:tier": {
+                "digger": "pickaxe",
+                "destroy_special": true,
+                "level": 1
+            },
+            "netease:solid": {
+                "value": false
+            },
+            "netease:neighborchanged_sendto_script": {
+                "value": true
+            },
+            "minecraft:block_light_absorption": 0,
+            "netease:listen_block_remove": {
+                "value": true
+            },
+            "minecraft:loot": "loot_tables/blocks/block_devourer.json",
+            "netease:face_directional": {
+                "type": "facing_direction"
+            },
+            "minecraft:explosion_resistance": 1200,
+            "minecraft:destroy_time": 5.0,
+            "netease:redstone": {
+                "type": "consumer"
+            }
+        }
+    }
+}
