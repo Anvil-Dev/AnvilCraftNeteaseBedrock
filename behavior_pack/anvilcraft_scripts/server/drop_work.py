@@ -5,6 +5,7 @@
 from math import floor
 from collections import Counter
 
+from anvilcraft_scripts.common.logistics import EJECTION_AREA
 from anvilcraft_scripts.common.drop_recipes import (
     CAULDRON, Drop, RECIPES, in_recipe_area, match_drops, products, usable_platform,
 )
@@ -165,7 +166,8 @@ class DropWork(object):
     def _snapshot(self, platform, dim, pos):
         x, y, z = pos
         game = self._factory.CreateGame(self._level)
-        ids = game.GetEntitiesInSquareArea(None, (x - 1, y, z - 1), (x + 2, y + 2, z + 2), dim)
+        bottom = y - 1 if platform == EJECTION_AREA else y
+        ids = game.GetEntitiesInSquareArea(None, (x - 1, bottom, z - 1), (x + 2, y + 2, z + 2), dim)
         drops = []
         for entity in sorted(set(ids or ())):
             if entity not in self._claimed:

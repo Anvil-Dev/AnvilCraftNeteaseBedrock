@@ -6,10 +6,13 @@ from copy import deepcopy
 from random import getrandbits
 
 from anvilcraft_scripts.common.logistics import (
-    CHUTES, COOLDOWN_KEY, DOWN_CHUTES, LOGISTICS, ORDINARY_CHUTES, SIMPLE_CHUTES,
-    chute_form, DIRECTIONS, offset,
+    CHUTES, COOLDOWN_KEY, DIRECTIONS, FIXED_DOWN, FIXED_UP, FULL_MAGNETIC_CHUTES, LOGISTICS,
+    ORDINARY_CHUTES, SIMPLE_FORMS, SIMPLE_MAGNETIC_CHUTES, chute_form, offset,
 )
 from anvilcraft_scripts.server.inventory import Inventories, stack_equal
+
+
+PENDING_WATER = "anvilcraft:chute_pending_water"
 
 
 class ChuteForms(object):
@@ -31,9 +34,11 @@ class ChuteForms(object):
         return {"name": value["name"], "aux": value.get("aux", 0)} if value else None
 
     def facing(self, dim, pos, name):
-        """向下形态没有朝向状态，其余形态使用原生六面朝向。"""
-        if name in DOWN_CHUTES:
+        """竖直接头使用固定模型，其余朝向从原生方块状态读取。"""
+        if name in FIXED_DOWN:
             return 0
+        if name in FIXED_UP:
+            return 1
         states = self._factory.CreateBlockState(self._level).GetBlockStates(pos, dim) or {}
         return states.get("facing_direction", 0)
 
@@ -52,6 +57,19 @@ class ChuteForms(object):
     def entity_data(self, dim, pos):
         """从原生方块实体读写冷却，保留存档中的接力延时。"""
         return self._factory.CreateBlockEntityData(self._level).GetBlockEntityData(dim, pos)
+
+    def waterlog(self, dim, pos, water):
+        """脚本放置替换了水源，写水失败时让方块实体在下次更新重试。"""
+        blocks = self._factory.CreateBlockInfo(self._level)
+        data = self.entity_data(dim, pos)
+        if blocks.GetLiquidBlock(pos, dim) == water or blocks.SetLiquidBlock(pos, water, dim):
+            if data is not None and data[PENDING_WATER]:
+                data[PENDING_WATER] = False
+            return True
+        if data is not None:
+            data[PENDING_WATER] = water
+        self._log.warning("[AnvilCraft] could not waterlog chute dim=%s pos=%s", dim, pos)
+        return False
 
     def _spill(self, dim, pos, record):
         token = record["token"]
@@ -99,11 +117,11 @@ class ChuteForms(object):
         spilling = "spill" in record
         inventory = self._inventory.get(dim, pos)
         if record.get("phase") not in ("spilling", "spilled") and current in (before, after) and (
-                (before["name"] in SIMPLE_CHUTES) != (after["name"] in SIMPLE_CHUTES)):
+                (before["name"] in SIMPLE_FORMS) != (after["name"] in SIMPLE_FORMS)):
             if inventory.get("transfer"):
                 return False
             inventory["logistics"] = True
-            if after["name"] in SIMPLE_CHUTES:
+            if after["name"] in SIMPLE_FORMS:
                 inventory["simple_first"] = bool(inventory["items"])
                 inventory.pop("filter", None)
             else:
@@ -120,8 +138,23 @@ class ChuteForms(object):
             current = self.block(dim, pos)
             if current is None:
                 return False
+        if (current == before and before["name"] in SIMPLE_MAGNETIC_CHUTES
+                and after["name"] in FULL_MAGNETIC_CHUTES and not record.get("phase")):
+            # 区块重载或写方块失败后，入口可能已恢复。发放前允许撤销预留。
+            neighbours = self.neighbours(dim, pos)
+            if neighbours is None:
+                return False
+            facing = self.facing(dim, pos, before["name"])
+            if chute_form(before["name"], facing, neighbours)[0] in SIMPLE_MAGNETIC_CHUTES:
+                if spilling and inventory.get("form_token") == record["token"]:
+                    inventory["items"] = record["original"]
+                    inventory["simple_first"] = record["simple_first"]
+                    del inventory["form_token"]
+                    if not self._inventory.write(dim, pos, inventory):
+                        return False
+                return self._data.write(dim, pos, None)
         if current == record["before"]:
-            if after["name"] in SIMPLE_CHUTES:
+            if after["name"] in SIMPLE_FORMS:
                 liquid = blocks.GetLiquidBlock(pos, dim)
                 liquid = liquid if liquid and liquid.get("name") != "minecraft:air" else None
                 if liquid != record.get("liquid"):
@@ -142,11 +175,11 @@ class ChuteForms(object):
             if current["name"] == "minecraft:air":
                 if not blocks.SetBlockNew(pos, liquid, 0, dim):
                     return False
-            elif current["name"] in SIMPLE_CHUTES:
+            elif current["name"] in SIMPLE_FORMS:
                 if (blocks.GetLiquidBlock(pos, dim) != liquid
                         and not blocks.SetLiquidBlock(pos, liquid, dim)):
                     return False
-            elif current["name"] not in CHUTES and current["name"] != liquid["name"]:
+            elif current["name"] not in LOGISTICS and current["name"] != liquid["name"]:
                 return False
         if current == record["after"]:
             data = self.entity_data(dim, pos)
@@ -180,15 +213,21 @@ class ChuteForms(object):
                 if not self._resume(dim, pos, pending):
                     return None
                 block = self.block(dim, pos)
+            if block is None:
+                return None
             name = block["name"]
-            if name not in ORDINARY_CHUTES:
+            if name in SIMPLE_FORMS:
+                data = self.entity_data(dim, pos)
+                if data is not None and data[PENDING_WATER] and not self.waterlog(dim, pos, data[PENDING_WATER]):
+                    return None
+            if name not in LOGISTICS:
                 return name
             neighbours = self.neighbours(dim, pos)
             if neighbours is None:
                 return name
             if facing is None:
                 facing = self.facing(dim, pos, name)
-            if facing == 1:
+            if facing == 1 and name in ORDINARY_CHUTES:
                 facing = 0
             desired = chute_form(name, facing, neighbours)
             if desired is None:
@@ -203,10 +242,15 @@ class ChuteForms(object):
             data = self.entity_data(dim, pos)
             if data is None:
                 return None
-            changed_kind = (name in SIMPLE_CHUTES) != (target in SIMPLE_CHUTES)
+            changed_kind = (name in SIMPLE_FORMS) != (target in SIMPLE_FORMS)
             cooldown = 0 if changed_kind else data[COOLDOWN_KEY] or 0
             record = {"items": [], "before": block, "after": after, "cooldown": cooldown}
-            if name in SIMPLE_CHUTES and target in CHUTES and inventory["items"]:
+            if name in SIMPLE_FORMS and target in FULL_MAGNETIC_CHUTES and inventory["items"]:
+                # 简易磁力溜槽拆除时逐槽掉落，普通溜槽才转入一叠。
+                original = deepcopy(inventory["items"])
+                record.update(original=original, kept=[], spill=original, token="%032x" % getrandbits(128),
+                              simple_first=inventory.get("simple_first", True))
+            elif name in SIMPLE_FORMS and target in CHUTES and inventory["items"]:
                 original = deepcopy(inventory["items"])
                 first = deepcopy(original[0])
                 remaining = self._maximum(first)
@@ -223,7 +267,7 @@ class ChuteForms(object):
                 if spill or kept != original:
                     record.update(original=original, kept=kept, spill=spill,
                                   token="%032x" % getrandbits(128))
-            if target in SIMPLE_CHUTES:
+            if target in SIMPLE_FORMS:
                 liquid = self._factory.CreateBlockInfo(self._level).GetLiquidBlock(pos, dim)
                 if liquid and liquid.get("name") != "minecraft:air":
                     record["liquid"] = liquid

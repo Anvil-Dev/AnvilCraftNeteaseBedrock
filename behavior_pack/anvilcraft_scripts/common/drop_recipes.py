@@ -6,7 +6,7 @@ from collections import Counter, namedtuple
 from random import random
 
 from anvilcraft_scripts.common.vanilla_catalog import COMPRESS, ITEM_CRUSH, MESH, STAMPING, UNPACK
-from anvilcraft_scripts.common.logistics import COLLECTION_AREA
+from anvilcraft_scripts.common.logistics import COLLECTION_AREA, EJECTION_AREA
 
 CAULDRON = "minecraft:cauldron"
 TRAPDOOR = "minecraft:iron_trapdoor"
@@ -49,13 +49,15 @@ def in_recipe_area(platform, pos, feet):
     x, y, z = pos
     if platform == COLLECTION_AREA:
         center_y, half_width, half_height = y + 0.5, 0.5, 0.5
+    elif platform == EJECTION_AREA:
+        center_y, half_width, half_height = y + 0.25, 0.5, 0.75
     elif platform == CAULDRON:
         center_y, half_width, half_height = y + 0.625, 0.375, 0.375
     elif platform == SCAFFOLDING or platform in TABLES:
         center_y, half_width, half_height = y + 1, 0.5, 0.5
     else:
         center_y, half_width, half_height = y + 1, 0.5, 0.125
-    half_item = 0.125 if platform == COLLECTION_AREA else 0.0625
+    half_item = 0.125 if platform in (COLLECTION_AREA, EJECTION_AREA) else 0.0625
     return (abs(feet[0] - x - 0.5) < half_width + half_item and
             abs(feet[1] + 0.125 - center_y) < half_height + half_item and
             abs(feet[2] - z - 0.5) < half_width + half_item)

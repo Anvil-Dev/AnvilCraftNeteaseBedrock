@@ -6,9 +6,9 @@ from copy import deepcopy
 
 from anvilcraft_scripts.common.drop_recipes import TABLES, item_name
 from anvilcraft_scripts.common.logistics import (
-    CHUTE, CHUTES, COLLECTION_AREA, CONTAINERS, COOLDOWN_KEY, DIRECTIONS, LOGISTICS,
-    MAGNETIC_CHUTE, ORDINARY_CHUTES, SIMPLE_CHUTES, chute_form, offset,
-    placement_facing, touches_chute,
+    CHUTES, COLLECTION_AREA, CONTAINERS, COOLDOWN_KEY, DIRECTIONS, EJECTION_AREA, LOGISTICS,
+    MAGNETIC_CHUTES, SIMPLE_CHUTES, SIMPLE_FORMS, SIMPLE_MAGNETIC_CHUTES,
+    chute_form, chute_item, offset, placement_facing, touches_chute,
 )
 from anvilcraft_scripts.server.chute_forms import ChuteForms
 from anvilcraft_scripts.server.inventory import insert, stack_equal
@@ -67,22 +67,17 @@ class LogisticsWork(object):
         dim, pos = args["dimensionId"], (args["x"], args["y"], args["z"])
         player = args["entityId"]
         sneaking = self._factory.CreatePlayer(player).isSneaking()
-        look = self._api.GetDirFromRot(self._factory.CreateRot(player).GetRot()) if name == MAGNETIC_CHUTE else None
+        look = self._api.GetDirFromRot(self._factory.CreateRot(player).GetRot()) if name in MAGNETIC_CHUTES else None
         neighbours = self._forms.neighbours(dim, pos)
         if neighbours is None:
             args["cancel"] = True
             return
         facing = placement_facing(name, face, sneaking, look, neighbours)
-        if facing is None:
+        desired = chute_form(chute_item(name), facing, neighbours) if facing is not None else None
+        if desired is None:
             args["cancel"] = True
         else:
-            args["auxData"] = facing
-            if name in ORDINARY_CHUTES:
-                desired = chute_form(CHUTE, facing, neighbours)
-                if desired is None:
-                    args["cancel"] = True
-                else:
-                    args["fullName"], args["auxData"] = desired
+            args["fullName"], args["auxData"] = desired
 
     def attach(self, args):
         """手持溜槽点击容器时先放置，防止容器界面截走方块物品操作。"""
@@ -103,9 +98,10 @@ class LogisticsWork(object):
         game_type = self._factory.CreateGame(self._level).GetPlayerGameType(player)
         if game_type not in (0, 1):
             return True
-        original = self._name(dim, target)
-        if original not in ("minecraft:air", "minecraft:water", "minecraft:flowing_water",
-                            "minecraft:lava", "minecraft:flowing_lava"):
+        original = self._forms.block(dim, target)
+        if not original or original["name"] not in (
+                "minecraft:air", "minecraft:water", "minecraft:flowing_water",
+                "minecraft:lava", "minecraft:flowing_lava"):
             return True
         name = item_name(item)
         placement = dict(fullName=name, auxData=0, face=face, entityId=player, dimensionId=dim,
@@ -119,17 +115,20 @@ class LogisticsWork(object):
         self._used[player] = self._stations.tick + 8
         self._busy.add(key)
         try:
-            if self._name(dim, target) != original or self._stations.carried(player) != item:
+            if self._forms.block(dim, target) != original or self._stations.carried(player) != item:
                 return True
             if game_type == 0 and not self._stations.replace_carried(player, item, 1):
                 return True
             placed = False
-            if self._name(dim, target) == original:
+            if self._forms.block(dim, target) == original:
                 target_name = placement["fullName"]
                 placed = self._factory.CreateBlockInfo(self._level).SetBlockNew(
                     target, {"name": target_name, "aux": placement["auxData"]}, 0, dim)
                 placed = placed or self._name(dim, target) == target_name
                 if placed:
+                    if (target_name in SIMPLE_FORMS and original["name"] == "minecraft:water"
+                            and self._name(dim, target) == target_name):
+                        self._forms.waterlog(dim, target, original)
                     self._queue(dim, target)
             if not placed and game_type == 0:
                 refund = deepcopy(item)
@@ -156,7 +155,7 @@ class LogisticsWork(object):
     def _accept(self, record, name, item):
         if record.get("form_token"):
             return record["items"], 0
-        if name in SIMPLE_CHUTES:
+        if name in SIMPLE_FORMS:
             if record.get("simple_first", bool(record["items"])) or len(record["items"]) >= 9:
                 return record["items"], 0
             payload = deepcopy(item)
@@ -226,7 +225,7 @@ class LogisticsWork(object):
         source_name, target_name = self._name(dim, source), self._name(dim, target)
         if source_name not in LOGISTICS or (dim, target) in self._busy:
             return 0
-        if target_name in ORDINARY_CHUTES:
+        if target_name in LOGISTICS:
             target_name = self._forms.update(dim, target)
             if target_name is None:
                 self._orphan(dim, target)
@@ -234,28 +233,32 @@ class LogisticsWork(object):
         record = self._record(dim, source)
         if record.get("transfer") or record.get("form_token") or not record["items"]:
             return 0
-        payload = deepcopy(record["items"][0])
-        payload["count"] = min(payload["count"], limit)
         target_record = self._record(dim, target) if target_name in TABLES + LOGISTICS else None
         if target_record is not None:
             if target_record.get("transfer"):
                 return 0
             was_empty = not target_record["items"]
-            contents, take = self._accept(target_record, target_name, payload)
-            if not take:
+            for index, stack in enumerate(record["items"]):
+                payload = dict(stack, count=min(stack["count"], limit))
+                contents, take = self._accept(target_record, target_name, payload)
+                if take:
+                    break
+            else:
                 return 0
             target_record["items"] = contents
-            if target_name in SIMPLE_CHUTES:
+            if target_name in SIMPLE_FORMS:
                 target_record["simple_first"] = True
             if target_name in LOGISTICS:
                 target_record["logistics"] = True
-            self._debit(record, source_name, take)
+            self._debit(record, source_name, index, take)
             keys = {(dim, source), (dim, target)}
             owned = keys - self._busy
             self._busy.update(owned)
             try:
                 saved = self._inventory.change([(dim, source, record), (dim, target, target_record)])
-                if saved and target_name in LOGISTICS and was_empty:
+                # 只有简易磁力溜槽会给下游的简易磁力节点设置接力冷却。
+                delay_target = target_name not in SIMPLE_MAGNETIC_CHUTES or source_name in SIMPLE_MAGNETIC_CHUTES
+                if saved and target_name in LOGISTICS and was_empty and delay_target:
                     ticked = self._ticked.get((dim, target), -1) >= self._ticked.get(
                         (dim, source), self._stations.tick)
                     self._delay(dim, target, 8 - int(ticked))
@@ -265,36 +268,38 @@ class LogisticsWork(object):
         native = self._native(dim, target)
         if not native:
             return 0
-        name, items = native
-        for slot, existing in enumerate(items):
-            if existing is not None and not stack_equal(existing, payload):
-                continue
-            maximum = self._stations.maximum(payload)
-            take = min(payload["count"], maximum - (existing["count"] if existing else 0))
-            if take <= 0:
-                continue
-            after = deepcopy(existing or payload)
-            after["count"] = (existing["count"] if existing else 0) + take
-            original = deepcopy(record["items"])
-            receipt = {"op": "push", "original": original, "reserved": []}
-            if source_name in SIMPLE_CHUTES:
-                receipt["simple_first"] = record.get("simple_first", bool(original))
-            reserved = deepcopy(payload)
-            reserved["count"] = take
-            receipt["reserved"] = [reserved]
-            self._debit(record, source_name, take)
-            self._busy.add((dim, target))
-            try:
-                saved = self._native_exchange(
-                    dim, source, target, native, slot, after, record, receipt)
-                return take if saved else 0
-            finally:
-                self._busy.remove((dim, target))
+        items = native[1]
+        for index, stack in enumerate(record["items"]):
+            payload = dict(stack, count=min(stack["count"], limit))
+            for slot, existing in enumerate(items):
+                if existing is not None and not stack_equal(existing, payload):
+                    continue
+                maximum = self._stations.maximum(payload)
+                take = min(payload["count"], maximum - (existing["count"] if existing else 0))
+                if take <= 0:
+                    continue
+                after = deepcopy(existing or payload)
+                after["count"] = (existing["count"] if existing else 0) + take
+                original = deepcopy(record["items"])
+                receipt = {"op": "push", "original": original, "reserved": []}
+                if source_name in SIMPLE_FORMS:
+                    receipt["simple_first"] = record.get("simple_first", bool(original))
+                reserved = deepcopy(payload)
+                reserved["count"] = take
+                receipt["reserved"] = [reserved]
+                self._debit(record, source_name, index, take)
+                self._busy.add((dim, target))
+                try:
+                    saved = self._native_exchange(
+                        dim, source, target, native, slot, after, record, receipt)
+                    return take if saved else 0
+                finally:
+                    self._busy.remove((dim, target))
         return 0
 
-    def _debit(self, record, name, take):
-        record["items"][0]["count"] -= take
-        if record["items"][0]["count"] == 0 and name in SIMPLE_CHUTES:
+    def _debit(self, record, name, index, take):
+        record["items"][index]["count"] -= take
+        if index == 0 and record["items"][index]["count"] == 0 and name in SIMPLE_FORMS:
             record["simple_first"] = False
         record["items"] = [item for item in record["items"] if item["count"]]
 
@@ -341,7 +346,7 @@ class LogisticsWork(object):
     def _collect(self, dim, pos, source):
         for drop in self._drops.snapshot(COLLECTION_AREA, dim, source):
             name = self._name(dim, pos)
-            if (source == pos and name in ORDINARY_CHUTES
+            if (source == pos and name in LOGISTICS
                     and not touches_chute(name, self._facing(dim, pos), pos, drop.pos)):
                 continue
             record = self._record(dim, pos)
@@ -355,7 +360,7 @@ class LogisticsWork(object):
             if not self._drops.take(drop, COLLECTION_AREA, dim, source, self._stations.tick):
                 continue
             record["items"], record["logistics"] = contents, True
-            if name in SIMPLE_CHUTES:
+            if name in SIMPLE_FORMS:
                 record["simple_first"] = True
             remaining = deepcopy(drop.item)
             remaining["count"] -= take
@@ -367,18 +372,34 @@ class LogisticsWork(object):
             return saved
 
     def _eject(self, dim, pos, target, direction, magnetic):
-        if self._name(dim, target) != "minecraft:air":
-            return
         record = self._record(dim, pos)
         if not record["items"] or record.get("transfer") or record.get("form_token"):
             return
-        payload = deepcopy(record["items"][0])
-        nearby = self._drops.snapshot(COLLECTION_AREA, dim, target)
-        present = sum(drop.item["count"] for drop in nearby if item_name(drop.item) == item_name(payload))
-        take = min(payload["count"], max(0, self._stations.maximum(payload) - present))
-        if not take:
+        target_name = self._name(dim, target)
+        if target_name != "minecraft:air":
+            if (not magnetic or target_name is None or target_name in LOGISTICS + TABLES
+                    or target_name in CONTAINERS or target_name.endswith("_shulker_box")):
+                return
+            shape = self._factory.CreateBlockInfo(self._level).GetBlockCollision(target, dim, True)
+            if not shape or "collision" not in shape:
+                return
+            boxes = shape["collision"]
+            if isinstance(boxes, dict):
+                boxes = [boxes]
+            # 只检查出口中心边长四像素的空间，允许从空心方块或水中抛出。
+            if any(all(max(low, 0.375) < min(high, 0.625) for low, high in zip(box["min"], box["max"]))
+                   for box in boxes):
+                return
+        nearby = self._drops.snapshot(EJECTION_AREA if magnetic else COLLECTION_AREA, dim, target)
+        for index, stack in enumerate(record["items"]):
+            present = sum(drop.item["count"] for drop in nearby if item_name(drop.item) == item_name(stack))
+            take = min(stack["count"], self._stations.maximum(stack) - present)
+            if take > 0:
+                break
+        else:
             return
-        self._debit(record, self._name(dim, pos), take)
+        payload = deepcopy(stack)
+        self._debit(record, self._name(dim, pos), index, take)
         if self._inventory.write(dim, pos, record):
             payload["count"] = take
             point = tuple(value + 0.5 for value in target)
@@ -409,7 +430,7 @@ class LogisticsWork(object):
         if self._delay(dim, pos) > 0:
             return
         redstone = self._factory.CreateRedStone(self._level)
-        if name not in SIMPLE_CHUTES and (
+        if name not in SIMPLE_FORMS and (
                 redstone.GetBlockPoweredState(pos, dim) or redstone.GetStrength(pos, dim) > 0):
             return
         self._busy.add(key)
@@ -438,12 +459,15 @@ class LogisticsWork(object):
         if name not in LOGISTICS:
             self._orphan(dim, pos)
             return
+        # 原方块的最后一次更新不应让新磁力溜槽立即收回刚掉出的库存。
+        if args["blockName"] in SIMPLE_MAGNETIC_CHUTES and name not in SIMPLE_MAGNETIC_CHUTES:
+            return
         if self._forms.entity_data(dim, pos) is None:
             return
         self._ticked[key] = self._stations.tick
         self._delay(dim, pos, max(0, self._delay(dim, pos) - 1))
-        if name in SIMPLE_CHUTES:
-            self._simple_tick(dim, pos)
+        if name in SIMPLE_FORMS:
+            self._simple_tick(dim, pos, name in SIMPLE_MAGNETIC_CHUTES)
             return
         if self._delay(dim, pos):
             return
@@ -461,7 +485,7 @@ class LogisticsWork(object):
             target = offset(pos, direction)
             worked = self._move(dim, pos, target)
             if not worked:
-                worked = self._eject(dim, pos, target, direction, name == MAGNETIC_CHUTE)
+                worked = self._eject(dim, pos, target, direction, name in MAGNETIC_CHUTES)
             if not self._record(dim, pos).get("transfer") and self._name(dim, pos) == name:
                 source = offset(pos, (0, 1, 0) if name in CHUTES else tuple(-n for n in direction))
                 worked = self._pull(dim, pos, source) or worked
@@ -474,18 +498,23 @@ class LogisticsWork(object):
             self._busy.remove(key)
             self._orphan(dim, pos)
 
-    def _simple_tick(self, dim, pos):
+    def _simple_tick(self, dim, pos, magnetic):
         key = dim, pos
         self._busy.add(key)
         try:
-            if self._delay(dim, pos) == 0 and self._record(dim, pos)["items"]:
-                self._delay(dim, pos, 9)
-            if self._delay(dim, pos) != 1:
+            delay = self._delay(dim, pos)
+            if magnetic:
+                if delay or not self._record(dim, pos)["items"]:
+                    return
+            elif delay != 1:
+                if not delay and self._record(dim, pos)["items"]:
+                    self._delay(dim, pos, 9)
                 return
             direction = DIRECTIONS[self._facing(dim, pos)]
             target = offset(pos, direction)
-            if not self._move(dim, pos, target):
-                self._eject(dim, pos, target, direction, False)
+            worked = self._move(dim, pos, target) or self._eject(dim, pos, target, direction, magnetic)
+            if magnetic and worked:
+                self._delay(dim, pos, 8)
         finally:
             self._busy.remove(key)
             self._orphan(dim, pos)
@@ -537,14 +566,15 @@ class LogisticsWork(object):
             current = items.GetPlayerItem(
                 self._api.GetMinecraftEnum().ItemPosType.INVENTORY, slot, True)
             key = player, slot
-            if (not current or item_name(current) not in ORDINARY_CHUTES
-                    or item_name(current) == CHUTE):
+            if (not current or item_name(current) not in LOGISTICS
+                    or item_name(current) == chute_item(item_name(current))):
                 self._reported_items.discard(key)
                 continue
             item = deepcopy(current)
-            item.update(newItemName=CHUTE, newAuxValue=0)
+            base = chute_item(item_name(current))
+            item.update(newItemName=base, newAuxValue=0)
             if "itemName" in item:
-                item["itemName"] = CHUTE
+                item["itemName"] = base
             if "auxValue" in item:
                 item["auxValue"] = 0
             if items.SpawnItemToPlayerInv(item, player, slot):
@@ -580,9 +610,9 @@ class LogisticsWork(object):
                         (args["posX"], args["posY"], args["posZ"]))
 
     def inventory_changed(self, args):
-        """创造选取内部状态后延后核对实际槽位，归一为普通溜槽物品。"""
+        """创造选取内部状态后延后核对实际槽位，归一为对应的溜槽物品。"""
         name = item_name(args.get("newItemDict") or {})
-        if name in ORDINARY_CHUTES and name != CHUTE and args["slot"] in range(36):
+        if name in LOGISTICS and name != chute_item(name) and args["slot"] in range(36):
             # 该事件在原版写入前抛出，下一次脚本 Tick 再读取实际槽位，避免覆盖玩家后续操作。
             self._item_changes.add((args["playerId"], args["slot"]))
 
@@ -611,11 +641,11 @@ class LogisticsWork(object):
             return
         self._used[player] = tick + 8
         if (self._factory.CreatePlayer(player).isSneaking()
-                and not (item and item.get("count", 0)) and name in ORDINARY_CHUTES):
-            if face != 1:
-                self._turn(dim, pos, face)
+                and not (item and item.get("count", 0))):
+            if face != 1 or name in MAGNETIC_CHUTES:
+                self._turn(dim, pos, face, chute_item(name))
             return
-        if name in SIMPLE_CHUTES:
+        if name in SIMPLE_FORMS:
             args["cancel"] = False
             return
         self._busy.add(key)
@@ -627,12 +657,6 @@ class LogisticsWork(object):
                     wanted = [item_name(item), item.get("newAuxValue", item.get("auxValue", 0))]
                     record["filter"] = None if record.get("filter") == wanted else wanted
                     self._inventory.write(dim, pos, record)
-                elif name != CHUTE or face != 1:
-                    if not self._factory.CreateBlockState(self._level).SetBlockStates(pos, {"facing_direction": face}, dim):
-                        self._log.warning("[AnvilCraft] could not set chute direction dim=%s pos=%s face=%s",
-                                          dim, pos, face)
-                    else:
-                        self._queue(dim, pos)
                 return
             if item and item.get("count", 0):
                 contents, take = self._accept(record, name, item)
@@ -650,7 +674,7 @@ class LogisticsWork(object):
             self._busy.remove(key)
             self._orphan(dim, pos)
 
-    def _turn(self, dim, pos, face):
+    def _turn(self, dim, pos, face, item):
         target = offset(pos, DIRECTIONS[face])
         if self._name(dim, target) in LOGISTICS and self._facing(dim, target) == face ^ 1:
             key = dim, pos
@@ -659,7 +683,7 @@ class LogisticsWork(object):
                 if self._factory.CreateBlockInfo(self._level).SetBlockNew(
                         pos, {"name": "minecraft:air", "aux": 0}, 0, dim):
                     self._stations.send(dim, tuple(value + 0.5 for value in pos), [
-                        {"newItemName": CHUTE, "newAuxValue": 0, "count": 1}])
+                        {"newItemName": item, "newAuxValue": 0, "count": 1}])
             finally:
                 self._busy.remove(key)
                 self._orphan(dim, pos)

@@ -121,6 +121,9 @@ class Factory(Machines):
     def CheckChunkState(self, dim, pos):
         return self.loaded and (dim, tuple(pos)) not in self.unloaded
 
+    def GetBlockCollision(self, pos, dim, getAll=False):
+        return {"collision": {"min": [0, 0, 0], "max": [1, 1, 1]}}
+
     def GetBlockNew(self, pos, dim):
         return {"name": self.cells.get((dim, tuple(pos)), "minecraft:air"),
                 "aux": self.aux.get((dim, tuple(pos)), 0)}

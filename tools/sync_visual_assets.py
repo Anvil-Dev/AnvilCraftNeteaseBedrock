@@ -24,6 +24,13 @@ MODELS = (
     ("hollow_magnet_block", "anvilcraft:block/hollow_magnet_block"),
     ("chute", "anvilcraft:block/chute_side"),
     ("magnetic_chute", "anvilcraft:block/magnetic_chute"),
+    ("magnetic_chute_head", "anvilcraft:block/magnetic_chute"),
+    ("magnetic_chute_head_down", "anvilcraft:block/magnetic_chute"),
+    ("magnetic_chute_head_up", "anvilcraft:block/magnetic_chute"),
+    ("simple_magnetic_chute", "anvilcraft:block/simple_magnetic_chute"),
+    ("simple_magnetic_chute_head", "anvilcraft:block/simple_magnetic_chute"),
+    ("simple_magnetic_chute_head_down", "anvilcraft:block/simple_magnetic_chute"),
+    ("simple_magnetic_chute_head_up", "anvilcraft:block/simple_magnetic_chute"),
     ("chute_down", "anvilcraft:block/chute"),
     ("simple_chute", "anvilcraft:block/simple_chute_side"),
     ("simple_chute_down", "anvilcraft:block/simple_chute"),
@@ -82,14 +89,19 @@ def compile_assets(upstream, minecraft):
         sys.stdout.flush()
         model = models.read(original)
         variants = [(model, None)]
+        head = None
         if name == "chute":
             variants.insert(0, (models.read("anvilcraft:block/chute"), [-90, 0, 0]))
-        elif name == "magnetic_chute":
-            # 六面朝向以北为基准，上游的磁力溜槽基础模型朝上。
-            variants[0] = (model, [90, 0, 0])
+        elif "magnetic_chute" in name:
+            # 上游管身朝上，原生六面旋转以北为基准。竖直接头的管身单独旋转。
+            angle = 180 if name.endswith("_down") else 0 if name.endswith("_up") else 90
+            variants[0] = (model, [angle, 0, 0])
+            if "_head" in name:
+                head = models.read("anvilcraft:block/simple_magnetic_chute_head")
         elif name in ("magnet_block", "hollow_magnet_block"):
             variants.append((models.read("anvilcraft:block/demagnetized_" + name), None))
-        used = sorted(set(models.texture(variant, face["texture"]) for variant, _ in variants
+        parts = variants + ([(head, None)] if head else [])
+        used = sorted(set(models.texture(variant, face["texture"]) for variant, _ in parts
                           for element in variant["elements"] for face in element["faces"].values()))
         textures, geometries, renderers, geometry_rows = {}, {}, [], []
         for index, tex in enumerate(used):
@@ -100,6 +112,10 @@ def compile_assets(upstream, minecraft):
                 alias = key + "_%d" % variant_index
                 identifier = "geometry.anvilcraft.%s.%s" % (name, alias)
                 row = geometry(models, variant, tex, identifier, sizes[tex], rotation)
+                if head:
+                    joint = geometry(models, head, tex, identifier, sizes[tex])["bones"][0]
+                    joint["name"] = "head"
+                    row["bones"].append(joint)
                 geometry_rows.append(row)
                 geometries[alias] = identifier
                 identifiers.append("Geometry." + alias)
@@ -124,10 +140,13 @@ def compile_assets(upstream, minecraft):
             "format_version": "1.10.0", "minecraft:client_entity": {"description": description}})
         generated["resource_pack/models/entity/" + name + ".geo.json"] = encode({
             "format_version": "1.21.0", "minecraft:geometry": geometry_rows})
-        hidden_chute = name == "chute_down" or name.startswith("simple_chute")
-        blocks["anvilcraft:" + name] = resource_config(
-            name, texture_key(particle), "chute" if hidden_chute else None)
-        if hidden_chute:
+        icon_name = name
+        if "magnetic_chute" in name:
+            icon_name = "magnetic_chute"
+        elif name == "chute_down" or name.startswith("simple_chute"):
+            icon_name = "chute"
+        blocks["anvilcraft:" + name] = resource_config(name, texture_key(particle), icon_name)
+        if icon_name != name:
             continue
         icon = "textures/anvilcraft/icons/" + name
         icon_name = "minecraft:item/" + name[5:] if name.startswith("held_") else "anvilcraft:item/" + name

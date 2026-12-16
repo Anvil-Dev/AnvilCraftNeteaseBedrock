@@ -12,13 +12,19 @@ from java_models import resource_config
 
 sys.path.insert(0, os.path.join(ROOT, "behavior_pack"))
 from anvilcraft_scripts.common.logistics import (
-    CHUTE, CHUTE_BOXES, DOWN_CHUTES, ORDINARY_CHUTES, SIMPLE_CHUTES,
+    CHUTE_BOXES, FIXED_DOWN, FIXED_UP, LOGISTICS, ORDINARY_CHUTES,
+    SIMPLE_FORMS, chute_item,
 )
 
 BLOCKS = (
     ("magnet_block", u"磁铁块"), ("hollow_magnet_block", u"空心磁铁块"),
     ("held_anvil", u"铁砧"), ("held_chipped_anvil", u"开裂的铁砧"),
     ("held_damaged_anvil", u"损坏的铁砧"), ("chute", u"溜槽"), ("magnetic_chute", u"磁力溜槽"),
+    ("magnetic_chute_head", u"磁力溜槽"), ("magnetic_chute_head_down", u"磁力溜槽"),
+    ("magnetic_chute_head_up", u"磁力溜槽"), ("simple_magnetic_chute", u"简易磁力溜槽"),
+    ("simple_magnetic_chute_head", u"简易磁力溜槽"),
+    ("simple_magnetic_chute_head_down", u"简易磁力溜槽"),
+    ("simple_magnetic_chute_head_up", u"简易磁力溜槽"),
     ("chute_down", u"溜槽"), ("simple_chute", u"简易溜槽"), ("simple_chute_down", u"简易溜槽"),
     ("simple_chute_tall", u"简易溜槽"), ("simple_chute_tall_down", u"简易溜槽"),
 )
@@ -36,11 +42,12 @@ def main(upstream):
     for name, title in BLOCKS:
         identifier = "anvilcraft:" + name
         held = name.startswith("held_")
-        chute = identifier in ORDINARY_CHUTES or name == "magnetic_chute"
-        hidden = held or identifier in ORDINARY_CHUTES and identifier != CHUTE
+        chute = identifier in LOGISTICS
+        base = chute_item(identifier) if chute else identifier
+        hidden = held or identifier != base
         description = {"identifier": identifier, "category": "none" if hidden else "construction"}
         components = {
-            "minecraft:destroy_time": 5.0 if held or identifier in ORDINARY_CHUTES else 2.0,
+            "minecraft:destroy_time": 5.0 if held or chute else 2.0,
             "minecraft:explosion_resistance": 6.0,
             "minecraft:loot": "loot_tables/blocks/" + name + ".json",
             "netease:listen_block_remove": {"value": True},
@@ -52,7 +59,7 @@ def main(upstream):
         if name in ("magnet_block", "hollow_magnet_block"):
             components["netease:block_entity"]["client_tick"] = True
         if chute:
-            if identifier not in DOWN_CHUTES:
+            if identifier not in FIXED_UP + FIXED_DOWN:
                 components["netease:face_directional"] = {"type": "facing_direction"}
             components["netease:on_entity_inside"] = {"send_python_event": True}
             components["netease:neighborchanged_sendto_script"] = {"value": True}
@@ -65,7 +72,7 @@ def main(upstream):
             components["netease:aabb"] = {"collision": boxes, "clip": boxes}
             components["netease:solid"] = {"value": False}
             components["netease:tier"] = {"digger": "pickaxe", "destroy_special": True, "level": 0}
-        if identifier in SIMPLE_CHUTES:
+        if identifier in SIMPLE_FORMS:
             components["netease:water_source"] = {"value": True}
             components["netease:water_destory"] = {"value": False}
             components["netease:can_built_over"] = {"value": False}
@@ -84,20 +91,20 @@ def main(upstream):
             particle = "anvilcraft_block_anvil"
         elif name in ("magnet_block", "hollow_magnet_block"):
             particle = "anvilcraft_block_magnet_block_side"
-        elif identifier in SIMPLE_CHUTES and name != "simple_chute_down":
+        elif identifier in SIMPLE_FORMS and name != "simple_chute_down":
             particle = "anvilcraft_block_simple_chute"
         elif identifier in ORDINARY_CHUTES:
             particle = "anvilcraft_block_chute"
         else:
             particle = "anvilcraft_block_magnetic_chute_bottom"
         resources[identifier] = resource_config(
-            name, particle, "chute" if identifier in ORDINARY_CHUTES else None)
+            name, particle, base.split(":")[1] if chute else None)
         write("behavior_pack/netease_blocks/" + name + ".json", {
             "format_version": "1.10.0", "minecraft:block": {
                 "description": description, "components": components}})
         write("behavior_pack/loot_tables/blocks/" + name + ".json", {"pools": [] if held else [
             {"rolls": 1, "entries": [{"type": "item",
-                                     "name": CHUTE if identifier in ORDINARY_CHUTES else identifier,
+                                     "name": base,
                                      "weight": 1}]}]})
         names.append(u"tile." + identifier + u".name=" + title)
     write("resource_pack/blocks.json", resources)

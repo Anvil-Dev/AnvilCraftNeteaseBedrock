@@ -10,7 +10,8 @@ from test_magnet_logistics import Factory
 from anvilcraft_scripts.common.drop_recipes import STAMP
 from anvilcraft_scripts.common.logistics import (
     CHUTE, CHUTE_DOWN, COOLDOWN_KEY, MAGNETIC_CHUTE, SIMPLE_CHUTE,
-    SIMPLE_DOWN, SIMPLE_TALL, SIMPLE_TALL_DOWN,
+    MAGNETIC_HEAD, MAGNETIC_HEAD_DOWN, SIMPLE_DOWN, SIMPLE_MAGNETIC, SIMPLE_MAGNETIC_HEAD,
+    SIMPLE_MAGNETIC_HEAD_DOWN, SIMPLE_TALL, SIMPLE_TALL_DOWN,
 )
 from anvilcraft_scripts.server.impact_events import ImpactEvents
 
@@ -83,6 +84,188 @@ class SimpleChuteTests(unittest.TestCase):
         self.cell(self.above, CHUTE, 0)
         self.frame()
         self.assertEqual(SIMPLE_TALL, self.world.cells[0, self.pos])
+
+    def test_magnetic_placement_extends_simple_outlet_and_keeps_ordinary_head(self):
+        self.cell(self.above, CHUTE_DOWN)
+        self.world.look = (0, 0, -1)
+        event = dict(fullName=MAGNETIC_CHUTE, face=5, entityId="player", dimensionId=0,
+                     x=0, y=63, z=0)
+        self.work.place(event)
+        self.assertEqual((MAGNETIC_HEAD, 2), (event["fullName"], event["auxData"]))
+        self.cell((-1, 63, 0), SIMPLE_MAGNETIC, 5)
+        self.work.place(event)
+        self.assertEqual((SIMPLE_MAGNETIC_HEAD, 5), (event["fullName"], event["auxData"]))
+        self.cell((1, 63, 0), MAGNETIC_CHUTE, 4)
+        self.work.place(event)
+        self.assertTrue(event["cancel"])
+
+    def test_magnetic_disconnect_spills_every_stack_only_after_last_magnetic_input(self):
+        self.cell(self.pos, MAGNETIC_CHUTE, 5)
+        self.cell(self.above, CHUTE_DOWN)
+        self.cell((-1, 63, 0), MAGNETIC_CHUTE, 5)
+        self.cell((0, 63, 1), SIMPLE_MAGNETIC, 2)
+        self.cell((1, 63, 0), "minecraft:stone")
+        original = [self.item(), self.item("gold_ingot", 7)]
+        self.record(original, filter=["minecraft:diamond", 0])
+        self.frame()
+        self.assertEqual(SIMPLE_MAGNETIC_HEAD, self.world.cells[0, self.pos])
+        self.assertNotIn("filter", self.inventory.get(0, self.pos))
+        self.cell((-1, 63, 0), "minecraft:air")
+        self.frame()
+        self.assertEqual(original, self.items())
+        self.cell((0, 63, 1), "minecraft:air")
+        self.frame()
+        self.assertEqual(MAGNETIC_HEAD, self.world.cells[0, self.pos])
+        self.assertFalse(self.items())
+        self.assertItemsEqual(original, [drop.item for drop in self.world.drops.values()])
+
+    def test_magnetic_down_head_keeps_water_and_delay_until_reversion(self):
+        self.cell(self.pos, SIMPLE_MAGNETIC, 0)
+        self.cell((-1, 63, 0), MAGNETIC_CHUTE, 5)
+        self.cell(self.above, SIMPLE_DOWN)
+        water = {"name": "minecraft:water", "aux": 0}
+        self.world.liquids[0, self.pos] = water
+        self.world.GetBlockEntityData(0, self.pos)[COOLDOWN_KEY] = 5
+        self.frame()
+        self.assertEqual(SIMPLE_MAGNETIC_HEAD_DOWN, self.world.cells[0, self.pos])
+        self.assertEqual(water, self.world.liquids[0, self.pos])
+        self.bind()
+        self.cell(self.above, "minecraft:air")
+        self.frame()
+        self.assertEqual(SIMPLE_MAGNETIC, self.world.cells[0, self.pos])
+        self.assertEqual(water, self.world.liquids[0, self.pos])
+        self.assertEqual(3, self.world.GetBlockEntityData(0, self.pos)[COOLDOWN_KEY])
+        self.cell(self.above, CHUTE_DOWN)
+        self.cell((-1, 63, 0), "minecraft:air")
+        self.frame()
+        self.assertEqual(MAGNETIC_HEAD_DOWN, self.world.cells[0, self.pos])
+        self.assertNotIn((0, self.pos), self.world.liquids)
+
+    def test_magnetic_head_collects_at_top_only_when_connected_and_ejects_while_powered(self):
+        self.cell(self.pos, SIMPLE_MAGNETIC, 5)
+        self.cell((-1, 63, 0), MAGNETIC_CHUTE, 5)
+        self.world.power.add((0, self.pos))
+        self.world.drops["input"] = GroundItem("minecraft:diamond", 3, (0.2, 63.9, 0.5), 0)
+        event = dict(blockName=SIMPLE_MAGNETIC, blockX=0, blockY=63, blockZ=0, entityId="input")
+        self.work.inside(event)
+        self.assertIn("input", self.world.drops)
+        self.cell(self.above, CHUTE_DOWN)
+        self.work.inside(event)
+        self.assertNotIn("input", self.world.drops)
+        self.frame(count=7)
+        self.assertEqual(3, self.items()[0]["count"])
+        self.frame()
+        self.assertFalse(self.items())
+        self.assertIn((0.25, 0, 0), self.world.motions.values())
+
+    def test_magnetic_output_skips_blocked_stack_without_freeing_first_slot(self):
+        self.cell(self.pos, SIMPLE_MAGNETIC, 5)
+        self.cell((-1, 63, 0), MAGNETIC_CHUTE, 5)
+        target = (1, 63, 0)
+        for container in (False, True):
+            if container:
+                self.chest(target, [self.item("gold_ingot", 1)])
+            else:
+                self.world.drops["blocked"] = GroundItem("minecraft:diamond", 64, (1.5, 63.5, 0.5), 0)
+            self.world.GetBlockEntityData(0, self.pos)[COOLDOWN_KEY] = 0
+            self.record([self.item(), self.item("gold_ingot", 7)], simple_first=True)
+            self.frame()
+            self.assertEqual([self.item()], self.items())
+            self.assertTrue(self.inventory.get(0, self.pos)["simple_first"])
+            if container:
+                self.assertEqual(8, self.world.containers[0, target][0]["count"])
+            else:
+                self.assertIn(self.item("gold_ingot", 7), [drop.item for drop in self.world.drops.values()])
+
+    def test_magnetic_input_restored_before_retry_cancels_spill(self):
+        self.cell(self.pos, SIMPLE_MAGNETIC, 5)
+        self.cell((1, 63, 0), "minecraft:stone")
+        self.record([self.item()], simple_first=False)
+        self.world.refuse_cells.add((0, self.pos))
+        self.frame()
+        self.assertIn("form_token", self.inventory.get(0, self.pos))
+        self.bind()
+        self.cell((-1, 63, 0), MAGNETIC_CHUTE, 5)
+        self.world.refuse_cells.clear()
+        self.frame()
+        self.assertEqual([self.item()], self.items())
+        self.assertFalse(self.inventory.get(0, self.pos)["simple_first"])
+        self.assertFalse(self.world.drops)
+        self.assertNotIn("form_token", self.inventory.get(0, self.pos))
+
+    def test_water_source_survives_container_placement_of_simple_magnetic_chute(self):
+        self.chest((-1, 63, 0))
+        self.cell(self.pos, "minecraft:water")
+        self.cell(self.above, MAGNETIC_CHUTE, 0)
+        self.world.carried = dict(newItemName=MAGNETIC_CHUTE, newAuxValue=0, count=3)
+        set_water = self.world.SetLiquidBlock
+        self.world.SetLiquidBlock = lambda *args: False
+        self.work.attach(dict(blockName="minecraft:chest", playerId="player", dimensionId=0,
+                              x=-1, y=63, z=0, face=5))
+        self.assertEqual(SIMPLE_MAGNETIC, self.world.cells[0, self.pos])
+        self.world.SetLiquidBlock = set_water
+        self.bind()
+        self.frame()
+        self.assertEqual("minecraft:water", self.world.liquids[0, self.pos]["name"])
+        self.assertEqual(2, self.world.carried["count"])
+
+    def test_reconnect_during_reservation_keeps_the_magnetic_inventory(self):
+        self.cell(self.pos, SIMPLE_MAGNETIC, 5)
+        self.cell((1, 63, 0), "minecraft:stone")
+        self.record([self.item()], simple_first=True)
+        original = self.world.SetExtraData
+        def save(key, value, sync):
+            result = original(key, value, sync)
+            if key == "anvilcraft:machine_inventories_v1" and any("form_token" in row for row in value.values()):
+                self.cell((-1, 63, 0), MAGNETIC_CHUTE, 5)
+            return result
+        self.world.SetExtraData = save
+        self.frame(count=2)
+        self.assertEqual(SIMPLE_MAGNETIC, self.world.cells[0, self.pos])
+        self.assertEqual([self.item()], self.items())
+        self.assertFalse(self.world.drops)
+
+    def test_magnetic_ejection_checks_center_clearance_and_items_below_outlet(self):
+        self.cell(self.pos, SIMPLE_MAGNETIC, 5)
+        self.cell((-1, 63, 0), MAGNETIC_CHUTE, 5)
+        self.cell((1, 63, 0), "minecraft:iron_trapdoor")
+        self.record([self.item("diamond", 10)])
+        self.world.drops["below"] = GroundItem("minecraft:diamond", 60, (1.5, 62.6, 0.5), 0)
+        boxes = [{"min": [0, 0, 0], "max": [1, 0.2, 1]}, {"min": [0, 0.5, 0], "max": [1, 0.7, 1]}]
+        self.world.GetBlockCollision = lambda *args: {"collision": boxes}
+        self.frame()
+        self.assertEqual(10, self.items()[0]["count"])
+        boxes.pop()
+        self.frame()
+        self.assertEqual(6, self.items()[0]["count"])
+        self.assertIn(self.item("diamond", 4), [row.item for row in self.world.drops.values()])
+
+    def test_magnetic_relay_delay_does_not_depend_on_tick_order(self):
+        for source_first in (True, False):
+            self.world = Factory()
+            self.bind()
+            source, target = (-1, 63, 0), (1, 63, 0)
+            self.cell((-2, 63, 0), MAGNETIC_CHUTE, 5)
+            self.cell(source, SIMPLE_MAGNETIC, 5)
+            self.cell(self.pos, SIMPLE_MAGNETIC, 5)
+            self.chest(target)
+            self.record([self.item()], source)
+            order = [source, self.pos] if source_first else [self.pos, source]
+            self.frame(order, 7)
+            self.assertIsNone(self.world.containers[0, target][0])
+            self.frame(order)
+            self.assertEqual(self.item(), self.world.containers[0, target][0])
+
+    def test_magnetic_opposing_rotation_returns_magnetic_item_and_contents(self):
+        self.cell(self.pos, SIMPLE_MAGNETIC, 1)
+        self.cell((-1, 63, 0), MAGNETIC_CHUTE, 5)
+        self.record([self.item()])
+        self.world.sneaking = True
+        self.work.use(dict(blockName=SIMPLE_MAGNETIC, playerId="player", dimensionId=0,
+                           x=0, y=63, z=0, face=4))
+        self.assertEqual("minecraft:air", self.world.cells[0, self.pos])
+        self.assertItemsEqual([self.item(), dict(newItemName=MAGNETIC_CHUTE, count=1, newAuxValue=0)],
+                              [drop.item for drop in self.world.drops.values()])
 
     def test_placement_selects_simple_shape_before_world_changes(self):
         self.cell(self.above, CHUTE)

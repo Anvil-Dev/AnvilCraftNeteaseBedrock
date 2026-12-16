@@ -89,6 +89,36 @@
         "sound": "metal",
         "textures": "anvilcraft_block_magnetic_chute_bottom"
     },
+    "anvilcraft:magnetic_chute_head": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_magnetic_chute",
+            "destroyed_textures": "anvilcraft_block_magnetic_chute_bottom",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:magnetic_chute_head"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_magnetic_chute_bottom"
+    },
+    "anvilcraft:magnetic_chute_head_down": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_magnetic_chute",
+            "destroyed_textures": "anvilcraft_block_magnetic_chute_bottom",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:magnetic_chute_head_down"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_magnetic_chute_bottom"
+    },
+    "anvilcraft:magnetic_chute_head_up": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_magnetic_chute",
+            "destroyed_textures": "anvilcraft_block_magnetic_chute_bottom",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:magnetic_chute_head_up"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_magnetic_chute_bottom"
+    },
     "anvilcraft:sifting_table": {
         "client_entity": {
             "block_icon": "anvilcraft_icon_sifting_table",
@@ -135,6 +165,46 @@
             "destroyed_textures": "anvilcraft_block_simple_chute",
             "hand_model_use_client_entity": true,
             "identifier": "anvilcraft:simple_chute_tall_down"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_simple_chute"
+    },
+    "anvilcraft:simple_magnetic_chute": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_magnetic_chute",
+            "destroyed_textures": "anvilcraft_block_simple_chute",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:simple_magnetic_chute"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_simple_chute"
+    },
+    "anvilcraft:simple_magnetic_chute_head": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_magnetic_chute",
+            "destroyed_textures": "anvilcraft_block_simple_chute",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:simple_magnetic_chute_head"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_simple_chute"
+    },
+    "anvilcraft:simple_magnetic_chute_head_down": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_magnetic_chute",
+            "destroyed_textures": "anvilcraft_block_simple_chute",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:simple_magnetic_chute_head_down"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_simple_chute"
+    },
+    "anvilcraft:simple_magnetic_chute_head_up": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_magnetic_chute",
+            "destroyed_textures": "anvilcraft_block_simple_chute",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:simple_magnetic_chute_head_up"
         },
         "sound": "metal",
         "textures": "anvilcraft_block_simple_chute"
