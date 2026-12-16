@@ -672,6 +672,12 @@ class LogisticsWork(object):
             self._busy.remove(key)
             self._orphan(dim, pos)
 
+    def turn(self, dim, pos, face):
+        """锤击和方向轮盘共用溜槽的对冲及退款规则。"""
+        name = self._forms.update(dim, pos)
+        if name in LOGISTICS and (face != 1 or name in MAGNETIC_CHUTES):
+            self._turn(dim, pos, face, chute_item(name))
+
     def _turn(self, dim, pos, face, item):
         target = offset(pos, DIRECTIONS[face])
         if self._name(dim, target) in LOGISTICS and self._facing(dim, target) == face ^ 1:

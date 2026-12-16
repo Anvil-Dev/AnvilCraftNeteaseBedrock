@@ -30,7 +30,7 @@ BLOCKS = (
     ("simple_chute_tall", u"简易溜槽"), ("simple_chute_tall_down", u"简易溜槽"),
 )
 RECIPES = (
-    "ferrite_core_magnet_block", "magnet",
+    "ferrite_core_magnet_block", "magnet", "anvil_hammer",
     "chute", "magnetic_chute", "magnet_block", "hollow_magnet_block",
     "magnet_block_from_hollow_magnet_block", "hollow_magnet_block_from_magnet_block",
     "magnet_ingot_from_block", "magnet_ingot_from_hollow_block",
@@ -40,7 +40,8 @@ RECIPES = (
 def main(upstream):
     with open(os.path.join(ROOT, "resource_pack", "blocks.json"), "rb") as handle:
         resources = json.load(handle)
-    names = [u"item.anvilcraft:magnet_ingot.name=磁铁锭", u"item.anvilcraft:magnet.name=手持磁铁"]
+    names = [u"item.anvilcraft:magnet_ingot.name=磁铁锭", u"item.anvilcraft:magnet.name=手持磁铁",
+             u"item.anvilcraft:anvil_hammer.name=铁砧锤"]
     for name, title in BLOCKS:
         identifier = "anvilcraft:" + name
         held = name.startswith("held_")

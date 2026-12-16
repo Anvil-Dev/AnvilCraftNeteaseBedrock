@@ -1,0 +1,119 @@
+{
+    "namespace": "anvilcraft_hammer",
+    "wheel": {
+        "type": "screen",
+        "is_modal": true,
+        "render_game_behind": true,
+        "controls": [
+            {
+                "panel": {
+                    "type": "panel",
+                    "size": [
+                        184,
+                        160
+                    ],
+                    "controls": [
+                        {
+                            "face0@common_buttons.light_text_button": {
+                                "size": [
+                                    50,
+                                    28
+                                ],
+                                "offset": [
+                                    0,
+                                    60
+                                ],
+                                "$button_text": "下",
+                                "$pressed_button_name": "button.anvilcraft_hammer_0"
+                            }
+                        },
+                        {
+                            "face1@common_buttons.light_text_button": {
+                                "size": [
+                                    50,
+                                    28
+                                ],
+                                "offset": [
+                                    0,
+                                    -60
+                                ],
+                                "$button_text": "上",
+                                "$pressed_button_name": "button.anvilcraft_hammer_1"
+                            }
+                        },
+                        {
+                            "face2@common_buttons.light_text_button": {
+                                "size": [
+                                    50,
+                                    28
+                                ],
+                                "offset": [
+                                    60,
+                                    -30
+                                ],
+                                "$button_text": "北",
+                                "$pressed_button_name": "button.anvilcraft_hammer_2"
+                            }
+                        },
+                        {
+                            "face3@common_buttons.light_text_button": {
+                                "size": [
+                                    50,
+                                    28
+                                ],
+                                "offset": [
+                                    -60,
+                                    30
+                                ],
+                                "$button_text": "南",
+                                "$pressed_button_name": "button.anvilcraft_hammer_3"
+                            }
+                        },
+                        {
+                            "face4@common_buttons.light_text_button": {
+                                "size": [
+                                    50,
+                                    28
+                                ],
+                                "offset": [
+                                    -60,
+                                    -30
+                                ],
+                                "$button_text": "西",
+                                "$pressed_button_name": "button.anvilcraft_hammer_4"
+                            }
+                        },
+                        {
+                            "face5@common_buttons.light_text_button": {
+                                "size": [
+                                    50,
+                                    28
+                                ],
+                                "offset": [
+                                    60,
+                                    30
+                                ],
+                                "$button_text": "东",
+                                "$pressed_button_name": "button.anvilcraft_hammer_5"
+                            }
+                        },
+                        {
+                            "face6@common_buttons.light_text_button": {
+                                "size": [
+                                    50,
+                                    28
+                                ],
+                                "offset": [
+                                    0,
+                                    0
+                                ],
+                                "$button_text": "取消",
+                                "$pressed_button_name": "button.anvilcraft_hammer_6"
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

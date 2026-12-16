@@ -124,6 +124,9 @@
         "anvilcraft_icon_unpacking_table": {
             "textures": "textures/anvilcraft/icons/unpacking_table"
         },
+        "anvilcraft_item_anvil_hammer": {
+            "textures": "textures/anvilcraft/item/anvil_hammer"
+        },
         "anvilcraft_item_guide_book": {
             "textures": "textures/anvilcraft/item/guide_book"
         },

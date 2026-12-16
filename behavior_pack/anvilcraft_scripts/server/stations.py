@@ -5,7 +5,7 @@
 from copy import deepcopy
 
 from anvilcraft_scripts.common.drop_recipes import (
-    ATTACHMENTS, TABLES, Drop, item_name, match_drops, products,
+    ATTACHMENTS, STAMP, TABLES, Drop, item_name, match_drops, products,
 )
 from anvilcraft_scripts.server.inventory import insert
 
@@ -178,11 +178,25 @@ class Stations(object):
         rest["count"] -= take
         return self.factory.CreateItem(player).SpawnItemToPlayerCarried(rest, player)
 
+    def reset(self, player, dim, pos, name):
+        """卸下加工台附件，保留库存与含水层。"""
+        key = dim, pos
+        if key in self.busy or name not in ATTACHMENTS:
+            return
+        record = self.inventory.get(dim, pos)
+        if record.get("transfer") or record.get("form_token") or self._name(dim, pos) != name:
+            return
+        self.busy.add(key)
+        try:
+            return self._convert(player, dim, pos, name, None, STAMP)
+        finally:
+            self._finish(dim, pos)
+
     def _convert(self, player, dim, pos, name, item, target):
         if target == name:
             return
         blocks = self.factory.CreateBlockInfo(self.level)
-        if not self.replace_carried(player, item, 1):
+        if target != STAMP and not self.replace_carried(player, item, 1):
             return
         unchanged = self._name(dim, pos) == name
         if unchanged:
@@ -198,11 +212,15 @@ class Stations(object):
                 blocks.SetBlockNew(pos, {"name": target, "aux": 0}, 0, dim)
         if not unchanged or self._name(dim, pos) != target:
             self._restore_liquid(dim, pos)
+            if target == STAMP:
+                return
             refund = deepcopy(item)
             refund["count"] = 1
             self.send(dim, self.factory.CreatePos(player).GetFootPos(), [refund])
             return
         self._restore_liquid(dim, pos)
+        if target == STAMP:
+            return True
         if name in ATTACHMENTS:
             self.send(dim, self.factory.CreatePos(player).GetFootPos(), [
                 {"newItemName": ATTACHMENTS[name], "newAuxValue": 0, "count": 1}])

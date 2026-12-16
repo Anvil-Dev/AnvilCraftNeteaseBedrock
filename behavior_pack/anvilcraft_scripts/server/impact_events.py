@@ -9,6 +9,7 @@ from anvilcraft_scripts.server.block_work import BlockWork
 from anvilcraft_scripts.server.stations import Stations
 from anvilcraft_scripts.server.magnet_work import MagnetWork
 from anvilcraft_scripts.server.hand_magnet import HandMagnet
+from anvilcraft_scripts.server.hammer import Hammer
 from anvilcraft_scripts.server.logistics_work import LogisticsWork
 from anvilcraft_scripts.common.magnets import REQUEST_EVENT
 
@@ -71,7 +72,10 @@ class ImpactEvents(object):
         self._magnets = MagnetWork(self._api, system, self._log, self._stations, self._can_lift)
         self._hand = HandMagnet(self._api, system, self._log, self._stations)
         self._logistics = LogisticsWork(self._api, self._log, self._stations, self._drop_work)
+        self._hammer = Hammer(self._api, system, self._stations, self._logistics, self._process)
         for event, callback in (
+            ("StartDestroyBlockServerEvent", self._hammer.hit),
+            ("ServerPlayerTryDestroyBlockEvent", self._hammer.hit),
             ("LoadServerAddonScriptsAfter", self._load_tags),
             ("HeavyBlockStartFallingServerEvent", self._start),
             ("FallingBlockReturnHeavyBlockServerEvent", self._land),
@@ -96,10 +100,11 @@ class ImpactEvents(object):
         ):
             system.ListenForEvent(self._api.GetEngineNamespace(), self._api.GetEngineSystemName(),
                                   event, self, callback)
+        system.ListenForEvent("AnvilCraft", "Visuals", "HammerDirection", self._hammer, self._hammer.choose)
         system.ListenForEvent("AnvilCraft", "Visuals", REQUEST_EVENT, self._magnets, self._magnets.request_visual)
 
     def _machine_use(self, args):
-        if self._logistics.attach(args):
+        if self._hammer.use(args) or self._logistics.attach(args):
             return
         self._magnets.use(args)
         self._stations.use(args)
@@ -157,6 +162,9 @@ class ImpactEvents(object):
         for other in self._vanilla.itervalues():
             if other.dimension == dimension and other.landing == pos:
                 other.landing = None
+        self._process(dimension, target, expected, source)
+
+    def _process(self, dimension, target, expected, source):
         # 双方块配方已匹配但写入失败时，也不能继续粉碎其原料。
         if self._block_work.process(dimension, target, expected):
             return
@@ -256,6 +264,7 @@ class ImpactEvents(object):
         self._stations.advance(self._tick)
         self._magnets.advance(self._tick)
         self._hand.advance(self._tick)
+        self._hammer.advance(self._tick)
         self._logistics.advance(self._tick)
         self._drop_work.tick(self._tick)
         self._block_work.tick(self._tick)

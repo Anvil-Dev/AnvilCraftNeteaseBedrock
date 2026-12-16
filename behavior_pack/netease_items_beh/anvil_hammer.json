@@ -1,0 +1,18 @@
+{
+    "format_version": "1.10",
+    "minecraft:item": {
+        "description": {
+            "identifier": "anvilcraft:anvil_hammer",
+            "category": "equipment",
+            "register_to_create_menu": true
+        },
+        "components": {
+            "minecraft:max_stack_size": 1,
+            "minecraft:max_damage": 35,
+            "minecraft:hand_equipped": true,
+            "netease:customtips": {
+                "value": "点击操作机器，潜行拆卸，长按选择朝向"
+            }
+        }
+    }
+}

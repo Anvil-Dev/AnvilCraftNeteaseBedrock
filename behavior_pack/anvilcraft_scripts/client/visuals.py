@@ -13,6 +13,25 @@ class VisualsSystem(client_api.GetClientSystemCls()):
         super(VisualsSystem, self).__init__(namespace, name)
         self._events = VisualEvents(client_api)
         self._events.listen(self)
+        for event, callback in (("UiInitFinished", self._register),
+                                ("StartDestroyBlockClientEvent", self._hit),
+                                ("PlayerTryDestroyBlockClientEvent", self._hit)):
+            self.ListenForEvent(client_api.GetEngineNamespace(), client_api.GetEngineSystemName(),
+                                event, self, callback)
+        self.ListenForEvent("AnvilCraft", "Impact", "HammerWheel", self, self._wheel)
+
+    def _register(self, args):
+        client_api.RegisterUI("AnvilCraft", "HammerWheel", "anvilcraft_scripts.client.hammer_wheel.HammerWheel",
+                              "anvilcraft_hammer.wheel")
+
+    def _hit(self, args):
+        player = client_api.GetLocalPlayerId()
+        item = client_api.GetEngineCompFactory().CreateItem(player).GetCarriedItem() or {}
+        if item.get("newItemName", item.get("itemName")) == "anvilcraft:anvil_hammer":
+            args["cancel"] = True
+
+    def _wheel(self, args):
+        client_api.PushScreen("AnvilCraft", "HammerWheel", args)
 
     def Destroy(self):
         self.UnListenAllEvents()

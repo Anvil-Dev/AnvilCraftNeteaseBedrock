@@ -5,6 +5,7 @@ tile.anvilcraft:sifting_table.name=过筛台
 tile.anvilcraft:unpacking_table.name=解包台
 item.anvilcraft:magnet_ingot.name=磁铁锭
 item.anvilcraft:magnet.name=手持磁铁
+item.anvilcraft:anvil_hammer.name=铁砧锤
 tile.anvilcraft:magnet_block.name=磁铁块
 tile.anvilcraft:hollow_magnet_block.name=空心磁铁块
 tile.anvilcraft:ferrite_core_magnet_block.name=铁芯磁铁块

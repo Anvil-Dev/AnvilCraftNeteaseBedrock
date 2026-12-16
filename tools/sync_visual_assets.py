@@ -161,7 +161,7 @@ def compile_assets(upstream, minecraft):
         generated["resource_pack/" + icon + ".png"] = render_icon(models, icon_model, images)
         terrain["anvilcraft_icon_" + name] = {"textures": icon}
     item_textures = {}
-    for name in ("magnet_ingot", "magnet", "guide_book"):
+    for name in ("magnet_ingot", "magnet", "anvil_hammer", "guide_book"):
         tex = "anvilcraft:item/" + name
         item_textures["anvilcraft_" + name] = {"textures": texture(tex)}
         generated["resource_pack/netease_items_res/" + name + ".json"] = encode({
