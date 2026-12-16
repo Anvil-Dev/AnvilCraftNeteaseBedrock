@@ -309,6 +309,34 @@ class BlockWorkTests(unittest.TestCase):
                 self.assertEqual(5, self.world.block_data[1, self.lower]["PotionId"]["__value__"])
             self.assertEqual([], self.world.save["anvilcraft:pending_block_changes_v1"])
 
+    def test_removed_product_cannot_refund_upper_input_after_reload(self):
+        self.put(self.upper, "stone")
+        self.put(self.lower, "stone")
+        self.world.save_results = [True, False]
+        self.fall()
+        self.assertEqual("minecraft:deepslate", self.world.cells[1, self.lower])
+        self.put(self.lower, "air")
+        self.bind()
+        self.tick()
+        self.assertEqual("minecraft:air", self.world.cells[1, self.upper])
+        self.assertEqual("minecraft:air", self.world.cells[1, self.lower])
+
+    def test_conflict_preserves_rebuilt_worksite_and_allows_new_falls(self):
+        self.put(self.upper, "stone")
+        self.put(self.lower, "stone")
+        self.world.block_results = [True, False, False]
+        self.fall()
+        self.put(self.upper, "cobblestone")
+        self.put(self.lower, "dirt")
+        self.bind()
+        self.tick()
+        self.fall(entity="52")
+        self.assertEqual("minecraft:gravel", self.world.cells[1, self.upper])
+        self.assertEqual("minecraft:dirt", self.world.cells[1, self.lower])
+        self.bind()
+        self.tick()
+        self.assertEqual("minecraft:gravel", self.world.cells[1, self.upper])
+
     def test_failed_rollback_survives_reload_and_blocks_duplicate_processing(self):
         self.put(self.upper, "stone", stone_type="stone")
         self.put(self.lower, "stone", stone_type="stone")

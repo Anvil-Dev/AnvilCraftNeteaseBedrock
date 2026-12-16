@@ -174,12 +174,12 @@ class BlockWork(object):
         written = record["written"]
         changes = ([row for row in record["changes"] if row["mode"] != "check"] if written is None
                    else [record["changes"][i] for i in written])
-        restored = True
+        # 先核对全部已写格子，防止下格产物被取走后只返还上格原料。
+        restore = []
         for row in reversed(changes):
             current = self._current(dim, row)
             if current is None:
-                restored = False
-                continue
+                return False
             before, after = row["before"], row["after"]
             if row["mode"] == "state":
                 # 只撤回本次写入的方块状态，保留其他回调对锅 NBT 的修改。
@@ -189,13 +189,15 @@ class BlockWork(object):
             if "liquid" in before and current.get("liquid") is None:
                 comparable = dict(current, liquid=before["liquid"])
             if comparable not in (before, after):
-                self._log.error("[AnvilCraft] block recovery conflict dim=%s change=%r current=%r",
-                                dim, row, current)
-                restored = False
-                continue
-            if current != before and not self._write(dim, row, before):
-                restored = False
-        return restored
+                self._log.error("[AnvilCraft] block recovery conflict record=%r current=%r", record, current)
+                # 外部修改已经使原事务失效，保留现场并结束对旧位置的占用。
+                return True
+            if current != before:
+                restore.append((row, current, before))
+        for row, current, before in restore:
+            if self._current(dim, row) != current or not self._write(dim, row, before):
+                return False
+        return True
 
     def _clear(self, record):
         record["done"] = True
@@ -204,6 +206,8 @@ class BlockWork(object):
             self._pending = remaining
         else:
             self._log.error("[AnvilCraft] block receipt retained; record=%r", record)
+            # 清理失败时单独保存完成标记，重载不会重新解释玩家随后改动的方块。
+            self._save()
 
     def process(self, dim, pos, expected=None):
         occupied = {(dim, pos), (dim, (pos[0], pos[1] - 1, pos[2]))}
