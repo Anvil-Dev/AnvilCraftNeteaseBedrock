@@ -355,6 +355,36 @@ class WorkTests(unittest.TestCase):
         self.assertEqual([(1, "refund")],
                          [(d.item["count"], d.item.get("extraId")) for d in self.stacks("bone")])
 
+    def test_interrupted_confirmation_does_not_repeat_unretractable_output(self):
+        self.drop("1", "bone", 3)
+        self.world.refuse.add("minecraft:bone_block")
+        self.fall()
+        self.world.refuse.clear()
+        self.world.allow_retract = False
+        self.world.save_results = [True, False]
+        self.tick_for(30)
+        self.assertEqual(1, len(self.stacks("bone_block")))
+        self.bind()
+        self.tick_for(90)
+        self.assertEqual(1, len(self.stacks("bone_block")))
+
+    def test_nested_refund_is_saved_alongside_pending_output(self):
+        self.drop("1", "bone", 3)
+        self.world.refuse.update(("minecraft:bone", "minecraft:bone_block"))
+        original = self.world.SetExtraData
+        def save(key, data, sync):
+            if key == "anvilcraft:pending_drops_v1":
+                self.world.SetExtraData = original
+                self.events._drop_work.deliver(1, [((0, 63, 0), {"newItemName": "minecraft:bone", "count": 4})])
+            return original(key, data, sync)
+        self.world.SetExtraData = save
+        self.fall()
+        self.bind()
+        self.world.refuse.clear()
+        self.tick_for(90)
+        self.assertEqual([4], [d.item["count"] for d in self.stacks("bone")])
+        self.assertEqual([1], [d.item["count"] for d in self.stacks("bone_block")])
+
     def test_ground_exchange_cannot_credit_outputs_when_reservation_fails(self):
         self.drop("1", "bone", 4, extraId="whole")
         self.world.save_results = [False]

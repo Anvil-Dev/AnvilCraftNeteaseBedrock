@@ -21,6 +21,7 @@ class DropDelivery(object):
         self._inventory = inventory
         self._cursor = 0
         self._issuing = False
+        self._deferred = []
         self._system = system
         self._factory = factory
         self._level = level
@@ -34,13 +35,16 @@ class DropDelivery(object):
             self._store = self._factory.CreateExtraData(self._level)
             if self._inventory is not None:
                 self._inventory.load()
-                self.pending = self._inventory.outbox
-                return
-            self.pending = self._store.GetExtraData(self.KEY) or []
+                self.pending = list(self._inventory.outbox)
+            else:
+                self.pending = self._store.GetExtraData(self.KEY) or []
             # 旧 ID 的西瓜片需要先迁移，再补发并写回存档。
             for row in self.pending:
+                if row[-1] == "issuing":
+                    self._log.error("[AnvilCraft] drop needs reconciliation row=%r", row)
+                    continue
                 item = row[2]
-                if item.get("newItemName") == "minecraft:melon":
+                if self._inventory is None and item.get("newItemName") == "minecraft:melon":
                     item["newItemName"] = "minecraft:melon_slice"
                     self._dirty = True
 
@@ -71,16 +75,30 @@ class DropDelivery(object):
             if len(delivery) == 3:
                 row.append(list(delivery[2]))
             if not self._spawn(row):
-                self.pending.append(row)
-                self._dirty = True
+                if self._issuing:
+                    self._deferred.append(row)
+                else:
+                    self.pending.append(row)
+                    self._dirty = True
                 self._log.warning("[AnvilCraft] deferred item dim=%s pos=%s count=%s",
                                   dim, pos, item["count"])
-        self.flush()
+        if not self._issuing:
+            self.flush()
 
     def flush(self):
-        if self._dirty:
-            self._dirty = not self._save(self.pending)
-        return not self._dirty
+        if self._issuing:
+            return False
+        while self._dirty or self._deferred:
+            self.pending.extend(self._deferred)
+            self._deferred = []
+            self._issuing = True
+            try:
+                self._dirty = not self._save(self.pending)
+            finally:
+                self._issuing = False
+            if self._dirty:
+                return False
+        return True
 
     def commit(self, updates, dim, deliveries):
         """先保存库存和发放清单，再生成实体。机器拆除后仍可从同一清单补发。"""
@@ -102,6 +120,8 @@ class DropDelivery(object):
                 self._issue(row)
         finally:
             self._issuing = False
+            if self._deferred or self._dirty:
+                self.flush()
         return True
 
     def retry(self):
@@ -113,28 +133,37 @@ class DropDelivery(object):
             self._cursor %= len(self.pending)
             row = self.pending[self._cursor]
             self._cursor += 1
+            if row[-1] == "issuing":
+                continue
             cell = tuple(int(floor(value)) for value in row[1])
             if chunks.CheckChunkState(row[0], cell):
                 break
         else:
             return
-        # 保留原凭据直到发放和提交都成功。存档不可写时暂缓创建实体。
         self._issuing = True
         try:
-            if self._save(self.pending):
-                self._issue(row)
+            self._issue(row)
         finally:
             self._issuing = False
+            if self._deferred or self._dirty:
+                self.flush()
 
     def _issue(self, row):
+        # 实体生成和存档确认之间中断时，重载只保留待核对凭据，禁止自动重复生成。
+        marked = [entry + ["issuing"] if entry is row else entry for entry in self.pending]
+        if not self._save(marked):
+            return
         entity = self._spawn(row)
         if entity is None:
+            self._dirty = not self._save(self.pending)
             return
         rest = [entry for entry in self.pending if entry is not row]
         if self._save(rest):
             self.pending = rest
             return
-        if not self._system.DestroyEntity(entity):
+        if self._system.DestroyEntity(entity):
+            self._dirty = not self._save(self.pending)
+        else:
             # 产物已生成且无法撤回，只重试保存，避免在本次会话重复发放。
             self.pending = rest
             self._dirty = True
