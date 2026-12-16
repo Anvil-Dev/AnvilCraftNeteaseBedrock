@@ -7,7 +7,7 @@ from random import getrandbits
 from anvilcraft_scripts.common.drop_recipes import ATTACHMENTS, STAMP, TABLES, item_name
 from anvilcraft_scripts.common.logistics import LOGISTICS, ORDINARY_CHUTES, OVERFLOW, SPLITTER, chute_item
 from anvilcraft_scripts.common.magnets import MAGNETS
-from anvilcraft_scripts.common.industry import COMPARE, DEVOURER, FIXED, HORIZONTAL
+from anvilcraft_scripts.common.industry import COMPARE, DEVOURER, FIXED, HORIZONTAL, PLACER, TRAP
 from anvilcraft_scripts.server.hand_magnet import wear
 from anvilcraft_scripts.server.inventory import Inventories
 from anvilcraft_scripts.server.drop_work import DropDelivery
@@ -48,7 +48,7 @@ class Hammer(object):
         self._until[player] = self._stations.tick + 8
         if wear(self._api, player, self._stations, item):
             distance = 0
-            if expected in (DEVOURER, SPLITTER):
+            if expected in (DEVOURER, SPLITTER, PLACER):
                 distance = self._factory.CreateEntityDefinitions(player).GetEntityFallDistance() or 0
             self._strike(dim, pos, expected, "hammer", max(0, int(distance)) + 1)
 
@@ -75,7 +75,7 @@ class Hammer(object):
                 if name in ATTACHMENTS:
                     self._exchange(dim, pos, name, STAMP, [ATTACHMENTS[name]],
                                    lambda: self._stations.reset(player, dim, pos, name))
-        elif name in LOGISTICS and name not in FIXED:
+        elif name in LOGISTICS and name not in FIXED + (TRAP,):
             old = self._press.get(player)
             if old and old[0] == dim and old[1] == pos:
                 old[5] = tick

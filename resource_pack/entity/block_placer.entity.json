@@ -1,0 +1,70 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "geometry": {
+                "material_0_0": "geometry.anvilcraft.block_placer.material_0_0",
+                "material_0_1": "geometry.anvilcraft.block_placer.material_0_1",
+                "material_10_0": "geometry.anvilcraft.block_placer.material_10_0",
+                "material_10_1": "geometry.anvilcraft.block_placer.material_10_1",
+                "material_11_0": "geometry.anvilcraft.block_placer.material_11_0",
+                "material_11_1": "geometry.anvilcraft.block_placer.material_11_1",
+                "material_1_0": "geometry.anvilcraft.block_placer.material_1_0",
+                "material_1_1": "geometry.anvilcraft.block_placer.material_1_1",
+                "material_2_0": "geometry.anvilcraft.block_placer.material_2_0",
+                "material_2_1": "geometry.anvilcraft.block_placer.material_2_1",
+                "material_3_0": "geometry.anvilcraft.block_placer.material_3_0",
+                "material_3_1": "geometry.anvilcraft.block_placer.material_3_1",
+                "material_4_0": "geometry.anvilcraft.block_placer.material_4_0",
+                "material_4_1": "geometry.anvilcraft.block_placer.material_4_1",
+                "material_5_0": "geometry.anvilcraft.block_placer.material_5_0",
+                "material_5_1": "geometry.anvilcraft.block_placer.material_5_1",
+                "material_6_0": "geometry.anvilcraft.block_placer.material_6_0",
+                "material_6_1": "geometry.anvilcraft.block_placer.material_6_1",
+                "material_7_0": "geometry.anvilcraft.block_placer.material_7_0",
+                "material_7_1": "geometry.anvilcraft.block_placer.material_7_1",
+                "material_8_0": "geometry.anvilcraft.block_placer.material_8_0",
+                "material_8_1": "geometry.anvilcraft.block_placer.material_8_1",
+                "material_9_0": "geometry.anvilcraft.block_placer.material_9_0",
+                "material_9_1": "geometry.anvilcraft.block_placer.material_9_1"
+            },
+            "identifier": "anvilcraft:block_placer",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "render_controllers": [
+                "controller.render.anvilcraft.block_placer.material_0",
+                "controller.render.anvilcraft.block_placer.material_1",
+                "controller.render.anvilcraft.block_placer.material_2",
+                "controller.render.anvilcraft.block_placer.material_3",
+                "controller.render.anvilcraft.block_placer.material_4",
+                "controller.render.anvilcraft.block_placer.material_5",
+                "controller.render.anvilcraft.block_placer.material_6",
+                "controller.render.anvilcraft.block_placer.material_7",
+                "controller.render.anvilcraft.block_placer.material_8",
+                "controller.render.anvilcraft.block_placer.material_9",
+                "controller.render.anvilcraft.block_placer.material_10",
+                "controller.render.anvilcraft.block_placer.material_11"
+            ],
+            "scripts": {
+                "initialize": [
+                    "variable.anvilcraft_lit = 0;"
+                ]
+            },
+            "textures": {
+                "material_0": "textures/anvilcraft/block/block_placer_back",
+                "material_1": "textures/anvilcraft/block/block_placer_back_on",
+                "material_10": "textures/anvilcraft/block/crab_claw_movable",
+                "material_11": "textures/anvilcraft/block/crab_claw_movable_in",
+                "material_2": "textures/anvilcraft/block/block_placer_bottom",
+                "material_3": "textures/anvilcraft/block/block_placer_face",
+                "material_4": "textures/anvilcraft/block/block_placer_side",
+                "material_5": "textures/anvilcraft/block/block_placer_side_on",
+                "material_6": "textures/anvilcraft/block/block_placer_top",
+                "material_7": "textures/anvilcraft/block/block_placer_top_on",
+                "material_8": "textures/anvilcraft/block/crab_claw",
+                "material_9": "textures/anvilcraft/block/crab_claw_in"
+            }
+        }
+    }
+}

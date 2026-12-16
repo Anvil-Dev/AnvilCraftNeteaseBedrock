@@ -43,6 +43,30 @@
         "anvilcraft_block_block_devourer_top": {
             "textures": "textures/anvilcraft/block/block_devourer_top"
         },
+        "anvilcraft_block_block_placer_back": {
+            "textures": "textures/anvilcraft/block/block_placer_back"
+        },
+        "anvilcraft_block_block_placer_back_on": {
+            "textures": "textures/anvilcraft/block/block_placer_back_on"
+        },
+        "anvilcraft_block_block_placer_bottom": {
+            "textures": "textures/anvilcraft/block/block_placer_bottom"
+        },
+        "anvilcraft_block_block_placer_face": {
+            "textures": "textures/anvilcraft/block/block_placer_face"
+        },
+        "anvilcraft_block_block_placer_side": {
+            "textures": "textures/anvilcraft/block/block_placer_side"
+        },
+        "anvilcraft_block_block_placer_side_on": {
+            "textures": "textures/anvilcraft/block/block_placer_side_on"
+        },
+        "anvilcraft_block_block_placer_top": {
+            "textures": "textures/anvilcraft/block/block_placer_top"
+        },
+        "anvilcraft_block_block_placer_top_on": {
+            "textures": "textures/anvilcraft/block/block_placer_top_on"
+        },
         "anvilcraft_block_chipped_anvil_top": {
             "textures": "textures/blocks/anvil_top_damaged_1"
         },
@@ -57,6 +81,24 @@
         },
         "anvilcraft_block_chute_top_directional": {
             "textures": "textures/anvilcraft/block/chute_top_directional"
+        },
+        "anvilcraft_block_crab_claw": {
+            "textures": "textures/anvilcraft/block/crab_claw"
+        },
+        "anvilcraft_block_crab_claw_in": {
+            "textures": "textures/anvilcraft/block/crab_claw_in"
+        },
+        "anvilcraft_block_crab_claw_movable": {
+            "textures": "textures/anvilcraft/block/crab_claw_movable"
+        },
+        "anvilcraft_block_crab_claw_movable_in": {
+            "textures": "textures/anvilcraft/block/crab_claw_movable_in"
+        },
+        "anvilcraft_block_crab_trap": {
+            "textures": "textures/anvilcraft/block/crab_trap"
+        },
+        "anvilcraft_block_crab_trap_top": {
+            "textures": "textures/anvilcraft/block/crab_trap_top"
         },
         "anvilcraft_block_crate_bottom": {
             "textures": "textures/anvilcraft/block/crate_bottom"
@@ -193,8 +235,14 @@
         "anvilcraft_icon_block_devourer": {
             "textures": "textures/anvilcraft/icons/block_devourer"
         },
+        "anvilcraft_icon_block_placer": {
+            "textures": "textures/anvilcraft/icons/block_placer"
+        },
         "anvilcraft_icon_chute": {
             "textures": "textures/anvilcraft/icons/chute"
+        },
+        "anvilcraft_icon_crab_trap": {
+            "textures": "textures/anvilcraft/icons/crab_trap"
         },
         "anvilcraft_icon_crate": {
             "textures": "textures/anvilcraft/icons/crate"
@@ -255,6 +303,9 @@
         },
         "anvilcraft_item_copper_nugget": {
             "textures": "textures/anvilcraft/item/copper_nugget"
+        },
+        "anvilcraft_item_crab_claw": {
+            "textures": "textures/anvilcraft/item/crab_claw"
         },
         "anvilcraft_item_filter": {
             "textures": "textures/anvilcraft/item/filter"

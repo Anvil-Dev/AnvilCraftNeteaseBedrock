@@ -204,6 +204,12 @@ class LogisticsWork(object):
         key = (dim, pos)
         if applied is None:
             applied = receipt.get("outcome", self._decisions.get(key))
+        if applied is None and receipt["op"] == "place":
+            current = self._forms.block(dim, tuple(receipt["target"]))
+            if current == receipt["after"]:
+                applied = True
+            elif current == receipt["before"]:
+                applied = False
         if applied is None:
             if key not in self._reported:
                 self._log.error("[AnvilCraft] transfer needs reconciliation dim=%s pos=%s receipt=%r",
@@ -217,12 +223,15 @@ class LogisticsWork(object):
                 return False
         if applied and receipt["op"] in ("pull", "capture"):
             record["items"] = receipt["result"]
-        elif not applied and receipt["op"] == "push":
+        elif not applied and receipt["op"] in ("push", "place"):
             record["items"] = receipt["original"]
             if "simple_first" in receipt:
                 record["simple_first"] = receipt["simple_first"]
         del record["transfer"]
-        if applied and receipt["op"] == "capture":
+        if applied and receipt["op"] == "place" and receipt.get("bucket"):
+            empty = dict(newItemName="minecraft:bucket", newAuxValue=0, count=1)
+            saved = self._drops.commit(dim, pos, record, [(tuple(receipt["point"]), empty)])
+        elif applied and receipt["op"] == "capture":
             saved = self._drops.commit(dim, pos, record, [(tuple(receipt["point"]), stack)
                                                          for stack in receipt["change"]])
         elif not applied and receipt["op"] == "withdraw":
@@ -725,7 +734,7 @@ class LogisticsWork(object):
             record = self._record(dim, pos)
             items, record["items"] = record["items"], []
             receipt = record["transfer"]
-            receipt["original" if receipt["op"] == "push" else "result"] = receipt["reserved"]
+            receipt["original" if receipt["op"] in ("push", "place") else "result"] = receipt["reserved"]
             if self._inventory.write(dim, pos, record):
                 self._stations.send(dim, tuple(value + 0.5 for value in pos), items)
             return

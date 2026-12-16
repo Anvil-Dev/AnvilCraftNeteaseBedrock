@@ -19,6 +19,16 @@
         "sound": "metal",
         "textures": "anvilcraft_block_block_devourer_top"
     },
+    "anvilcraft:block_placer": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_block_placer",
+            "destroyed_textures": "anvilcraft_block_block_placer_back",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:block_placer"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_block_placer_back"
+    },
     "anvilcraft:chute": {
         "client_entity": {
             "block_icon": "anvilcraft_icon_chute",
@@ -38,6 +48,16 @@
         },
         "sound": "metal",
         "textures": "anvilcraft_block_chute"
+    },
+    "anvilcraft:crab_trap": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_crab_trap",
+            "destroyed_textures": "anvilcraft_block_crab_trap_top",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:crab_trap"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_crab_trap_top"
     },
     "anvilcraft:crate": {
         "client_entity": {

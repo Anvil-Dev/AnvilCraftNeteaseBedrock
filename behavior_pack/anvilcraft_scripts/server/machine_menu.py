@@ -6,7 +6,8 @@ import json
 from random import getrandbits
 
 from anvilcraft_scripts.common.drop_recipes import item_name
-from anvilcraft_scripts.common.industry import COMPARE, CONTROLS, CRATE, DETECTOR, FILTER, PULSE, WIRE
+from anvilcraft_scripts.common.industry import COMPARE, CONTROLS, CRATE, DETECTOR, FILTER, PULSE, TRAP, WIRE
+from anvilcraft_scripts.server.placement import harvest
 from anvilcraft_scripts.common.signals import content, sample
 from anvilcraft_scripts.common.logistics import DIRECTIONS, PORT_FACES, offset
 
@@ -26,11 +27,17 @@ class MachineMenu(object):
 
     def use(self, args):
         name = args["blockName"]
-        if args.get("cancel") or name not in (CRATE, WIRE) + CONTROLS:
+        if args.get("cancel") or name not in (CRATE, TRAP, WIRE) + CONTROLS:
             return False
         player, dim = args["playerId"], args["dimensionId"]
         pos = args["x"], args["y"], args["z"]
         if not self.valid(player, dim, pos, name):
+            return True
+        if name == TRAP:
+            if self.stations.carried(player):
+                return False
+            args["cancel"] = True
+            harvest(self.machines, dim, pos, False)
             return True
         if name == WIRE:
             if item_name(self.stations.carried(player) or {}) != WIRE:

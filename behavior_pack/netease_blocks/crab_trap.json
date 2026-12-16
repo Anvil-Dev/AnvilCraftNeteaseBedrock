@@ -1,0 +1,47 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:block": {
+        "description": {
+            "category": "construction",
+            "identifier": "anvilcraft:crab_trap"
+        },
+        "components": {
+            "netease:block_entity": {
+                "tick": true,
+                "movable": false
+            },
+            "netease:water_destory": {
+                "value": false
+            },
+            "netease:solid": {
+                "value": false
+            },
+            "netease:on_entity_inside": {
+                "send_python_event": true
+            },
+            "netease:neighborchanged_sendto_script": {
+                "value": true
+            },
+            "minecraft:block_light_absorption": 0,
+            "netease:listen_block_remove": {
+                "value": true
+            },
+            "minecraft:loot": "loot_tables/blocks/crab_trap.json",
+            "netease:face_directional": {
+                "type": "facing_direction"
+            },
+            "minecraft:explosion_resistance": 6.0,
+            "netease:random_tick": {
+                "enable": true,
+                "tick_to_script": true
+            },
+            "minecraft:destroy_time": 5.0,
+            "netease:water_source": {
+                "value": true
+            },
+            "netease:redstone": {
+                "type": "consumer"
+            }
+        }
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "geometry": {
+                "material_0_0": "geometry.anvilcraft.crab_trap.material_0_0",
+                "material_1_0": "geometry.anvilcraft.crab_trap.material_1_0"
+            },
+            "identifier": "anvilcraft:crab_trap",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "render_controllers": [
+                "controller.render.anvilcraft.crab_trap.material_0",
+                "controller.render.anvilcraft.crab_trap.material_1"
+            ],
+            "textures": {
+                "material_0": "textures/anvilcraft/block/crab_trap",
+                "material_1": "textures/anvilcraft/block/crab_trap_top"
+            }
+        }
+    }
+}

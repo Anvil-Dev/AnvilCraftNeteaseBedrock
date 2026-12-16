@@ -1,0 +1,28 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:crab_trap"
+        },
+        "pattern": [
+            "ABA",
+            "B B",
+            "ABA"
+        ],
+        "description": {
+            "identifier": "anvilcraft:crab_trap"
+        },
+        "key": {
+            "A": {
+                "item": "minecraft:stick"
+            },
+            "B": {
+                "item": "minecraft:string"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

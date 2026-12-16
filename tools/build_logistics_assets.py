@@ -17,11 +17,14 @@ from anvilcraft_scripts.common.logistics import (
 )
 
 MATERIALS = (
+    ("crab_claw", u"螃蟹钳"),
     ("filter", u"过滤器"),
     ("wood_fiber", u"木纤维"), ("resin", u"树脂"), ("hardend_resin", u"硬化树脂"),
     ("copper_nugget", u"铜粒"), ("circuit_board", u"电路板"),
 )
 BLOCKS = (
+    ("crab_trap", u"捕蟹笼"),
+    ("block_placer", u"方块放置器"),
     ("pulse_generator", u"脉冲发生器"),
     ("item_detector", u"物品探测器"),
     ("block_comparator", u"方块比较器"),
@@ -41,6 +44,7 @@ BLOCKS = (
     ("simple_chute_tall", u"简易溜槽"), ("simple_chute_tall_down", u"简易溜槽"),
 )
 RECIPES = (
+    "crab_trap", "block_placer",
     "pulse_generator", "item_detector", "block_comparator", "filter",
     "crate", "redstone_wire", "copper_nugget", "circuit_board",
     "block_devourer",
@@ -105,6 +109,16 @@ def main(upstream):
             else:
                 box = {"min": [0, 0, 0], "max": [1, 0.25, 1]}
                 components["netease:aabb"] = {"collision": box, "clip": box}
+        if name == "crab_trap":
+            components["netease:random_tick"] = {"enable": True, "tick_to_script": True}
+            components["netease:water_source"] = {"value": True}
+            components["netease:water_destory"] = {"value": False}
+            components["netease:solid"] = {"value": False}
+        if name == "block_placer":
+            components["netease:solid"] = {"value": False}
+            boxes = [{"min": [0, y / 16.0, z / 16.0], "max": [1, high / 16.0, 1]}
+                     for y, z, high in ((0, 4, 3), (3, 6, 13), (13, 4, 16))]
+            components["netease:aabb"] = {"collision": boxes, "clip": boxes}
         if name == "crate":
             for key in ("netease:face_directional", "netease:on_entity_inside", "netease:redstone"):
                 components.pop(key, None)

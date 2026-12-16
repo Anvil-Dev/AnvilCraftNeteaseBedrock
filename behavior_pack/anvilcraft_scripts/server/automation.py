@@ -6,13 +6,14 @@ from math import floor
 from random import random
 
 from anvilcraft_scripts.common.industry import (
-    CHAIN, CONTROLS, CRATE, CUTTERS, DEVOURER, MACHINES, PROTECTED, SUPPRESSED, WIRE, columns,
+    CHAIN, CONTROLS, CRATE, CUTTERS, DEVOURER, MACHINES, PLACER, PROTECTED, SUPPRESSED, TRAP, WIRE, columns,
 )
 from anvilcraft_scripts.common.logistics import COLLECTION_AREA, DIRECTIONS, offset
 from anvilcraft_scripts.common.magnets import STATE_EVENT
 from anvilcraft_scripts.server.inventory import Inventories
 from anvilcraft_scripts.server.wires import Wires
 from anvilcraft_scripts.server.signals import control_tick
+from anvilcraft_scripts.server.placement import fish, harvest, place
 
 
 class Automation(object):
@@ -48,6 +49,9 @@ class Automation(object):
         return any(redstone.GetStrength(offset(pos, side), dim) > 0
                    for index, side in enumerate(DIRECTIONS) if index != ignored)
 
+    def random_tick(self, args):
+        fish(self, args)
+
     def tick(self, args):
         name = args["blockName"]
         if name not in MACHINES:
@@ -67,6 +71,8 @@ class Automation(object):
                 self.flow._refund_locked(dim, pos)
         finally:
             self.busy.remove((dim, pos))
+        if name == TRAP:
+            return
         if name == WIRE:
             self.wires.tick(dim, pos)
             return
@@ -88,6 +94,8 @@ class Automation(object):
                 return
         rising = signal and not data["active"]
         self.active(dim, pos, signal)
+        if rising and name == PLACER:
+            place(self, dim, pos, facing, 1)
         if rising and name == DEVOURER:
             self.devour(dim, pos, facing, 1, False)
 
@@ -98,6 +106,16 @@ class Automation(object):
         if self.stations._name(dim, offset(pos, DIRECTIONS[0])) in CUTTERS:
             if (dim, pos) not in self.busy:
                 self.mine(dim, pos, name, False)
+            return True
+        if name == TRAP:
+            harvest(self, dim, pos, True)
+            return True
+        if name == PLACER:
+            self.active(dim, pos, True)
+            data = self.forms.entity_data(dim, pos)
+            if data is not None:
+                data["hold"] = 4
+                place(self, dim, pos, self.flow._facing(dim, pos), min(5, distance + 2))
             return True
         if name == DEVOURER:
             self.devour(dim, pos, self.flow._facing(dim, pos), min(distance + 2, 4), True)

@@ -16,8 +16,10 @@ from build_logistics_assets import MATERIALS
 from java_models import JavaModels, geometry, resource_config
 from item_icons import render_icon
 
-SWITCH_MODELS = ("block_devourer", "pulse_generator", "item_detector", "block_comparator")
+SWITCH_MODELS = ("block_placer", "block_devourer", "pulse_generator", "item_detector", "block_comparator")
 MODELS = (
+    ("crab_trap", "anvilcraft:block/crab_trap"),
+    ("block_placer", "anvilcraft:block/block_placer"),
     ("pulse_generator", "anvilcraft:block/pulse_generator"),
     ("item_detector", "anvilcraft:block/item_detector"),
     ("block_comparator", "anvilcraft:block/block_comparator"),
