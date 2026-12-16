@@ -18,6 +18,9 @@ from item_icons import render_icon
 
 SWITCH_MODELS = ("block_placer", "block_devourer", "pulse_generator", "item_detector", "block_comparator")
 MODELS = (
+    ("item_collector", "anvilcraft:block/item_collector"),
+    ("batch_crafter", "anvilcraft:block/batch_crafter"),
+    ("batch_cutter", "anvilcraft:block/batch_cutter"),
     ("magnetoelectric_core", "anvilcraft:block/magnetoelectric_core"),
     ("creative_generator", "anvilcraft:block/creative_generator"),
     ("charge_collector", "anvilcraft:block/charge_collector"),
@@ -115,8 +118,14 @@ def compile_assets(upstream, minecraft):
         variants = [(model, None)]
         head = None
         port = None
-        if name in ("charger", "discharger", "transmission_pole_top"):
+        if name in ("charger", "discharger", "transmission_pole_top", "item_collector", "batch_crafter", "batch_cutter"):
             variants.append((models.read(original + "_overload"), None))
+            if name in ("batch_crafter", "batch_cutter"):
+                for part, angle in (("_down", -90), ("_top", 90)):
+                    for suffix in ("", "_overload"):
+                        variants.append((models.read(original + part + suffix), [angle, 0, 0]))
+            else:
+                variants.append((models.read(original + "_off"), None))
         if name == "redstone_wire":
             variants[0] = (models.read("anvilcraft:block/redstone_wire_dot"), [-90, 0, 0])
             port = models.read("anvilcraft:block/redstone_wire_side")
@@ -133,6 +142,10 @@ def compile_assets(upstream, minecraft):
                 head = models.read("anvilcraft:block/simple_magnetic_chute_head")
         elif name in SWITCH_MODELS:
             variants.append((models.read("anvilcraft:block/" + name + "_on"), None))
+            if name == "block_comparator":
+                for part in ("_precise", "_y", "_y_precise"):
+                    for suffix in ("", "_on"):
+                        variants.append((models.read(original + part + suffix), None))
         elif name.endswith("magnet_block"):
             variants.append((models.read("anvilcraft:block/demagnetized_" + name), None))
         parts = variants + ([(head, None)] if head else [])
@@ -187,7 +200,7 @@ def compile_assets(upstream, minecraft):
             description["scripts"] = {"initialize": ["variable.anvilcraft_port_%d = 0;" % i for i in range(4)]}
         elif name == "chute":
             description["scripts"] = {"initialize": ["variable.anvilcraft_down = 1;"]}
-        elif name.endswith("magnet_block") or name in SWITCH_MODELS + ("charger", "discharger", "transmission_pole_top"):
+        elif name.endswith("magnet_block") or name in SWITCH_MODELS + ("charger", "discharger", "transmission_pole_top", "item_collector", "batch_crafter", "batch_cutter"):
             description["scripts"] = {"initialize": ["variable.anvilcraft_lit = 0;"]}
         if name == "redstone_wire":
             description["scripts"]["initialize"].append("variable.anvilcraft_lit = 0;")

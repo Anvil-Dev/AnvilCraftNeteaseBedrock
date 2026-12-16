@@ -6,13 +6,14 @@ from math import floor
 from random import random
 
 from anvilcraft_scripts.common.industry import (
-    CHAIN, CONTROLS, CRATE, CRYSTAL, CUTTERS, DEVOURER, ELECTRIC, MACHINES, PLACER, PROTECTED, SUPPRESSED, TRAP, WIRE, columns,
+    CHAIN, CONTROLS, CRATE, CRYSTAL, CUTTERS, DEVOURER, ELECTRIC, MACHINES, PLACER, PLATE, PRODUCTION, PROTECTED, SUPPRESSED, TRAP, WIRE, columns,
 )
 from anvilcraft_scripts.common.logistics import COLLECTION_AREA, DIRECTIONS, offset
 from anvilcraft_scripts.common.magnets import STATE_EVENT
 from anvilcraft_scripts.server.inventory import Inventories
 from anvilcraft_scripts.server.wires import Wires
 from anvilcraft_scripts.server.power_grid import Grid
+from anvilcraft_scripts.server.production import Production
 from anvilcraft_scripts.server.signals import control_tick
 from anvilcraft_scripts.server.placement import fish, harvest, place
 
@@ -29,19 +30,21 @@ class Automation(object):
         self.system = self.stations._system
         self.wires = Wires(self)
         self.grid = Grid(self)
+        self.production = Production(self)
         self.moves = Inventories(self.factory, self.level, self.stations._log, "anvilcraft:descend_v1")
 
-    def active(self, dim, pos, value):
+    def active(self, dim, pos, value, variant=None):
         data = self.forms.entity_data(dim, pos)
-        if data is None or data["active"] == value:
+        variant = int(value) if variant is None else variant
+        if data is None or data["active"] == value and data["model"] == variant:
             return
-        data["active"] = value
-        self.system.BroadcastToAllClient(STATE_EVENT, {"pos": list(pos), "dimensionId": dim, "lit": value})
+        data["active"], data["model"] = value, variant
+        self.system.BroadcastToAllClient(STATE_EVENT, {"pos": list(pos), "dimensionId": dim, "lit": variant})
 
     def powered(self, dim, pos, ignored):
         for index, side in enumerate(DIRECTIONS):
             target = offset(pos, side)
-            if index != ignored and self.name(dim, target) in CONTROLS + (WIRE,) and self.wires.signal(dim, target, index ^ 1):
+            if index != ignored and self.name(dim, target) in CONTROLS + (WIRE, PLATE) and self.wires.signal(dim, target, index ^ 1):
                 return True
         redstone = self.factory.CreateRedStone(self.level)
         if not redstone.GetBlockPoweredState(pos, dim) and redstone.GetStrength(pos, dim) <= 0:
@@ -74,6 +77,9 @@ class Automation(object):
         finally:
             self.busy.remove((dim, pos))
         if name == TRAP:
+            return
+        if name in PRODUCTION:
+            self.production.tick(dim, pos, name, data)
             return
         if name in ELECTRIC:
             self.grid.tick(dim, pos, name, data)
@@ -206,6 +212,7 @@ class Automation(object):
             self.resume_move(dim, pos, below)
 
     def advance(self, tick):
+        self.production.spawned_items()
         if tick % 15 == 0:
             for dim, pos, record in self.moves.scan(16):
                 self.resume_move(dim, pos, tuple(record["target"]))

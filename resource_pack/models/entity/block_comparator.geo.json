@@ -112,6 +112,297 @@
                                 16
                             ],
                             "uv": {
+                                "east": {
+                                    "uv": [
+                                        16.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        -16.0,
+                                        16.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_0_2",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_0_3",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                8,
+                                16
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        16.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -16.0,
+                                        -16.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        16.0,
+                                        -16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_0_4",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_0_5",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                8,
+                                16
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        16.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -16.0,
+                                        -16.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        16.0,
+                                        -16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_0_6",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_0_7",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -12,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                16,
+                                16
+                            ],
+                            "uv": {
                                 "down": {
                                     "uv": [
                                         8.0,
@@ -225,6 +516,438 @@
             ],
             "description": {
                 "identifier": "geometry.anvilcraft.block_comparator.material_1_1",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -12,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                16,
+                                16
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        8.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        -8.0,
+                                        16.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        8.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -8.0,
+                                        -16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_1_2",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -12,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                16,
+                                16
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        8.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        -8.0,
+                                        16.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        8.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -8.0,
+                                        -16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_1_3",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                8,
+                                16
+                            ],
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        -16.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_1_4",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                8,
+                                16
+                            ],
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        -16.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_1_5",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                8,
+                                16
+                            ],
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        -16.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_1_6",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                8,
+                                16
+                            ],
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        -16.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_1_7",
                 "texture_height": 16,
                 "texture_width": 16,
                 "visible_bounds_height": 4,
@@ -713,7 +1436,1631 @@
                 }
             ],
             "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_2_2",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_2_3",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -11,
+                                2,
+                                1
+                            ],
+                            "size": [
+                                6,
+                                12,
+                                8
+                            ],
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        8.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -12,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                2,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        10.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        14.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        10.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        10.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        -2.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -12,
+                                14,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                2,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        -2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        2.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        2.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_2_4",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -11,
+                                2,
+                                1
+                            ],
+                            "size": [
+                                6,
+                                12,
+                                8
+                            ],
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        8.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -12,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                2,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        10.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        14.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        10.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        10.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        -2.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -12,
+                                14,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                2,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        -2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        2.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        2.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_2_5",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_2_6",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_2_7",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
                 "identifier": "geometry.anvilcraft.block_comparator.material_3_0",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_3_1",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -14,
+                                5,
+                                1
+                            ],
+                            "size": [
+                                12,
+                                6,
+                                8
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        12.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -12.0,
+                                        -8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        12.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -12.0,
+                                        -8.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -2,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                8,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        10.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -10.0,
+                                        -2.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -10.0,
+                                        2.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        8.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -16,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                8,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        10.0,
+                                        14.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -10.0,
+                                        2.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -10.0,
+                                        8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        2.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        10.0,
+                                        10.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -10.0,
+                                        -2.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -10.0,
+                                        8.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_3_2",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -14,
+                                5,
+                                1
+                            ],
+                            "size": [
+                                12,
+                                6,
+                                8
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        12.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -12.0,
+                                        -8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        12.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -12.0,
+                                        -8.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -2,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                8,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        10.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -10.0,
+                                        -2.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -10.0,
+                                        2.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        8.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -16,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                2,
+                                8,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        10.0,
+                                        14.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -10.0,
+                                        2.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -10.0,
+                                        8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        2.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        10.0,
+                                        10.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -10.0,
+                                        -2.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -10.0,
+                                        8.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_3_3",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_3_4",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_3_5",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -11,
+                                2,
+                                1
+                            ],
+                            "size": [
+                                6,
+                                12,
+                                8
+                            ],
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        8.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -12,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                2,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        10.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        14.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        10.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        10.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        -2.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -12,
+                                14,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                2,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        -2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        2.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        2.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_3_6",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -11,
+                                2,
+                                1
+                            ],
+                            "size": [
+                                6,
+                                12,
+                                8
+                            ],
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        1.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        6.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        12.0,
+                                        8.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -12,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                2,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        10.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        14.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        8.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        10.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        10.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        -2.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -12,
+                                14,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                2,
+                                10
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        -2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        10.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 90,
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        2.0,
+                                        8.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -2.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        10.0,
+                                        -8.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        10.0,
+                                        2.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_3_7",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_4_0",
                 "texture_height": 16,
                 "texture_width": 16,
                 "visible_bounds_height": 4,
@@ -783,7 +3130,298 @@
                 }
             ],
             "description": {
-                "identifier": "geometry.anvilcraft.block_comparator.material_3_1",
+                "identifier": "geometry.anvilcraft.block_comparator.material_4_1",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_4_2",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -12,
+                                0,
+                                0
+                            ],
+                            "size": [
+                                8,
+                                16,
+                                16
+                            ],
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        16.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        -16.0,
+                                        16.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_4_3",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_4_4",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                8,
+                                16
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        16.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -16.0,
+                                        -16.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        16.0,
+                                        -16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_4_5",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_4_6",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                4,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                8,
+                                16
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        16.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        -16.0,
+                                        -16.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        8.0,
+                                        16.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        0.0,
+                                        16.0
+                                    ],
+                                    "uv_rotation": 270,
+                                    "uv_size": [
+                                        16.0,
+                                        -16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.block_comparator.material_4_7",
                 "texture_height": 16,
                 "texture_width": 16,
                 "visible_bounds_height": 4,

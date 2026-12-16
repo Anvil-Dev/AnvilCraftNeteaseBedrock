@@ -1,0 +1,94 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "geometry": {
+                "material_0_0": "geometry.anvilcraft.batch_cutter.material_0_0",
+                "material_0_1": "geometry.anvilcraft.batch_cutter.material_0_1",
+                "material_0_2": "geometry.anvilcraft.batch_cutter.material_0_2",
+                "material_0_3": "geometry.anvilcraft.batch_cutter.material_0_3",
+                "material_0_4": "geometry.anvilcraft.batch_cutter.material_0_4",
+                "material_0_5": "geometry.anvilcraft.batch_cutter.material_0_5",
+                "material_1_0": "geometry.anvilcraft.batch_cutter.material_1_0",
+                "material_1_1": "geometry.anvilcraft.batch_cutter.material_1_1",
+                "material_1_2": "geometry.anvilcraft.batch_cutter.material_1_2",
+                "material_1_3": "geometry.anvilcraft.batch_cutter.material_1_3",
+                "material_1_4": "geometry.anvilcraft.batch_cutter.material_1_4",
+                "material_1_5": "geometry.anvilcraft.batch_cutter.material_1_5",
+                "material_2_0": "geometry.anvilcraft.batch_cutter.material_2_0",
+                "material_2_1": "geometry.anvilcraft.batch_cutter.material_2_1",
+                "material_2_2": "geometry.anvilcraft.batch_cutter.material_2_2",
+                "material_2_3": "geometry.anvilcraft.batch_cutter.material_2_3",
+                "material_2_4": "geometry.anvilcraft.batch_cutter.material_2_4",
+                "material_2_5": "geometry.anvilcraft.batch_cutter.material_2_5",
+                "material_3_0": "geometry.anvilcraft.batch_cutter.material_3_0",
+                "material_3_1": "geometry.anvilcraft.batch_cutter.material_3_1",
+                "material_3_2": "geometry.anvilcraft.batch_cutter.material_3_2",
+                "material_3_3": "geometry.anvilcraft.batch_cutter.material_3_3",
+                "material_3_4": "geometry.anvilcraft.batch_cutter.material_3_4",
+                "material_3_5": "geometry.anvilcraft.batch_cutter.material_3_5",
+                "material_4_0": "geometry.anvilcraft.batch_cutter.material_4_0",
+                "material_4_1": "geometry.anvilcraft.batch_cutter.material_4_1",
+                "material_4_2": "geometry.anvilcraft.batch_cutter.material_4_2",
+                "material_4_3": "geometry.anvilcraft.batch_cutter.material_4_3",
+                "material_4_4": "geometry.anvilcraft.batch_cutter.material_4_4",
+                "material_4_5": "geometry.anvilcraft.batch_cutter.material_4_5",
+                "material_5_0": "geometry.anvilcraft.batch_cutter.material_5_0",
+                "material_5_1": "geometry.anvilcraft.batch_cutter.material_5_1",
+                "material_5_2": "geometry.anvilcraft.batch_cutter.material_5_2",
+                "material_5_3": "geometry.anvilcraft.batch_cutter.material_5_3",
+                "material_5_4": "geometry.anvilcraft.batch_cutter.material_5_4",
+                "material_5_5": "geometry.anvilcraft.batch_cutter.material_5_5",
+                "material_6_0": "geometry.anvilcraft.batch_cutter.material_6_0",
+                "material_6_1": "geometry.anvilcraft.batch_cutter.material_6_1",
+                "material_6_2": "geometry.anvilcraft.batch_cutter.material_6_2",
+                "material_6_3": "geometry.anvilcraft.batch_cutter.material_6_3",
+                "material_6_4": "geometry.anvilcraft.batch_cutter.material_6_4",
+                "material_6_5": "geometry.anvilcraft.batch_cutter.material_6_5",
+                "material_7_0": "geometry.anvilcraft.batch_cutter.material_7_0",
+                "material_7_1": "geometry.anvilcraft.batch_cutter.material_7_1",
+                "material_7_2": "geometry.anvilcraft.batch_cutter.material_7_2",
+                "material_7_3": "geometry.anvilcraft.batch_cutter.material_7_3",
+                "material_7_4": "geometry.anvilcraft.batch_cutter.material_7_4",
+                "material_7_5": "geometry.anvilcraft.batch_cutter.material_7_5",
+                "material_8_0": "geometry.anvilcraft.batch_cutter.material_8_0",
+                "material_8_1": "geometry.anvilcraft.batch_cutter.material_8_1",
+                "material_8_2": "geometry.anvilcraft.batch_cutter.material_8_2",
+                "material_8_3": "geometry.anvilcraft.batch_cutter.material_8_3",
+                "material_8_4": "geometry.anvilcraft.batch_cutter.material_8_4",
+                "material_8_5": "geometry.anvilcraft.batch_cutter.material_8_5"
+            },
+            "identifier": "anvilcraft:batch_cutter",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "render_controllers": [
+                "controller.render.anvilcraft.batch_cutter.material_0",
+                "controller.render.anvilcraft.batch_cutter.material_1",
+                "controller.render.anvilcraft.batch_cutter.material_2",
+                "controller.render.anvilcraft.batch_cutter.material_3",
+                "controller.render.anvilcraft.batch_cutter.material_4",
+                "controller.render.anvilcraft.batch_cutter.material_5",
+                "controller.render.anvilcraft.batch_cutter.material_6",
+                "controller.render.anvilcraft.batch_cutter.material_7",
+                "controller.render.anvilcraft.batch_cutter.material_8"
+            ],
+            "scripts": {
+                "initialize": [
+                    "variable.anvilcraft_lit = 0;"
+                ]
+            },
+            "textures": {
+                "material_0": "textures/anvilcraft/block/batch_crafter_front",
+                "material_1": "textures/anvilcraft/block/batch_crafter_front_overload",
+                "material_2": "textures/anvilcraft/block/batch_crafter_side",
+                "material_3": "textures/anvilcraft/block/batch_crafter_side_overload",
+                "material_4": "textures/anvilcraft/block/batch_crafter_top",
+                "material_5": "textures/anvilcraft/block/batch_crafter_vertical",
+                "material_6": "textures/anvilcraft/block/batch_crafter_vertical_overload",
+                "material_7": "textures/anvilcraft/block/batch_cutter",
+                "material_8": "textures/anvilcraft/block/batch_cutter_overload"
+            }
+        }
+    }
+}

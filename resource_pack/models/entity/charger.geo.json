@@ -735,6 +735,31 @@
         {
             "bones": [
                 {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.charger.material_0_2",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
                     "cubes": [
                         {
                             "origin": [
@@ -855,6 +880,66 @@
         {
             "bones": [
                 {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                1,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                7,
+                                16
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        16.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -16.0,
+                                        -16.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        16.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -16.0,
+                                        -16.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.charger.material_1_2",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
                     "cubes": [],
                     "name": "root",
                     "pivot": [
@@ -866,6 +951,31 @@
             ],
             "description": {
                 "identifier": "geometry.anvilcraft.charger.material_2_0",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.charger.material_2_1",
                 "texture_height": 16,
                 "texture_width": 16,
                 "visible_bounds_height": 4,
@@ -1571,7 +1681,7 @@
                 }
             ],
             "description": {
-                "identifier": "geometry.anvilcraft.charger.material_2_1",
+                "identifier": "geometry.anvilcraft.charger.material_2_2",
                 "texture_height": 16,
                 "texture_width": 16,
                 "visible_bounds_height": 4,
@@ -1586,82 +1696,7 @@
         {
             "bones": [
                 {
-                    "cubes": [
-                        {
-                            "origin": [
-                                -16,
-                                13,
-                                0
-                            ],
-                            "size": [
-                                16,
-                                1,
-                                16
-                            ],
-                            "uv": {
-                                "down": {
-                                    "uv": [
-                                        16.0,
-                                        16.0
-                                    ],
-                                    "uv_size": [
-                                        -16.0,
-                                        -16.0
-                                    ]
-                                },
-                                "east": {
-                                    "uv": [
-                                        0.0,
-                                        0.0
-                                    ],
-                                    "uv_size": [
-                                        16.0,
-                                        1.0
-                                    ]
-                                },
-                                "north": {
-                                    "uv": [
-                                        0.0,
-                                        0.0
-                                    ],
-                                    "uv_size": [
-                                        16.0,
-                                        1.0
-                                    ]
-                                },
-                                "south": {
-                                    "uv": [
-                                        0.0,
-                                        0.0
-                                    ],
-                                    "uv_size": [
-                                        16.0,
-                                        1.0
-                                    ]
-                                },
-                                "up": {
-                                    "uv": [
-                                        16.0,
-                                        16.0
-                                    ],
-                                    "uv_size": [
-                                        -16.0,
-                                        -16.0
-                                    ]
-                                },
-                                "west": {
-                                    "uv": [
-                                        0.0,
-                                        0.0
-                                    ],
-                                    "uv_size": [
-                                        16.0,
-                                        1.0
-                                    ]
-                                }
-                            }
-                        }
-                    ],
+                    "cubes": [],
                     "name": "root",
                     "pivot": [
                         -8,
@@ -1690,6 +1725,737 @@
                         {
                             "origin": [
                                 -16,
+                                1,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                7,
+                                16
+                            ],
+                            "uv": {
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        7.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        7.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        7.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        7.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -12,
+                                0,
+                                4
+                            ],
+                            "size": [
+                                8,
+                                9,
+                                8
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        8.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -8.0,
+                                        -8.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        8.0,
+                                        8.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        8.0,
+                                        8.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        8.0,
+                                        8.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        8.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -8.0,
+                                        -8.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        8.0,
+                                        8.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -3,
+                                0,
+                                1
+                            ],
+                            "size": [
+                                2,
+                                15,
+                                2
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        15.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -2.0,
+                                        -2.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -4,
+                                14,
+                                0
+                            ],
+                            "size": [
+                                4,
+                                2,
+                                4
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        13.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -4.0,
+                                        -4.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        13.0,
+                                        4.0
+                                    ],
+                                    "uv_size": [
+                                        -4.0,
+                                        -4.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -16,
+                                14,
+                                0
+                            ],
+                            "size": [
+                                4,
+                                2,
+                                4
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        13.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -4.0,
+                                        -4.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        13.0,
+                                        4.0
+                                    ],
+                                    "uv_size": [
+                                        -4.0,
+                                        -4.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -15,
+                                0,
+                                1
+                            ],
+                            "size": [
+                                2,
+                                15,
+                                2
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        15.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -2.0,
+                                        -2.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -16,
+                                14,
+                                12
+                            ],
+                            "size": [
+                                4,
+                                2,
+                                4
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        13.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -4.0,
+                                        -4.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        13.0,
+                                        4.0
+                                    ],
+                                    "uv_size": [
+                                        -4.0,
+                                        -4.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -15,
+                                0,
+                                13
+                            ],
+                            "size": [
+                                2,
+                                15,
+                                2
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        15.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -2.0,
+                                        -2.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -4,
+                                14,
+                                12
+                            ],
+                            "size": [
+                                4,
+                                2,
+                                4
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        13.0,
+                                        8.0
+                                    ],
+                                    "uv_size": [
+                                        -4.0,
+                                        -4.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        13.0,
+                                        4.0
+                                    ],
+                                    "uv_size": [
+                                        -4.0,
+                                        -4.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        9.0,
+                                        3.0
+                                    ],
+                                    "uv_size": [
+                                        4.0,
+                                        2.0
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -3,
+                                0,
+                                13
+                            ],
+                            "size": [
+                                2,
+                                15,
+                                2
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        15.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -2.0,
+                                        -2.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        13.0,
+                                        1.0
+                                    ],
+                                    "uv_size": [
+                                        2.0,
+                                        15.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.charger.material_3_1",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.charger.material_3_2",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
                                 13,
                                 0
                             ],
@@ -1771,7 +2537,207 @@
                 }
             ],
             "description": {
-                "identifier": "geometry.anvilcraft.charger.material_3_1",
+                "identifier": "geometry.anvilcraft.charger.material_4_0",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                13,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                1,
+                                16
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        16.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -16.0,
+                                        -16.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        1.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        1.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        1.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        16.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -16.0,
+                                        -16.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        1.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.charger.material_4_1",
+                "texture_height": 16,
+                "texture_width": 16,
+                "visible_bounds_height": 4,
+                "visible_bounds_offset": [
+                    0,
+                    1,
+                    0
+                ],
+                "visible_bounds_width": 4
+            }
+        },
+        {
+            "bones": [
+                {
+                    "cubes": [
+                        {
+                            "origin": [
+                                -16,
+                                13,
+                                0
+                            ],
+                            "size": [
+                                16,
+                                1,
+                                16
+                            ],
+                            "uv": {
+                                "down": {
+                                    "uv": [
+                                        16.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -16.0,
+                                        -16.0
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        1.0
+                                    ]
+                                },
+                                "north": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        1.0
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        1.0
+                                    ]
+                                },
+                                "up": {
+                                    "uv": [
+                                        16.0,
+                                        16.0
+                                    ],
+                                    "uv_size": [
+                                        -16.0,
+                                        -16.0
+                                    ]
+                                },
+                                "west": {
+                                    "uv": [
+                                        0.0,
+                                        0.0
+                                    ],
+                                    "uv_size": [
+                                        16.0,
+                                        1.0
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "name": "root",
+                    "pivot": [
+                        -8,
+                        8,
+                        8
+                    ]
+                }
+            ],
+            "description": {
+                "identifier": "geometry.anvilcraft.charger.material_4_2",
                 "texture_height": 16,
                 "texture_width": 16,
                 "visible_bounds_height": 4,

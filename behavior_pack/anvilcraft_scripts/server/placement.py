@@ -129,7 +129,7 @@ def place(m, dim, pos, facing, distance):
         record = m.flow._record(dim, pos)
         native = m.flow._native(dim, source)
         source_record = m.flow._record(dim, source)
-        if source_record.get("transfer") or source_record.get("form_token"):
+        if source_record.get("transfer") or source_record.get("form_token") or source_record.get("dispatch"):
             return
         ground = None
         if not record["items"]:

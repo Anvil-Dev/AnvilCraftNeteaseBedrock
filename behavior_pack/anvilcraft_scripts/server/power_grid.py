@@ -57,7 +57,7 @@ class Grid(object):
         if name == TOP:
             if self.m.powered(dim, cells[0], -1):
                 self.net.remove((dim, pos))
-                self.m.active(dim, pos, True)
+                self.m.active(dim, pos, True, 2)
             else:
                 self.net.register((dim, pos), 8, 0)
                 self.m.active(dim, pos, not self.net.working((dim, pos)))
@@ -122,11 +122,12 @@ class Grid(object):
         record = self.m.flow._record(dim, pos)
         charging = name == CHARGER
         required, product = (EMPTY, FULL) if charging else (FULL, EMPTY)
-        running = (not self.m.powered(dim, pos, -1) and not record.get("transfer") and record["items"]
+        paused = self.m.powered(dim, pos, -1)
+        running = (not paused and not record.get("transfer") and record["items"]
                    and item_name(record["items"][0]) == required)
         self.net.register(key, 0, -70 if charging and running else 0)
         working = self.net.working(key)
-        self.m.active(dim, pos, not working)
+        self.m.active(dim, pos, not working, 2 if paused else int(not working))
         if not running or charging and not working:
             return
         record["progress"] = record.get("progress", 0) + 1

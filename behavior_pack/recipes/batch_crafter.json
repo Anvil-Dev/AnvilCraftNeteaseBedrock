@@ -1,0 +1,34 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:batch_crafter"
+        },
+        "pattern": [
+            "ABA",
+            "ADA",
+            "AEA"
+        ],
+        "description": {
+            "identifier": "anvilcraft:batch_crafter"
+        },
+        "key": {
+            "A": {
+                "item": "minecraft:glass"
+            },
+            "B": {
+                "item": "minecraft:crafter"
+            },
+            "E": {
+                "item": "anvilcraft:circuit_board"
+            },
+            "D": {
+                "item": "anvilcraft:magnetoelectric_core"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

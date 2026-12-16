@@ -1,0 +1,34 @@
+{
+    "minecraft:recipe_shaped": {
+        "result": {
+            "count": 1,
+            "item": "anvilcraft:item_collector"
+        },
+        "pattern": [
+            "ABA",
+            "CDC",
+            "ACA"
+        ],
+        "description": {
+            "identifier": "anvilcraft:item_collector"
+        },
+        "key": {
+            "A": {
+                "item": "minecraft:iron_ingot"
+            },
+            "C": {
+                "item": "minecraft:hopper"
+            },
+            "B": {
+                "item": "anvilcraft:magnet"
+            },
+            "D": {
+                "item": "anvilcraft:magnetoelectric_core"
+            }
+        },
+        "tags": [
+            "crafting_table"
+        ]
+    },
+    "format_version": "1.12.0"
+}

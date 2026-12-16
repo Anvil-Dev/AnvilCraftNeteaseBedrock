@@ -44,8 +44,7 @@ class MagnetWork(object):
         return result or self._block(dim, pos) == value
 
     def _powered(self, dim, pos):
-        redstone = self._factory.CreateRedStone(self._level)
-        signal = redstone.GetBlockPoweredState(tuple(pos), dim) or redstone.GetStrength(tuple(pos), dim) > 0
+        signal = self._stations.control_power(dim, tuple(pos), -1)
         key = (dim, pos)
         previous = self._lit.get(key)
         if signal:
@@ -86,7 +85,7 @@ class MagnetWork(object):
             data = self._factory.CreateBlockEntityData(self._level).GetBlockEntityData(dim, pos)
             if data is not None:
                 self._system.NotifyToClient(player, STATE_EVENT, {
-                    "dimensionId": dim, "pos": list(pos), "lit": bool(data["active"])})
+                    "dimensionId": dim, "pos": list(pos), "lit": data["model"] or int(bool(data["active"]))})
         elif block and block["name"] == OVERFLOW:
             self._system.NotifyToClient(player, STATE_EVENT, {
                 "dimensionId": dim, "pos": list(pos), "ports": self._stations.inventory.get(dim, pos).get("ports", 0)})

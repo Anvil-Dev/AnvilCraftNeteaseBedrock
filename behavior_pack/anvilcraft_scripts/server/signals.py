@@ -42,4 +42,7 @@ def control_tick(m, name, dim, pos, facing, data):
     else:
         return
     data["power"] = power
-    m.active(dim, pos, bool(power))
+    variant = int(bool(power))
+    if name == COMPARE:
+        variant += 2 * int(bool(config.get("precise"))) + 4 * int(bool(config.get("axis")))
+    m.active(dim, pos, bool(power), variant)

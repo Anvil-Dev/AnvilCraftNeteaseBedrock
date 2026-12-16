@@ -76,6 +76,7 @@ class ImpactEvents(object):
         self._hand = HandMagnet(self._api, system, self._log, self._stations)
         self._logistics = LogisticsWork(self._api, self._log, self._stations, self._drop_work)
         self._automation = Automation(self._logistics)
+        self._stations.control_power = self._automation.powered
         self._menu = MachineMenu(self._automation)
         system.ListenForEvent("AnvilCraft", "Visuals", "MachineAction", self._menu, self._menu.choose)
         self._hammer = Hammer(self._api, system, self._stations, self._logistics, self._process)
@@ -222,6 +223,9 @@ class ImpactEvents(object):
 
     def _add_entity(self, args):
         self._magnets.lightning(args)
+        if args["engineTypeStr"] == "minecraft:item" and self._automation.grid.net.edges:
+            pos = tuple(self._api.GetIntPos((args["posX"], args["posY"], args["posZ"])))
+            self._automation.production.spawned.add((args["dimensionId"], pos, str(args["id"])))
         if args["engineTypeStr"] != "minecraft:falling_block":
             return
         entity = str(args["id"])

@@ -5,12 +5,44 @@
             "geometry": {
                 "material_0_0": "geometry.anvilcraft.block_comparator.material_0_0",
                 "material_0_1": "geometry.anvilcraft.block_comparator.material_0_1",
+                "material_0_2": "geometry.anvilcraft.block_comparator.material_0_2",
+                "material_0_3": "geometry.anvilcraft.block_comparator.material_0_3",
+                "material_0_4": "geometry.anvilcraft.block_comparator.material_0_4",
+                "material_0_5": "geometry.anvilcraft.block_comparator.material_0_5",
+                "material_0_6": "geometry.anvilcraft.block_comparator.material_0_6",
+                "material_0_7": "geometry.anvilcraft.block_comparator.material_0_7",
                 "material_1_0": "geometry.anvilcraft.block_comparator.material_1_0",
                 "material_1_1": "geometry.anvilcraft.block_comparator.material_1_1",
+                "material_1_2": "geometry.anvilcraft.block_comparator.material_1_2",
+                "material_1_3": "geometry.anvilcraft.block_comparator.material_1_3",
+                "material_1_4": "geometry.anvilcraft.block_comparator.material_1_4",
+                "material_1_5": "geometry.anvilcraft.block_comparator.material_1_5",
+                "material_1_6": "geometry.anvilcraft.block_comparator.material_1_6",
+                "material_1_7": "geometry.anvilcraft.block_comparator.material_1_7",
                 "material_2_0": "geometry.anvilcraft.block_comparator.material_2_0",
                 "material_2_1": "geometry.anvilcraft.block_comparator.material_2_1",
+                "material_2_2": "geometry.anvilcraft.block_comparator.material_2_2",
+                "material_2_3": "geometry.anvilcraft.block_comparator.material_2_3",
+                "material_2_4": "geometry.anvilcraft.block_comparator.material_2_4",
+                "material_2_5": "geometry.anvilcraft.block_comparator.material_2_5",
+                "material_2_6": "geometry.anvilcraft.block_comparator.material_2_6",
+                "material_2_7": "geometry.anvilcraft.block_comparator.material_2_7",
                 "material_3_0": "geometry.anvilcraft.block_comparator.material_3_0",
-                "material_3_1": "geometry.anvilcraft.block_comparator.material_3_1"
+                "material_3_1": "geometry.anvilcraft.block_comparator.material_3_1",
+                "material_3_2": "geometry.anvilcraft.block_comparator.material_3_2",
+                "material_3_3": "geometry.anvilcraft.block_comparator.material_3_3",
+                "material_3_4": "geometry.anvilcraft.block_comparator.material_3_4",
+                "material_3_5": "geometry.anvilcraft.block_comparator.material_3_5",
+                "material_3_6": "geometry.anvilcraft.block_comparator.material_3_6",
+                "material_3_7": "geometry.anvilcraft.block_comparator.material_3_7",
+                "material_4_0": "geometry.anvilcraft.block_comparator.material_4_0",
+                "material_4_1": "geometry.anvilcraft.block_comparator.material_4_1",
+                "material_4_2": "geometry.anvilcraft.block_comparator.material_4_2",
+                "material_4_3": "geometry.anvilcraft.block_comparator.material_4_3",
+                "material_4_4": "geometry.anvilcraft.block_comparator.material_4_4",
+                "material_4_5": "geometry.anvilcraft.block_comparator.material_4_5",
+                "material_4_6": "geometry.anvilcraft.block_comparator.material_4_6",
+                "material_4_7": "geometry.anvilcraft.block_comparator.material_4_7"
             },
             "identifier": "anvilcraft:block_comparator",
             "materials": {
@@ -20,7 +52,8 @@
                 "controller.render.anvilcraft.block_comparator.material_0",
                 "controller.render.anvilcraft.block_comparator.material_1",
                 "controller.render.anvilcraft.block_comparator.material_2",
-                "controller.render.anvilcraft.block_comparator.material_3"
+                "controller.render.anvilcraft.block_comparator.material_3",
+                "controller.render.anvilcraft.block_comparator.material_4"
             ],
             "scripts": {
                 "initialize": [
@@ -31,7 +64,8 @@
                 "material_0": "textures/anvilcraft/block/block_comparator",
                 "material_1": "textures/anvilcraft/block/block_comparator_body",
                 "material_2": "textures/anvilcraft/block/block_comparator_eyes",
-                "material_3": "textures/anvilcraft/block/block_comparator_on"
+                "material_3": "textures/anvilcraft/block/block_comparator_eyes_precise",
+                "material_4": "textures/anvilcraft/block/block_comparator_on"
             }
         }
     }

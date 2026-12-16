@@ -27,6 +27,9 @@ MATERIALS = (
     ("copper_nugget", u"铜粒"), ("circuit_board", u"电路板"),
 )
 BLOCKS = (
+    ("item_collector", u"物品收集器"),
+    ("batch_crafter", u"批量合成机"),
+    ("batch_cutter", u"批量切石机"),
     ("magnetoelectric_core", u"磁电核心"),
     ("creative_generator", u"创造发电机"),
     ("charge_collector", u"集电器"),
@@ -58,6 +61,7 @@ BLOCKS = (
     ("simple_chute_tall", u"简易溜槽"), ("simple_chute_tall_down", u"简易溜槽"),
 )
 RECIPES = (
+    "item_collector", "batch_crafter", "batch_cutter",
     "magnetoelectric_core", "charge_collector", "piezoelectric_crystal", "piezoelectric_crystal_amethyst", "transmission_pole", "charger", "capacitor_empty", "copper_pressure_plate_from_copper_ingot",
     "crab_trap", "block_placer",
     "pulse_generator", "item_detector", "block_comparator", "filter",
@@ -124,6 +128,11 @@ def main(upstream):
             else:
                 box = {"min": [0, 0, 0], "max": [1, 0.25, 1]}
                 components["netease:aabb"] = {"collision": box, "clip": box}
+        if name in ("item_collector", "batch_crafter", "batch_cutter"):
+            components.pop("netease:on_entity_inside", None)
+            components["netease:tier"] = {"digger": "pickaxe", "level": 1, "destroy_special": True}
+            if name == "item_collector":
+                components.pop("netease:face_directional", None)
         if identifier in ELECTRIC:
             components.pop("netease:face_directional", None)
             components.pop("netease:on_entity_inside", None)
@@ -231,6 +240,8 @@ def main(upstream):
             original = json.load(handle)
         shaped = original["type"] == "minecraft:crafting_shaped"
         recipe = {"description": {"identifier": "anvilcraft:" + name}, "tags": ["crafting_table"]}
+        if name == "batch_cutter":
+            original["key"]["B"] = {"item": "minecraft:stonecutter_block"}
         if name == "block_devourer":
             original["key"]["B"] = {"item": "minecraft:skull", "data": 5}
         if name == "ferrite_core_magnet_block":

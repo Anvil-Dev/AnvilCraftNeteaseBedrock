@@ -1,4 +1,24 @@
 {
+    "anvilcraft:batch_crafter": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_batch_crafter",
+            "destroyed_textures": "anvilcraft_block_batch_crafter_inner",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:batch_crafter"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_batch_crafter_inner"
+    },
+    "anvilcraft:batch_cutter": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_batch_cutter",
+            "destroyed_textures": "anvilcraft_block_batch_cutter",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:batch_cutter"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_batch_cutter"
+    },
     "anvilcraft:block_comparator": {
         "client_entity": {
             "block_icon": "anvilcraft_icon_block_comparator",
@@ -178,6 +198,16 @@
         },
         "sound": "metal",
         "textures": "anvilcraft_block_magnet_block_side"
+    },
+    "anvilcraft:item_collector": {
+        "client_entity": {
+            "block_icon": "anvilcraft_icon_item_collector",
+            "destroyed_textures": "anvilcraft_block_item_collector_bottom",
+            "hand_model_use_client_entity": true,
+            "identifier": "anvilcraft:item_collector"
+        },
+        "sound": "metal",
+        "textures": "anvilcraft_block_item_collector_bottom"
     },
     "anvilcraft:item_detector": {
         "client_entity": {

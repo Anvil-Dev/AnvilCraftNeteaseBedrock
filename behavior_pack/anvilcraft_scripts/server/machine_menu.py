@@ -6,7 +6,10 @@ import json
 from random import getrandbits
 
 from anvilcraft_scripts.common.drop_recipes import item_name
-from anvilcraft_scripts.common.industry import CELLS, CHARGER, COMPARE, CONTROLS, CRATE, FILTER, POWER, PULSE, TRAP, WIRE
+from anvilcraft_scripts.common.industry import (
+    BATCH, CELLS, CHARGER, COLLECTOR, COMPARE, CONTROLS, CRATE, CUTTER, FILTER, POWER, PRODUCTION, PULSE, TRAP, WIRE,
+)
+from anvilcraft_scripts.server.production import INTERVALS, RADII
 from anvilcraft_scripts.server.placement import harvest
 from anvilcraft_scripts.common.signals import content, sample
 from anvilcraft_scripts.common.logistics import DIRECTIONS, PORT_FACES, offset
@@ -27,7 +30,7 @@ class MachineMenu(object):
 
     def use(self, args):
         name = args["blockName"]
-        if args.get("cancel") or name not in (CRATE, POWER, TRAP, WIRE) + CONTROLS + CELLS:
+        if args.get("cancel") or name not in (CRATE, POWER, TRAP, WIRE) + CONTROLS + CELLS + PRODUCTION:
             return False
         player, dim = args["playerId"], args["dimensionId"]
         pos = args["x"], args["y"], args["z"]
@@ -84,6 +87,29 @@ class MachineMenu(object):
         rows = [(u"存入手持物品", "deposit", 0)]
         rows.extend((u"取出 %s × %d" % (item_name(row).split(":")[-1], row["count"]), "take", i)
                     for i, row in enumerate(stacks))
+        if name == COLLECTOR:
+            config = record.get("config", {})
+            title = u"物品收集器"
+            rows.insert(0, (u"范围 %d 格" % RADII[config.get("radius", 0)], "radius", 4))
+            rows.insert(1, (u"间隔 %d 刻" % INTERVALS[config.get("interval", 1)], "interval", 4))
+            rows.insert(2, (u"设置或清除手持过滤", "filter", self.stations.carried(player)))
+        elif name in BATCH:
+            title = u"批量切石机" if name == CUTTER else u"批量合成机"
+            if record.get("dispatch"):
+                rows = [(u"待发货，检查出口", "refresh", None)]
+            else:
+                plans = self.machines.production.plans(name, record)
+                if name != CUTTER:
+                    carried = self.stations.carried(player)
+                    layout = record.get("layout", [None] * 9)
+                    for slot, template in enumerate(layout):
+                        label = item_name(template).split(":")[-1] if template else u"空"
+                        rows.append((u"样板 %d 行 %d 列 · %s" % (slot // 3 + 1, slot % 3 + 1, label),
+                                     "template", (slot, carried)))
+                for i, (_, products) in enumerate(plans):
+                    label = item_name(products[0]).split(":")[-1]
+                    selected = i == record.get("recipe", 0) % len(plans)
+                    rows.append(((u"✓ " if selected else u"") + label + u" ×%d" % products[0]["count"], "recipe", i))
         if name in CELLS:
             title = (u"充电器" if name == CHARGER else u"放电器") + u"  %d / 1200" % record.get("progress", 0)
             if record.get("progress"):
@@ -123,7 +149,21 @@ class MachineMenu(object):
         if action == "page":
             page = value
         elif record == previous:
-            if name in CONTROLS + (POWER,):
+            if action == "template":
+                slot, item = value
+                layout = record.setdefault("layout", [None] * 9)
+                layout[slot] = dict(item, count=1) if item and item.get("count") else None
+                if not any(layout):
+                    del record["layout"]
+                record.update(logistics=True, recipe=0)
+                self.stations.inventory.write(dim, pos, record)
+            elif action == "recipe":
+                record["recipe"] = value
+                self.stations.inventory.write(dim, pos, record)
+            elif action == "filter":
+                record.update(logistics=True, filter=value or None)
+                self.stations.inventory.write(dim, pos, record)
+            elif action in ("interval", "radius") or name in CONTROLS + (POWER,):
                 self.configure(dim, pos, record, action, value)
             elif action == "deposit":
                 self.deposit(player, dim, pos, name, record)
@@ -178,6 +218,8 @@ class MachineMenu(object):
             config[key] = min(24000, max(0, config.get(key, 2) + value))
             if not config[key] and not config.get(other, 2):
                 config[other] = 1
+        elif key == "interval":
+            config[key] = (config.get(key, 1) + 1) % value
         elif key == "range":
             config[key] = config.get(key, 1) % value + 1
         elif value is None:

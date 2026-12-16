@@ -5,8 +5,13 @@
             "geometry": {
                 "material_0_0": "geometry.anvilcraft.transmission_pole_top.material_0_0",
                 "material_0_1": "geometry.anvilcraft.transmission_pole_top.material_0_1",
+                "material_0_2": "geometry.anvilcraft.transmission_pole_top.material_0_2",
                 "material_1_0": "geometry.anvilcraft.transmission_pole_top.material_1_0",
-                "material_1_1": "geometry.anvilcraft.transmission_pole_top.material_1_1"
+                "material_1_1": "geometry.anvilcraft.transmission_pole_top.material_1_1",
+                "material_1_2": "geometry.anvilcraft.transmission_pole_top.material_1_2",
+                "material_2_0": "geometry.anvilcraft.transmission_pole_top.material_2_0",
+                "material_2_1": "geometry.anvilcraft.transmission_pole_top.material_2_1",
+                "material_2_2": "geometry.anvilcraft.transmission_pole_top.material_2_2"
             },
             "identifier": "anvilcraft:transmission_pole_top",
             "materials": {
@@ -14,7 +19,8 @@
             },
             "render_controllers": [
                 "controller.render.anvilcraft.transmission_pole_top.material_0",
-                "controller.render.anvilcraft.transmission_pole_top.material_1"
+                "controller.render.anvilcraft.transmission_pole_top.material_1",
+                "controller.render.anvilcraft.transmission_pole_top.material_2"
             ],
             "scripts": {
                 "initialize": [
@@ -23,7 +29,8 @@
             },
             "textures": {
                 "material_0": "textures/anvilcraft/block/transmission_pole_head",
-                "material_1": "textures/anvilcraft/block/transmission_pole_head_overload"
+                "material_1": "textures/anvilcraft/block/transmission_pole_head_off",
+                "material_2": "textures/anvilcraft/block/transmission_pole_head_overload"
             }
         }
     }

@@ -5,12 +5,19 @@
             "geometry": {
                 "material_0_0": "geometry.anvilcraft.discharger.material_0_0",
                 "material_0_1": "geometry.anvilcraft.discharger.material_0_1",
+                "material_0_2": "geometry.anvilcraft.discharger.material_0_2",
                 "material_1_0": "geometry.anvilcraft.discharger.material_1_0",
                 "material_1_1": "geometry.anvilcraft.discharger.material_1_1",
+                "material_1_2": "geometry.anvilcraft.discharger.material_1_2",
                 "material_2_0": "geometry.anvilcraft.discharger.material_2_0",
                 "material_2_1": "geometry.anvilcraft.discharger.material_2_1",
+                "material_2_2": "geometry.anvilcraft.discharger.material_2_2",
                 "material_3_0": "geometry.anvilcraft.discharger.material_3_0",
-                "material_3_1": "geometry.anvilcraft.discharger.material_3_1"
+                "material_3_1": "geometry.anvilcraft.discharger.material_3_1",
+                "material_3_2": "geometry.anvilcraft.discharger.material_3_2",
+                "material_4_0": "geometry.anvilcraft.discharger.material_4_0",
+                "material_4_1": "geometry.anvilcraft.discharger.material_4_1",
+                "material_4_2": "geometry.anvilcraft.discharger.material_4_2"
             },
             "identifier": "anvilcraft:discharger",
             "materials": {
@@ -20,7 +27,8 @@
                 "controller.render.anvilcraft.discharger.material_0",
                 "controller.render.anvilcraft.discharger.material_1",
                 "controller.render.anvilcraft.discharger.material_2",
-                "controller.render.anvilcraft.discharger.material_3"
+                "controller.render.anvilcraft.discharger.material_3",
+                "controller.render.anvilcraft.discharger.material_4"
             ],
             "scripts": {
                 "initialize": [
@@ -31,7 +39,8 @@
                 "material_0": "textures/anvilcraft/block/charger_bottom",
                 "material_1": "textures/anvilcraft/block/charger_top",
                 "material_2": "textures/anvilcraft/block/discharger",
-                "material_3": "textures/anvilcraft/block/discharger_overload"
+                "material_3": "textures/anvilcraft/block/discharger_off",
+                "material_4": "textures/anvilcraft/block/discharger_overload"
             }
         }
     }

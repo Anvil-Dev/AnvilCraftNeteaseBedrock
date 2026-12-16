@@ -61,7 +61,7 @@ class VisualEvents(object):
                 self._ports[key] = args["ports"]
                 self._lit[key] = bool(args.get("lit"))
             else:
-                self._lit[key] = bool(args["lit"])
+                self._lit[key] = int(args["lit"])
             self._refresh(key)
 
     def _refresh(self, key):

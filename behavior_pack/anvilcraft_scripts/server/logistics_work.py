@@ -4,7 +4,7 @@
 
 from copy import deepcopy
 
-from anvilcraft_scripts.common.industry import CELLS, CHARGER, CRATE, EMPTY, FILTER, FULL, MACHINES, NO_INVENTORY, POLE, WIRE
+from anvilcraft_scripts.common.industry import CELLS, CHARGER, COLLECTOR, CRATE, CUTTER, EMPTY, FILTER, FULL, MACHINES, NO_INVENTORY, POLE, WIRE
 from anvilcraft_scripts.common.signals import matches
 from anvilcraft_scripts.common.drop_recipes import TABLES, item_name
 from anvilcraft_scripts.common.logistics import (
@@ -171,8 +171,15 @@ class LogisticsWork(object):
         return ((63 + maximum) // maximum) * item["count"]
 
     def _accept(self, record, name, item):
-        if record.get("form_token"):
+        if record.get("form_token") or record.get("dispatch"):
             return record["items"], 0
+        if record.get("layout"):
+            allowed = [s for s in record["layout"] if s and item_name(s) == item_name(item)
+                       and s.get("newAuxValue", 0) == item.get("newAuxValue", 0)]
+            if not allowed:
+                return record["items"], 0
+        if name == CUTTER:
+            return insert(record["items"], item, 1, self._stations.maximum(item))
         if name in SIMPLE_FORMS:
             if record.get("simple_first", bool(record["items"])) or len(record["items"]) >= 9:
                 return record["items"], 0
@@ -363,7 +370,7 @@ class LogisticsWork(object):
             record = self._record(dim, source)
             if not record["items"] or item_name(record["items"][0]) != (FULL if name == CHARGER else EMPTY):
                 return
-        if name in CELLS + (CRATE,):
+        if name in CELLS + (CRATE, COLLECTOR):
             self._busy.remove((dim, pos))
             try:
                 return self._move(dim, source, pos)
@@ -623,9 +630,7 @@ class LogisticsWork(object):
             return
         if self._delay(dim, pos) > 0:
             return
-        redstone = self._factory.CreateRedStone(self._level)
-        if name != OVERFLOW and name not in SIMPLE_FORMS and (
-                redstone.GetBlockPoweredState(pos, dim) or redstone.GetStrength(pos, dim) > 0):
+        if name != OVERFLOW and name not in SIMPLE_FORMS and self._stations.control_power(dim, pos, -1):
             return
         self._busy.add(key)
         try:
@@ -671,12 +676,11 @@ class LogisticsWork(object):
         try:
             if not self._recover(dim, pos):
                 return
-            redstone = self._factory.CreateRedStone(self._level)
             if name == SPLITTER:
                 self._delay(dim, pos, 8)
                 self._split_containers(dim, pos)
                 return
-            powered = redstone.GetBlockPoweredState(pos, dim) or redstone.GetStrength(pos, dim) > 0
+            powered = self._stations.control_power(dim, pos, -1)
             if powered and name != OVERFLOW:
                 return
             facing = self._facing(dim, pos)
@@ -748,13 +752,15 @@ class LogisticsWork(object):
             items, record["items"] = record["items"], []
             receipt = record["transfer"]
             receipt["original" if receipt["op"] in ("push", "place") else "result"] = receipt["reserved"]
-            if self._inventory.write(dim, pos, record):
-                self._stations.send(dim, tuple(value + 0.5 for value in pos), items)
+            point = tuple(value + 0.5 for value in pos)
+            items.extend(record.pop("remaining", []))
+            self._drops.commit(dim, pos, record, [(point, stack) for stack in items])
             return
         record = self._record(dim, pos)
         remaining = dict(record, items=[]) if record.get("form_token") else None
         point = tuple(value + 0.5 for value in pos)
-        self._drops.commit(dim, pos, remaining, [(point, item) for item in record["items"]])
+        items = record["items"] + record.get("remaining", [])
+        self._drops.commit(dim, pos, remaining, [(point, item) for item in items])
 
     def advance(self, tick):
         for key, (expiry, axis) in self.wire_axes.items():

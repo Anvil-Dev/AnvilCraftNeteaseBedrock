@@ -10,6 +10,39 @@
         "anvilcraft_block_anvil_top": {
             "textures": "textures/blocks/anvil_top_damaged_0"
         },
+        "anvilcraft_block_batch_crafter_front": {
+            "textures": "textures/anvilcraft/block/batch_crafter_front"
+        },
+        "anvilcraft_block_batch_crafter_front_overload": {
+            "textures": "textures/anvilcraft/block/batch_crafter_front_overload"
+        },
+        "anvilcraft_block_batch_crafter_inner": {
+            "textures": "textures/anvilcraft/block/batch_crafter_inner"
+        },
+        "anvilcraft_block_batch_crafter_inner_overload": {
+            "textures": "textures/anvilcraft/block/batch_crafter_inner_overload"
+        },
+        "anvilcraft_block_batch_crafter_side": {
+            "textures": "textures/anvilcraft/block/batch_crafter_side"
+        },
+        "anvilcraft_block_batch_crafter_side_overload": {
+            "textures": "textures/anvilcraft/block/batch_crafter_side_overload"
+        },
+        "anvilcraft_block_batch_crafter_top": {
+            "textures": "textures/anvilcraft/block/batch_crafter_top"
+        },
+        "anvilcraft_block_batch_crafter_vertical": {
+            "textures": "textures/anvilcraft/block/batch_crafter_vertical"
+        },
+        "anvilcraft_block_batch_crafter_vertical_overload": {
+            "textures": "textures/anvilcraft/block/batch_crafter_vertical_overload"
+        },
+        "anvilcraft_block_batch_cutter": {
+            "textures": "textures/anvilcraft/block/batch_cutter"
+        },
+        "anvilcraft_block_batch_cutter_overload": {
+            "textures": "textures/anvilcraft/block/batch_cutter_overload"
+        },
         "anvilcraft_block_block_comparator": {
             "textures": "textures/anvilcraft/block/block_comparator"
         },
@@ -18,6 +51,9 @@
         },
         "anvilcraft_block_block_comparator_eyes": {
             "textures": "textures/anvilcraft/block/block_comparator_eyes"
+        },
+        "anvilcraft_block_block_comparator_eyes_precise": {
+            "textures": "textures/anvilcraft/block/block_comparator_eyes_precise"
         },
         "anvilcraft_block_block_comparator_on": {
             "textures": "textures/anvilcraft/block/block_comparator_on"
@@ -84,6 +120,9 @@
         },
         "anvilcraft_block_charger_bottom": {
             "textures": "textures/anvilcraft/block/charger_bottom"
+        },
+        "anvilcraft_block_charger_off": {
+            "textures": "textures/anvilcraft/block/charger_off"
         },
         "anvilcraft_block_charger_overload": {
             "textures": "textures/anvilcraft/block/charger_overload"
@@ -163,11 +202,35 @@
         "anvilcraft_block_discharger": {
             "textures": "textures/anvilcraft/block/discharger"
         },
+        "anvilcraft_block_discharger_off": {
+            "textures": "textures/anvilcraft/block/discharger_off"
+        },
         "anvilcraft_block_discharger_overload": {
             "textures": "textures/anvilcraft/block/discharger_overload"
         },
         "anvilcraft_block_iron_block": {
             "textures": "textures/blocks/iron_block"
+        },
+        "anvilcraft_block_item_collector_bottom": {
+            "textures": "textures/anvilcraft/block/item_collector_bottom"
+        },
+        "anvilcraft_block_item_collector_side": {
+            "textures": "textures/anvilcraft/block/item_collector_side"
+        },
+        "anvilcraft_block_item_collector_side_off": {
+            "textures": "textures/anvilcraft/block/item_collector_side_off"
+        },
+        "anvilcraft_block_item_collector_side_overload": {
+            "textures": "textures/anvilcraft/block/item_collector_side_overload"
+        },
+        "anvilcraft_block_item_collector_top": {
+            "textures": "textures/anvilcraft/block/item_collector_top"
+        },
+        "anvilcraft_block_item_collector_top_off": {
+            "textures": "textures/anvilcraft/block/item_collector_top_off"
+        },
+        "anvilcraft_block_item_collector_top_overload": {
+            "textures": "textures/anvilcraft/block/item_collector_top_overload"
         },
         "anvilcraft_block_item_detector": {
             "textures": "textures/anvilcraft/block/item_detector"
@@ -289,11 +352,20 @@
         "anvilcraft_block_transmission_pole_head": {
             "textures": "textures/anvilcraft/block/transmission_pole_head"
         },
+        "anvilcraft_block_transmission_pole_head_off": {
+            "textures": "textures/anvilcraft/block/transmission_pole_head_off"
+        },
         "anvilcraft_block_transmission_pole_head_overload": {
             "textures": "textures/anvilcraft/block/transmission_pole_head_overload"
         },
         "anvilcraft_entity_magnetized_node": {
             "textures": "textures/anvilcraft/entity/magnetized_node"
+        },
+        "anvilcraft_icon_batch_crafter": {
+            "textures": "textures/anvilcraft/icons/batch_crafter"
+        },
+        "anvilcraft_icon_batch_cutter": {
+            "textures": "textures/anvilcraft/icons/batch_cutter"
         },
         "anvilcraft_icon_block_comparator": {
             "textures": "textures/anvilcraft/icons/block_comparator"
@@ -345,6 +417,9 @@
         },
         "anvilcraft_icon_hollow_magnet_block": {
             "textures": "textures/anvilcraft/icons/hollow_magnet_block"
+        },
+        "anvilcraft_icon_item_collector": {
+            "textures": "textures/anvilcraft/icons/item_collector"
         },
         "anvilcraft_icon_item_detector": {
             "textures": "textures/anvilcraft/icons/item_detector"
