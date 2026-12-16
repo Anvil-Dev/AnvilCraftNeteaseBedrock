@@ -355,6 +355,22 @@ class WorkTests(unittest.TestCase):
         self.assertEqual([(1, "refund")],
                          [(d.item["count"], d.item.get("extraId")) for d in self.stacks("bone")])
 
+    def test_ground_exchange_cannot_credit_outputs_when_reservation_fails(self):
+        self.drop("1", "bone", 4, extraId="whole")
+        self.world.save_results = [False]
+        self.fall()
+        self.assertEqual([(4, "whole")], [(d.item["count"], d.item["extraId"]) for d in self.stacks("bone")])
+        self.assertFalse(self.stacks("bone_block"))
+
+    def test_persistent_spawn_failure_does_not_starve_other_deliveries(self):
+        self.world.refuse.update(("minecraft:bone", "minecraft:stone"))
+        self.events._drop_work.deliver(1, [((0, 63, 0), {"newItemName": "minecraft:" + name, "count": 3})
+                                            for name in ("bone", "stone")])
+        self.world.refuse.remove("minecraft:stone")
+        self.tick_for(90)
+        self.assertEqual([3], [d.item["count"] for d in self.stacks("stone")])
+        self.assertFalse(self.stacks("bone"))
+
     def test_failed_output_is_delivered_once_after_reload(self):
         self.drop("1", "bone", 4)
         self.world.refuse.add("minecraft:bone_block")

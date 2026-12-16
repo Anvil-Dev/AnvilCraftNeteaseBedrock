@@ -49,13 +49,15 @@ class Inventories(object):
         self._key = key or self.KEY
         self._store = None
         self._records = {}
+        self.outbox = []
         self._cursors = {}
         self._saving = False
 
     def load(self):
         if self._store is None:
             self._store = self._factory.CreateExtraData(self._level)
-            self._records = self._store.GetExtraData(self._key) or {}
+            self._records = dict(self._store.GetExtraData(self._key) or {})
+            self.outbox = self._records.pop("outbox", [])
 
     def get(self, dim, pos):
         self.load()
@@ -80,7 +82,8 @@ class Inventories(object):
     def write(self, dim, pos, record):
         return self.change([(dim, pos, record)])
 
-    def change(self, updates):
+    def change(self, updates, outbox=None):
+        """将扣料与已确定的产物一同提交，待发物品独立于原机器的生命周期。"""
         self.load()
         if self._saving:
             self._log.warning("[AnvilCraft] deferred reentrant inventory save key=%s", self._key)
@@ -92,12 +95,15 @@ class Inventories(object):
                 records.pop(key, None)
             else:
                 records[key] = deepcopy(record)
+        pending = self.outbox if outbox is None else deepcopy(outbox)
+        payload = dict(records, outbox=pending) if pending else records
         self._saving = True
         try:
-            if not self._store.SetExtraData(self._key, records, True):
+            if not self._store.SetExtraData(self._key, payload, True):
                 self._log.error("[AnvilCraft] could not save machine inventories key=%s", self._key)
                 return False
             self._records = records
+            self.outbox = pending
             return True
         finally:
             self._saving = False

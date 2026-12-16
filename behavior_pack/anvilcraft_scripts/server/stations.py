@@ -7,7 +7,7 @@ from copy import deepcopy
 from anvilcraft_scripts.common.drop_recipes import (
     ATTACHMENTS, TABLES, Drop, item_name, match_drops, products,
 )
-from anvilcraft_scripts.server.inventory import Inventories, insert
+from anvilcraft_scripts.server.inventory import insert
 
 
 class Stations(object):
@@ -16,7 +16,7 @@ class Stations(object):
     def __init__(self, api, system, log, drop_work):
         self._api, self._system, self._log = api, system, log
         self.factory, self.level = api.GetEngineCompFactory(), api.GetLevelId()
-        self.inventory = Inventories(self.factory, self.level, log)
+        self.inventory = drop_work.inventory
         self._drops = drop_work
         self.busy = set()
         self._used = {}
@@ -59,8 +59,8 @@ class Stations(object):
         record = self.inventory.get(dim, pos)
         remaining = (dict(record, items=[])
                      if record.get("liquid") or record.get("form_token") else None)
-        if self.inventory.write(dim, pos, remaining):
-            self.send(dim, (pos[0] + 0.5, pos[1] + 0.5, pos[2] + 0.5), record["items"])
+        point = tuple(value + 0.5 for value in pos)
+        self._drops.commit(dim, pos, remaining, [(point, item) for item in record["items"]])
 
     def _finish(self, dim, pos):
         self.busy.remove((dim, pos))
@@ -153,9 +153,9 @@ class Stations(object):
             for drop, take in batch.debits:
                 record["items"][drop.entity]["count"] -= take
             record["items"] = [item for item in record["items"] if item["count"] > 0]
-            if self.inventory.write(dim, pos, record):
-                x, y, z = pos
-                self.send(dim, (x + 0.5, y, z + 0.5), list(products(batch)))
+            x, y, z = pos
+            deliveries = [((x + 0.5, y, z + 0.5), item) for item in products(batch)]
+            if self._drops.commit(dim, pos, record, deliveries):
                 self._log.info("[AnvilCraft] table process dim=%s pos=%s recipe=%s batches=%d",
                                dim, pos, batch.recipe.source, batch.times)
         finally:
@@ -238,8 +238,8 @@ class Stations(object):
             elif record["items"]:
                 items = record["items"]
                 record["items"] = []
-                if self.inventory.write(dim, pos, record):
-                    self.send(dim, (pos[0] + 1.25, pos[1] + 0.5, pos[2] + 0.5), items)
+                point = (pos[0] + 1.25, pos[1] + 0.5, pos[2] + 0.5)
+                self._drops.commit(dim, pos, record, [(point, item) for item in items])
         finally:
             self._finish(dim, pos)
 

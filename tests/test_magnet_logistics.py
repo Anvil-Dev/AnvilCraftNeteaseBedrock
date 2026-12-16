@@ -779,6 +779,19 @@ class MechanismTests(unittest.TestCase):
         self.assertEqual([], record["items"])
         self.assertEqual([self.item("diamond", 7)], record["transfer"]["original"])
 
+    def test_ejected_stack_survives_failure_to_spawn_and_save_again(self):
+        self.cell(self.pos, CHUTE_DOWN)
+        self.record(self.pos, self.item("diamond", 7))
+        self.world.refuse.add("minecraft:diamond")
+        self.world.save_results = [True, False]
+        self.tick(self.pos)
+        self.assertFalse(self.contents(self.pos))
+        self.bind()
+        self.world.refuse.clear()
+        self.events._drop_work.tick(30)
+        self.events._drop_work.tick(60)
+        self.assertEqual([7], [d.item["count"] for d in self.dropped("diamond")])
+
     def test_refused_motion_retracts_entity_and_retries_original_delivery_once(self):
         self.cell(self.pos, MAGNETIC_CHUTE)
         self.world.cell_states[0, self.pos] = {"facing_direction": 1}
@@ -786,11 +799,11 @@ class MechanismTests(unittest.TestCase):
         self.world.refuse_motion = True
         self.tick(self.pos)
         self.assertEqual([], self.dropped("diamond"))
-        self.assertEqual(1, len(self.events._drop_work._delivery.pending))
+        self.assertEqual(1, len(self.events._drop_work._machines.pending))
         self.world.refuse_motion = False
         self.events._drop_work.tick(30)
         self.assertEqual(7, self.dropped("diamond")[0].item["count"])
-        self.assertEqual([], self.events._drop_work._delivery.pending)
+        self.assertEqual([], self.events._drop_work._machines.pending)
 
     def test_filter_direction_configuration_does_not_consume_items_and_ignores_remote_player(self):
         self.cell(self.pos, MAGNETIC_CHUTE)

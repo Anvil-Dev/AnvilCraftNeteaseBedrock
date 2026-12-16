@@ -179,6 +179,23 @@ class StationTests(unittest.TestCase):
         self.assertEqual(3, self.outputs("minecraft:sugar")[0]["count"])
         self.assertEqual((0.5, 63, 0.5), self.world.drops.values()[0].pos)
 
+    def test_output_survives_interrupted_delivery_and_removal_without_reroll(self):
+        self.held("sugar_cane", 5)
+        self.use()
+        self.world.refuse.add("minecraft:paper")
+        self.world.save_results = [True, False]
+        self.stations.process(STAMP, 0, self.pos)
+        self.assertFalse(self.record())
+        self.bind()
+        self.world.refuse.clear()
+        self.world.SetBlockNew(self.pos, {"name": "minecraft:air"}, 0, 0)
+        for tick in (30, 60, 90):
+            self.events._drop_work.tick(tick)
+        self.bind()
+        self.events._drop_work.tick(30)
+        for name in ("minecraft:paper", "minecraft:sugar"):
+            self.assertEqual([5], [item["count"] for item in self.outputs(name)])
+
     def test_auto_absorption_break_return_and_reload_keep_full_item_data(self):
         dropped = GroundItem("minecraft:iron_sword", 1, (0.5, 64, 0.5), 0,
                              userData={"Damage": 99}, enchantData=[(9, 2)], extraId="kept")

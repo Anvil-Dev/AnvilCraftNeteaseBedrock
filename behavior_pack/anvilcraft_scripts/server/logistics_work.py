@@ -400,12 +400,10 @@ class LogisticsWork(object):
             return
         payload = deepcopy(stack)
         self._debit(record, self._name(dim, pos), index, take)
-        if self._inventory.write(dim, pos, record):
-            payload["count"] = take
-            point = tuple(value + 0.5 for value in target)
-            motion = tuple(value * (0.25 if magnetic else 0) for value in direction)
-            self._drops.deliver(dim, [(point, payload, motion)])
-            return True
+        payload["count"] = take
+        point = tuple(value + 0.5 for value in target)
+        motion = tuple(value * (0.25 if magnetic else 0) for value in direction)
+        return self._drops.commit(dim, pos, record, [(point, payload, motion)])
 
     def inside(self, args):
         name = args["blockName"]
@@ -550,8 +548,8 @@ class LogisticsWork(object):
             return
         record = self._record(dim, pos)
         remaining = dict(record, items=[]) if record.get("form_token") else None
-        if self._inventory.write(dim, pos, remaining):
-            self._stations.send(dim, tuple(value + 0.5 for value in pos), record["items"])
+        point = tuple(value + 0.5 for value in pos)
+        self._drops.commit(dim, pos, remaining, [(point, item) for item in record["items"]])
 
     def advance(self, tick):
         for _ in range(min(16, len(self._changed))):
@@ -668,8 +666,8 @@ class LogisticsWork(object):
                         self._stations.send(dim, self._factory.CreatePos(player).GetFootPos(), [refund])
             elif record["items"]:
                 items, record["items"] = record["items"], []
-                if self._inventory.write(dim, pos, record):
-                    self._stations.send(dim, (pos[0] + 1.25, pos[1] + 0.5, pos[2] + 0.5), items)
+                point = (pos[0] + 1.25, pos[1] + 0.5, pos[2] + 0.5)
+                self._drops.commit(dim, pos, record, [(point, item) for item in items])
         finally:
             self._busy.remove(key)
             self._orphan(dim, pos)

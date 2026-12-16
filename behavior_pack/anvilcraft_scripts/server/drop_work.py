@@ -6,6 +6,7 @@ from math import floor
 from collections import Counter
 
 from anvilcraft_scripts.common.logistics import EJECTION_AREA
+from anvilcraft_scripts.server.inventory import Inventories
 from anvilcraft_scripts.common.drop_recipes import (
     CAULDRON, Drop, RECIPES, in_recipe_area, match_drops, products, usable_platform,
 )
@@ -16,7 +17,10 @@ class DropDelivery(object):
 
     KEY = "anvilcraft:pending_drops_v1"
 
-    def __init__(self, system, factory, level, log):
+    def __init__(self, system, factory, level, log, inventory=None):
+        self._inventory = inventory
+        self._cursor = 0
+        self._issuing = False
         self._system = system
         self._factory = factory
         self._level = level
@@ -28,6 +32,10 @@ class DropDelivery(object):
     def load(self):
         if self._store is None:
             self._store = self._factory.CreateExtraData(self._level)
+            if self._inventory is not None:
+                self._inventory.load()
+                self.pending = self._inventory.outbox
+                return
             self.pending = self._store.GetExtraData(self.KEY) or []
             # 旧 ID 的西瓜片需要先迁移，再补发并写回存档。
             for row in self.pending:
@@ -37,6 +45,8 @@ class DropDelivery(object):
                     self._dirty = True
 
     def _save(self, records):
+        if self._inventory is not None:
+            return self._inventory.change([], records)
         saved = self._store.SetExtraData(self.KEY, records, True)
         if not saved:
             self._log.error("[AnvilCraft] could not save pending drops; count=%d", len(records))
@@ -72,23 +82,55 @@ class DropDelivery(object):
             self._dirty = not self._save(self.pending)
         return not self._dirty
 
+    def commit(self, updates, dim, deliveries):
+        """先保存库存和发放清单，再生成实体。机器拆除后仍可从同一清单补发。"""
+        self.load()
+        if self._issuing or not self.flush():
+            return False
+        rows = [[dim, list(entry[0]), entry[1]] + ([list(entry[2])] if len(entry) == 3 else [])
+                for entry in deliveries]
+        self._issuing = True
+        try:
+            pending = self.pending + rows
+            if self._inventory is None:
+                if rows and not self._save(pending):
+                    return False
+            elif not self._inventory.change(updates, pending):
+                return False
+            self.pending = pending
+            for row in rows:
+                self._issue(row)
+        finally:
+            self._issuing = False
+        return True
+
     def retry(self):
-        if not self.flush() or not self.pending:
+        self.load()
+        if self._issuing or not self.flush() or not self.pending:
             return
         chunks = self._factory.CreateChunkSource(self._level)
-        for index, row in enumerate(self.pending):
+        for _ in range(len(self.pending)):
+            self._cursor %= len(self.pending)
+            row = self.pending[self._cursor]
+            self._cursor += 1
             cell = tuple(int(floor(value)) for value in row[1])
             if chunks.CheckChunkState(row[0], cell):
                 break
         else:
             return
         # 保留原凭据直到发放和提交都成功。存档不可写时暂缓创建实体。
-        if not self._save(self.pending):
-            return
+        self._issuing = True
+        try:
+            if self._save(self.pending):
+                self._issue(row)
+        finally:
+            self._issuing = False
+
+    def _issue(self, row):
         entity = self._spawn(row)
         if entity is None:
             return
-        rest = self.pending[:index] + self.pending[index + 1:]
+        rest = [entry for entry in self.pending if entry is not row]
         if self._save(rest):
             self.pending = rest
             return
@@ -108,6 +150,8 @@ class DropWork(object):
         self._level = api.GetLevelId()
         self._system = system
         self._log = log
+        self.inventory = Inventories(self._factory, self._level, log)
+        self._machines = DropDelivery(system, self._factory, self._level, log, self.inventory)
         self._delivery = DropDelivery(system, self._factory, self._level, log)
         self._claimed = {}
         self._busy = set()
@@ -117,6 +161,11 @@ class DropWork(object):
 
     def close(self):
         self._delivery.flush()
+        self._machines.flush()
+
+    def commit(self, dim, pos, remaining, deliveries):
+        """将机器库存变化和对应的发放清单保存在同一笔世界数据中。"""
+        return self._machines.commit([(dim, pos, remaining)], dim, deliveries)
 
     def flush(self):
         """确认暂存的掉落物已写入世界数据，供跨模块发放完成后确认凭据。"""
@@ -146,6 +195,7 @@ class DropWork(object):
                 del self._claimed[entity]
         if tick % 30 == 0:
             self._delivery.retry()
+            self._machines.retry()
 
     def _read(self, entity, platform, dim, pos):
         kind = self._factory.CreateEngineType(entity)
@@ -226,7 +276,9 @@ class DropWork(object):
         output_pos = (x + 0.5, y + (0.25 if platform == CAULDRON else 0), z + 0.5)
         output = list(products(batch))
         change.extend((output_pos, item) for item in output)
-        self._delivery.send(dim, change)
+        if not self._delivery.commit([], dim, change):
+            self._delivery.send(dim, removed)
+            return
         totals = Counter()
         for item in output:
             totals[item["newItemName"]] += item["count"]
