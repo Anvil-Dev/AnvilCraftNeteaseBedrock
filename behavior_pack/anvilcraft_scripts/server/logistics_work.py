@@ -28,8 +28,7 @@ class LogisticsWork(object):
         self._inventory = stations.inventory
         self._busy = stations.busy
         self._used = {}
-        self._reported = set()
-        self._decisions = {}
+        self.transfer = drop_work.transfer
         self._forms = ChuteForms(api, log, stations, drop_work)
         self._ticked = {}
         self._changed = set()
@@ -171,7 +170,7 @@ class LogisticsWork(object):
         return ((63 + maximum) // maximum) * item["count"]
 
     def _accept(self, record, name, item):
-        if record.get("form_token") or record.get("dispatch"):
+        if record.get("transfer") or record.get("form_token") or record.get("dispatch"):
             return record["items"], 0
         if record.get("layout"):
             allowed = [s for s in record["layout"] if s and item_name(s) == item_name(item)
@@ -210,53 +209,6 @@ class LogisticsWork(object):
         return insert(record["items"], item, 8 if name in TABLES else 9,
                       self._stations.maximum(item), name in TABLES)
 
-    def _recover(self, dim, pos, applied=None):
-        record = self._record(dim, pos)
-        receipt = record.get("transfer")
-        if not receipt:
-            return True
-        key = (dim, pos)
-        if applied is None:
-            applied = receipt.get("outcome", self._decisions.get(key))
-        if applied is None and receipt["op"] == "place":
-            current = self._forms.block(dim, tuple(receipt["target"]))
-            if current == receipt["after"]:
-                applied = True
-            elif current == receipt["before"]:
-                applied = False
-        if applied is None:
-            if key not in self._reported:
-                self._log.error("[AnvilCraft] transfer needs reconciliation dim=%s pos=%s receipt=%r",
-                                dim, pos, receipt)
-                self._reported.add(key)
-            return False
-        self._decisions[key] = applied
-        if "outcome" not in receipt:
-            receipt["outcome"] = applied
-            if not self._inventory.write(dim, pos, record):
-                return False
-        if applied and receipt["op"] in ("pull", "capture"):
-            record["items"] = receipt["result"]
-        elif not applied and receipt["op"] in ("push", "place"):
-            record["items"] = receipt["original"]
-            if "simple_first" in receipt:
-                record["simple_first"] = receipt["simple_first"]
-        del record["transfer"]
-        if applied and receipt["op"] == "place" and receipt.get("bucket"):
-            empty = dict(newItemName="minecraft:bucket", newAuxValue=0, count=1)
-            saved = self._drops.commit(dim, pos, record, [(tuple(receipt["point"]), empty)])
-        elif applied and receipt["op"] == "capture":
-            saved = self._drops.commit(dim, pos, record, [(tuple(receipt["point"]), stack)
-                                                         for stack in receipt["change"]])
-        elif not applied and receipt["op"] == "withdraw":
-            saved = self._drops.commit(dim, pos, record, [(tuple(receipt["point"]), receipt["reserved"][0])])
-        else:
-            saved = self._inventory.write(dim, pos, record)
-        if saved:
-            self._decisions.pop(key, None)
-            self._reported.discard(key)
-        return saved
-
     def _native_exchange(self, dim, pos, native_pos, snapshot, slot, after, record, receipt):
         name, items = snapshot
         receipt.update(native=list(native_pos), name=name, slot=slot, before=items[slot], after=after)
@@ -266,7 +218,7 @@ class LogisticsWork(object):
             return False
         current = self._native(dim, native_pos)
         if current != snapshot:
-            self._recover(dim, pos, False)
+            self.transfer.recover(dim, pos, False)
             return False
         component = self._factory.CreateItem(self._level)
         success = component.SpawnItemToContainer(after or {}, slot, native_pos, dim)
@@ -275,7 +227,7 @@ class LogisticsWork(object):
             current = self._native(dim, native_pos)
             if current == snapshot:
                 applied = False
-        self._recover(dim, pos, applied)
+        self.transfer.recover(dim, pos, applied)
         return applied is True
 
     def _move(self, dim, source, target, limit=64):
@@ -368,7 +320,8 @@ class LogisticsWork(object):
         name = self._name(dim, source)
         if name in CELLS:
             record = self._record(dim, source)
-            if not record["items"] or item_name(record["items"][0]) != (FULL if name == CHARGER else EMPTY):
+            if (record.get("progress") or not record["items"]
+                    or item_name(record["items"][0]) != (FULL if name == CHARGER else EMPTY)):
                 return
         if name in CELLS + (CRATE, COLLECTOR):
             self._busy.remove((dim, pos))
@@ -434,27 +387,9 @@ class LogisticsWork(object):
         contents, take = self._accept(record, name, payload)
         if not take:
             return False
-        if name in MACHINES:
-            rest = dict(drop.item, count=drop.item["count"] - take)
-            record.update(logistics=True, transfer={"op": "capture", "point": list(drop.pos),
-                          "result": contents, "reserved": [drop.item], "change": [rest] if rest["count"] else []})
-            if not self._inventory.write(dim, pos, record):
-                return False
-            taken = self._drops.take(drop, COLLECTION_AREA, dim, source, self._stations.tick)
-            return self._recover(dim, pos, taken) and taken
-        if not self._drops.take(drop, COLLECTION_AREA, dim, source, self._stations.tick):
-            return False
-        record["items"], record["logistics"] = contents, True
-        if name in SIMPLE_FORMS:
-            record["simple_first"] = True
-        remaining = deepcopy(drop.item)
-        remaining["count"] -= take
-        saved = self._inventory.write(dim, pos, record)
-        if not saved:
-            remaining = drop.item
-        if remaining["count"]:
-            self._stations.send(dim, drop.pos, [remaining])
-        return saved
+        record["logistics"] = True
+        return self.transfer.capture(dim, pos, record, drop, COLLECTION_AREA, source,
+                                     self._stations.tick, contents, take, name in SIMPLE_FORMS)
 
     def _container_at(self, dim, pos):
         name = self._name(dim, pos)
@@ -513,7 +448,7 @@ class LogisticsWork(object):
             return
         self._busy.add(key)
         try:
-            if not self._recover(dim, pos):
+            if not self.transfer.recover(dim, pos):
                 return
             record = self._record(dim, pos)
             share = sum(row["count"] for row in record["items"]) // shares
@@ -561,7 +496,7 @@ class LogisticsWork(object):
             record["transfer"] = {"op": "withdraw", "point": list(point), "reserved": [payload]}
             if self._inventory.write(dim, pos, record):
                 applied = self._factory.CreateItem(player).SpawnItemToPlayerInv(payload, player)
-                self._recover(dim, pos, bool(applied))
+                self.transfer.recover(dim, pos, bool(applied))
         finally:
             self._busy.remove(key)
             self._orphan(dim, pos)
@@ -634,7 +569,7 @@ class LogisticsWork(object):
             return
         self._busy.add(key)
         try:
-            if self._recover(dim, pos) and self._collect(dim, pos, pos):
+            if self.transfer.recover(dim, pos) and self._collect(dim, pos, pos):
                 self._delay(dim, pos, 9 if name in SIMPLE_CHUTES else 8)
         finally:
             self._busy.remove(key)
@@ -650,7 +585,7 @@ class LogisticsWork(object):
             return
         self._busy.add(key)
         try:
-            if not self._recover(dim, pos):
+            if not self.transfer.recover(dim, pos):
                 return
         finally:
             self._busy.remove(key)
@@ -674,7 +609,7 @@ class LogisticsWork(object):
             return
         self._busy.add(key)
         try:
-            if not self._recover(dim, pos):
+            if not self.transfer.recover(dim, pos):
                 return
             if name == SPLITTER:
                 self._delay(dim, pos, 8)
@@ -746,7 +681,7 @@ class LogisticsWork(object):
 
     def _refund_locked(self, dim, pos):
         record = self._record(dim, pos)
-        if record.get("transfer") and not self._recover(dim, pos):
+        if record.get("transfer") and not self.transfer.recover(dim, pos):
             # 保留有争议的转账凭据，先退还机器中无争议的其余库存。
             record = self._record(dim, pos)
             items, record["items"] = record["items"], []
@@ -759,6 +694,9 @@ class LogisticsWork(object):
         record = self._record(dim, pos)
         remaining = dict(record, items=[]) if record.get("form_token") else None
         point = tuple(value + 0.5 for value in pos)
+        # 旧存档会将放电中的电容器保存为满电，拆除前按处理槽产物结算。
+        if record.get("progress") and record["items"] and item_name(record["items"][0]) == FULL:
+            record["items"] = [dict(newItemName=EMPTY, newAuxValue=0, count=1)]
         items = record["items"] + record.get("remaining", [])
         self._drops.commit(dim, pos, remaining, [(point, item) for item in items])
 

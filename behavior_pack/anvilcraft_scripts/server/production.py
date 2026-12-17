@@ -5,9 +5,9 @@
 from math import floor
 
 from anvilcraft_scripts.common.batch import aux, recipe_plan
-from anvilcraft_scripts.common.drop_recipes import item_name
+from anvilcraft_scripts.common.drop_recipes import TABLES, item_name
 from anvilcraft_scripts.common.industry import COLLECTOR, CUTTER
-from anvilcraft_scripts.common.logistics import COLLECTION_AREA, DIRECTIONS, SIMPLE_FORMS, offset
+from anvilcraft_scripts.common.logistics import COLLECTION_AREA, DIRECTIONS, LOGISTICS, SIMPLE_FORMS, offset
 from anvilcraft_scripts.server.inventory import insert
 
 RADII = (1, 2, 4, 8)
@@ -138,6 +138,8 @@ class Production(object):
             native = self.flow._native(dim, target)
             dest = self.flow._record(dim, target)
             dest_name = self.m.name(dim, target)
+            if not native and dest_name not in TABLES + LOGISTICS:
+                return False
             if native:
                 dest["items"] = [s for s in native[1] if s]
             for stack in stacks:

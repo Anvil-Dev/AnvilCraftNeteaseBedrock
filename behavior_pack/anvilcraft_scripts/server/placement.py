@@ -124,12 +124,13 @@ def place(m, dim, pos, facing, distance):
         return
     m.busy.update((key, (dim, source)))
     try:
-        if not m.flow._recover(dim, pos):
+        if not m.flow.transfer.recover(dim, pos):
             return
         record = m.flow._record(dim, pos)
         native = m.flow._native(dim, source)
         source_record = m.flow._record(dim, source)
-        if source_record.get("transfer") or source_record.get("form_token") or source_record.get("dispatch"):
+        if (source_record.get("transfer") or source_record.get("form_token")
+                or source_record.get("dispatch") or source_record.get("progress")):
             return
         ground = None
         if not record["items"]:
@@ -155,12 +156,8 @@ def place(m, dim, pos, facing, distance):
                     return
             elif ground is not None:
                 drop = ground[index]
-                record["transfer"] = dict(op="capture", result=[one], reserved=[item], point=list(drop.pos),
-                                          change=[rest] if rest["count"] else [])
-                if not m.stations.inventory.write(dim, pos, record):
-                    return
-                taken = m.flow._drops.take(drop, COLLECTION_AREA, dim, source, m.stations.tick)
-                if not m.flow._recover(dim, pos, taken) or not taken:
+                if not m.flow.transfer.capture(dim, pos, record, drop, COLLECTION_AREA, source,
+                                               m.stations.tick, [one], 1):
                     return
             else:
                 m.flow._debit(source_record, m.name(dim, source), index, 1)
@@ -175,13 +172,13 @@ def place(m, dim, pos, facing, distance):
         if not block or before != m.forms.block(dim, target):
             return
         record["transfer"] = dict(op="place", original=record["items"], reserved=[stack], target=list(target),
-                                  before=before, after=block, point=[v + 0.5 for v in source],
+                                  point=[v + 0.5 for v in source],
                                   bucket=item_name(stack) == "minecraft:powder_snow_bucket")
         record["items"] = []
         if not m.stations.inventory.write(dim, pos, record):
             return
         placed = before == m.forms.block(dim, target) and m.blocks.SetBlockNew(target, block, 0, dim, True)
-        m.flow._recover(dim, pos, bool(placed))
+        m.flow.transfer.recover(dim, pos, bool(placed))
     finally:
         m.busy.difference_update((key, (dim, source)))
         m.flow._orphan(dim, pos)

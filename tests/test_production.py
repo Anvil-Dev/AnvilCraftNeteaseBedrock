@@ -59,6 +59,11 @@ class ProductionTests(LogisticsFixture, unittest.TestCase):
         self.assertFalse(self.contents(self.pos))
         self.assertEqual([64, 6], [s["count"] for s in self.world.containers[0, self.dest]])
 
+    def test_unreadable_chest_does_not_consume_inputs(self):
+        self.cell(self.dest, "minecraft:chest")
+        self.tick(self.pos)
+        self.assertEqual([self.item("stone", 35)], self.contents(self.pos))
+
     def test_rejected_output_reloads_without_recrafting(self):
         self.box(self.dest)
         self.world.refuse_container = True

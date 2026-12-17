@@ -7,6 +7,7 @@ from collections import Counter
 
 from anvilcraft_scripts.common.logistics import EJECTION_AREA
 from anvilcraft_scripts.server.inventory import Inventories
+from anvilcraft_scripts.server.transfer import ItemTransfer
 from anvilcraft_scripts.common.drop_recipes import (
     CAULDRON, Drop, RECIPES, RESIN_COOKING, in_recipe_area, match_drops, products, usable_platform,
 )
@@ -181,6 +182,7 @@ class DropWork(object):
         self._system = system
         self._log = log
         self.inventory = Inventories(self._factory, self._level, log)
+        self.transfer = ItemTransfer(self, log)
         self._machines = DropDelivery(system, self._factory, self._level, log, self.inventory)
         self._delivery = DropDelivery(system, self._factory, self._level, log)
         self._claimed = {}

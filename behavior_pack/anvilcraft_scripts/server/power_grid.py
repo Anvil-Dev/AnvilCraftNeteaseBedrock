@@ -121,18 +121,19 @@ class Grid(object):
         key = dim, pos
         record = self.m.flow._record(dim, pos)
         charging = name == CHARGER
-        required, product = (EMPTY, FULL) if charging else (FULL, EMPTY)
+        required = (EMPTY,) if charging else ((FULL, EMPTY) if record.get("progress") else (FULL,))
         paused = self.m.powered(dim, pos, -1)
         running = (not paused and not record.get("transfer") and record["items"]
-                   and item_name(record["items"][0]) == required)
+                   and item_name(record["items"][0]) in required)
         self.net.register(key, 0, -70 if charging and running else 0)
         working = self.net.working(key)
         self.m.active(dim, pos, not working, 2 if paused else int(not working))
         if not running or charging and not working:
             return
         record["progress"] = record.get("progress", 0) + 1
+        if not charging or record["progress"] >= 1200:
+            record["items"] = [dict(newItemName=FULL if charging else EMPTY, newAuxValue=0, count=1)]
         if record["progress"] >= 1200:
-            record["items"] = [dict(newItemName=product, newAuxValue=0, count=1)]
             record["progress"] = 0
         if self.m.stations.inventory.write(dim, pos, record):
             if not charging:

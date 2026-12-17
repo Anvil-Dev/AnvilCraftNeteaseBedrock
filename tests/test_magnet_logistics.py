@@ -320,7 +320,7 @@ class MechanismTests(LogisticsFixture, unittest.TestCase):
             self.assertEqual((entity, {"Damage": 91}), (received["extraId"], received["userData"]))
             self.assertEqual([], self.contents(self.pos))
 
-    def test_body_collection_preserves_full_remainder_and_refunds_on_failed_save(self):
+    def test_body_collection_keeps_original_on_failed_save_and_returns_remainder(self):
         self.cell(self.pos, CHUTE)
         self.world.power.add((0, self.pos))
         self.world.drops["input"] = GroundItem("minecraft:diamond", 7, (0.5, 63.625, 0.5), 0)
@@ -328,9 +328,12 @@ class MechanismTests(LogisticsFixture, unittest.TestCase):
         self.assertIn("input", self.world.drops)
         self.world.power.clear()
         self.world.allow_save = False
+        self.world.refuse.add("minecraft:diamond")
         self.tick(self.pos, 8)
+        self.bind()
         self.assertEqual([], self.contents(self.pos))
-        self.assertEqual(7, sum(row.item["count"] for row in self.dropped("diamond")))
+        self.assertEqual(7, self.world.drops["input"].item["count"])
+        self.world.refuse.clear()
         self.world.allow_save = True
         self.record(self.pos, *([self.item("diamond", 64)] * 8 + [self.item("diamond", 63)]))
         self.box((0, 62, 0), [self.item("stone", 64)])
@@ -731,9 +734,9 @@ class MechanismTests(LogisticsFixture, unittest.TestCase):
         self.world.allow_save = True
         self.world.after_native_write = None
         self.bind()
-        self.logistics._recover(0, self.pos)
+        self.logistics.transfer.recover(0, self.pos)
         self.assertEqual(11, self.contents(self.pos)[0]["count"])
-        self.logistics._recover(0, self.pos)
+        self.logistics.transfer.recover(0, self.pos)
         self.assertEqual(11, self.contents(self.pos)[0]["count"])
 
     def test_unknown_transfer_never_refunds_after_player_takes_identical_snapshot(self):

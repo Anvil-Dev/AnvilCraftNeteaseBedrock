@@ -53,6 +53,17 @@ class PowerTests(LogisticsFixture, unittest.TestCase):
         self.assertEqual(1, len(self.contents(self.pos)))
         self.assertFalse(self.world.player_inventory)
 
+    def test_break_during_discharge_only_returns_empty_capacitor(self):
+        self.cell(self.pos, DISCHARGER)
+        self.record(self.pos, dict(newItemName=FULL, count=1))
+        self.tick(self.pos)
+        self.bind()
+        self.tick(self.pos)
+        self.assertEqual(64, self.events._automation.grid.net.power[0, self.pos])
+        self.world.SetBlockNew(self.pos, {"name": "minecraft:air"}, 0, 0)
+        self.logistics.advance(30)
+        self.assertEqual([EMPTY], [row.item["newItemName"] for row in self.world.drops.values()])
+
     def test_pole_only_top_transmits_and_breaking_middle_removes_rest(self):
         self.cell(self.pos, POLES[0])
         self.tick(self.pos)

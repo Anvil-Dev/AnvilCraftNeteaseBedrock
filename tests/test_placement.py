@@ -36,14 +36,43 @@ class PlacementTests(LogisticsFixture, unittest.TestCase):
         self.assertFalse(self.contents(self.pos))
 
     def test_reload_between_reservation_and_block_write(self):
-        old = self.world.SetBlockNew
-        self.world.SetBlockNew = lambda *args: self.fail("interrupted")
-        with self.assertRaises(AssertionError):
+        class InterruptedWrite(Exception):
+            pass
+
+        write = self.stations.inventory.write
+
+        def interrupt(dim, pos, record):
+            if record.get("transfer", {}).get("op") == "place":
+                raise InterruptedWrite()
+            return write(dim, pos, record)
+
+        self.stations.inventory.write = interrupt
+        with self.assertRaises(InterruptedWrite):
             self.m.impact(0, self.pos, PLACER, 0)
-        self.world.SetBlockNew = old
         self.bind()
         self.events._automation.impact(0, self.pos, PLACER, 0)
         self.assertEqual("minecraft:stone", self.world.cells[0, (2, 63, 0)])
+        self.assertEqual(2, self.world.containers[0, (-2, 63, 0)][1]["count"])
+
+    def test_removed_block_is_not_refunded_after_lost_placement_outcome(self):
+        target = (2, 63, 0)
+        write = self.world.SetBlockNew
+
+        def lose_outcome(*args):
+            result = write(*args)
+            self.world.allow_save = False
+            return result
+
+        self.world.SetBlockNew = lose_outcome
+        self.m.impact(0, self.pos, PLACER, 0)
+        self.assertEqual("minecraft:stone", self.world.cells[0, target])
+        write(target, {"name": "minecraft:air"}, 0, 0)
+        self.world.allow_save = True
+        self.world.SetBlockNew = write
+        self.bind()
+        self.events._automation.impact(0, self.pos, PLACER, 0)
+        self.assertEqual("minecraft:air", self.world.cells[0, target])
+        self.assertFalse(self.contents(self.pos))
         self.assertEqual(2, self.world.containers[0, (-2, 63, 0)][1]["count"])
 
     def test_wet_trap_progress_biome_and_collection_once(self):

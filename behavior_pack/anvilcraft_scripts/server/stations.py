@@ -18,6 +18,7 @@ class Stations(object):
         self.factory, self.level = api.GetEngineCompFactory(), api.GetLevelId()
         self.inventory = drop_work.inventory
         self._drops = drop_work
+        self.transfer = drop_work.transfer
         self.busy = set()
         self._used = {}
         self.tick = 0
@@ -53,7 +54,7 @@ class Stations(object):
             self.busy.remove(key)
 
     def _return_inventory_locked(self, dim, pos):
-        if self.inventory.get(dim, pos).get("transfer"):
+        if not self.transfer.recover(dim, pos):
             return
         self._restore_liquid(dim, pos)
         record = self.inventory.get(dim, pos)
@@ -107,7 +108,8 @@ class Stations(object):
                 self.inventory.write(dim, pos, record)
 
     def absorb(self, dim, pos, name):
-        """先确认完整掉落物快照，接收失败时退回已取走的物品。"""
+        if not self.transfer.recover(dim, pos):
+            return
         for drop in self._drops.snapshot(name, dim, pos):
             record = self.inventory.get(dim, pos)
             if record.get("transfer") or record.get("form_token"):
@@ -115,16 +117,7 @@ class Stations(object):
             items, take = insert(record["items"], drop.item, 8, self.maximum(drop.item), True)
             if not take or self._name(dim, pos) != name:
                 continue
-            if not self._drops.take(drop, name, dim, pos, self.tick):
-                continue
-            record["items"] = items
-            if self.inventory.write(dim, pos, record):
-                if take < drop.item["count"]:
-                    rest = deepcopy(drop.item)
-                    rest["count"] -= take
-                    self.send(dim, drop.pos, [rest])
-            else:
-                self.send(dim, drop.pos, [drop.item])
+            self.transfer.capture(dim, pos, record, drop, name, pos, self.tick, items, take)
 
     def block_tick(self, args):
         name = args["blockName"]

@@ -70,7 +70,7 @@ class Automation(object):
             return
         self.busy.add((dim, pos))
         try:
-            if not self.flow._recover(dim, pos):
+            if not self.flow.transfer.recover(dim, pos):
                 return
             if name == DEVOURER and self.flow._record(dim, pos)["items"]:
                 self.flow._refund_locked(dim, pos)

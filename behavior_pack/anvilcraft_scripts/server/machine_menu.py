@@ -275,7 +275,7 @@ class MachineMenu(object):
             record.update(logistics=True, transfer={"op": "pull", "result": contents,
                           "reserved": [dict(item, count=amount)]})
             if self.stations.inventory.write(dim, pos, record):
-                self.flow._recover(dim, pos, bool(self.stations.replace_carried(player, item, amount)))
+                self.flow.transfer.recover(dim, pos, bool(self.stations.replace_carried(player, item, amount)))
         finally:
             self.stations.busy.remove(key)
             self.flow._orphan(dim, pos)
