@@ -127,7 +127,7 @@ def place(m, dim, pos, facing, distance):
         if not m.flow.transfer.recover(dim, pos):
             return
         record = m.flow._record(dim, pos)
-        native = m.flow._native(dim, source)
+        native = m.flow.containers.native(dim, source)
         source_record = m.flow._record(dim, source)
         if (source_record.get("transfer") or source_record.get("form_token")
                 or source_record.get("dispatch") or source_record.get("progress")):
@@ -136,7 +136,9 @@ def place(m, dim, pos, facing, distance):
         if not record["items"]:
             if native:
                 items = native[1]
-            elif m.flow._container_at(dim, source):
+            elif m.flow.containers.is_native(m.name(dim, source)):
+                return
+            elif m.flow.containers.is_machine(m.name(dim, source)):
                 items = source_record["items"]
             else:
                 ground = m.flow._drops.snapshot(COLLECTION_AREA, dim, source)
@@ -151,7 +153,7 @@ def place(m, dim, pos, facing, distance):
             record["logistics"] = True
             if native:
                 receipt = dict(op="pull", result=[one], reserved=[one])
-                if not m.flow._native_exchange(dim, pos, source, native, index, rest if rest["count"] else None,
+                if not m.flow.containers.exchange(dim, pos, source, native, index, rest if rest["count"] else None,
                                                record, receipt):
                     return
             elif ground is not None:
@@ -160,7 +162,7 @@ def place(m, dim, pos, facing, distance):
                                                m.stations.tick, [one], 1):
                     return
             else:
-                m.flow._debit(source_record, m.name(dim, source), index, 1)
+                m.flow.containers.debit(source_record, m.name(dim, source), index, 1)
                 record["items"] = [one]
                 if not m.stations.inventory.change([(dim, pos, record), (dim, source, source_record)]):
                     return

@@ -5,10 +5,9 @@
 from math import floor
 
 from anvilcraft_scripts.common.batch import aux, recipe_plan
-from anvilcraft_scripts.common.drop_recipes import TABLES, item_name
+from anvilcraft_scripts.common.drop_recipes import item_name
 from anvilcraft_scripts.common.industry import COLLECTOR, CUTTER
-from anvilcraft_scripts.common.logistics import COLLECTION_AREA, DIRECTIONS, LOGISTICS, SIMPLE_FORMS, offset
-from anvilcraft_scripts.server.inventory import insert
+from anvilcraft_scripts.common.logistics import COLLECTION_AREA, DIRECTIONS, offset
 
 RADII = (1, 2, 4, 8)
 INTERVALS = (0, 2, 10, 60)
@@ -134,26 +133,9 @@ class Production(object):
             for i in range(0, output["count"], maximum):
                 stacks.append(dict(output, count=min(maximum, output["count"] - i)))
         remaining = [dict(s, count=s["count"] - n) for s, n in zip(record["items"], uses) if s["count"] > n]
-        if self.flow._container_at(dim, target):
-            native = self.flow._native(dim, target)
-            dest = self.flow._record(dim, target)
-            dest_name = self.m.name(dim, target)
-            if not native and dest_name not in TABLES + LOGISTICS:
+        if self.flow.containers.contains(dim, target):
+            if not self.flow.containers.fits(dim, target, stacks):
                 return False
-            if native:
-                dest["items"] = [s for s in native[1] if s]
-            for stack in stacks:
-                if native:
-                    contents, take = insert(dest["items"], stack, len(native[1]), self.m.stations.maximum(stack))
-                else:
-                    if dest.get("transfer") or dest.get("dispatch"):
-                        return False
-                    contents, take = self.flow._accept(dest, dest_name, stack)
-                if take != stack["count"]:
-                    return False
-                dest["items"] = contents
-                if dest_name in SIMPLE_FORMS:
-                    dest["simple_first"] = True
             record.update(items=stacks, dispatch=list(target), remaining=remaining)
             if not self.m.stations.inventory.write(dim, pos, record):
                 return False

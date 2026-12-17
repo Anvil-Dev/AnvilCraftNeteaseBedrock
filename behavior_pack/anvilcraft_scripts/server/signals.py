@@ -22,10 +22,12 @@ def control_tick(m, name, dim, pos, facing, data):
                 if drop.entity not in seen:
                     stacks.append(drop.item)
                     seen.add(drop.entity)
-            native = m.flow._native(dim, target)
+            native = m.flow.containers.native(dim, target)
             if native:
                 stacks.extend(s for s in native[1] if s)
-            elif m.flow._container_at(dim, target):
+            elif m.flow.containers.is_native(m.name(dim, target)):
+                return
+            elif m.flow.containers.is_machine(m.name(dim, target)):
                 stacks.extend(m.flow._record(dim, target)["items"])
         power = detector(stacks, config)
     elif name == COMPARE:

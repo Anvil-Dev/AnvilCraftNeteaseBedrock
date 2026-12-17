@@ -180,7 +180,7 @@ class Automation(object):
             self.flow._orphan(dim, pos)
 
     def collect(self, dim, pos, cell, output):
-        container = self.flow._container_at(dim, output)
+        container = self.flow.containers.contains(dim, output)
         clear = self.flow._clear_center(dim, output)
         if not container and not clear:
             return

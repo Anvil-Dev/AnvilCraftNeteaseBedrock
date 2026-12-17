@@ -4,8 +4,7 @@
 
 from copy import deepcopy
 
-from anvilcraft_scripts.common.industry import CELLS, CHARGER, COLLECTOR, CRATE, CUTTER, EMPTY, FILTER, FULL, MACHINES, NO_INVENTORY, POLE, WIRE
-from anvilcraft_scripts.common.signals import matches
+from anvilcraft_scripts.common.industry import CELLS, CHARGER, COLLECTOR, CRATE, EMPTY, FILTER, FULL, MACHINES, NO_INVENTORY, POLE, WIRE
 from anvilcraft_scripts.common.drop_recipes import TABLES, item_name
 from anvilcraft_scripts.common.logistics import (
     CHUTES, COLLECTION_AREA, CONTAINERS, COOLDOWN_KEY, DIRECTIONS, EJECTION_AREA, LOGISTICS,
@@ -15,7 +14,7 @@ from anvilcraft_scripts.common.logistics import (
 )
 from anvilcraft_scripts.common.magnets import STATE_EVENT
 from anvilcraft_scripts.server.chute_forms import ChuteForms
-from anvilcraft_scripts.server.inventory import insert, stack_equal
+from anvilcraft_scripts.server.containers import ContainerAccess
 
 
 class LogisticsWork(object):
@@ -27,6 +26,8 @@ class LogisticsWork(object):
         self._log, self._stations, self._drops = log, stations, drop_work
         self._inventory = stations.inventory
         self._busy = stations.busy
+        self.containers = ContainerAccess(self._factory, self._level, self._name, stations.maximum,
+                                          self._inventory, drop_work.transfer)
         self._used = {}
         self.transfer = drop_work.transfer
         self._forms = ChuteForms(api, log, stations, drop_work)
@@ -151,85 +152,6 @@ class LogisticsWork(object):
             self._busy.remove(key)
         return True
 
-    def _native(self, dim, pos):
-        name = self._name(dim, pos)
-        if name not in CONTAINERS and not (name and name.endswith("_shulker_box")):
-            return None
-        items = self._factory.CreateItem(self._level)
-        count = items.GetContainerSize(pos, dim)
-        if not 0 < count <= 108:
-            return None
-        contents = []
-        for slot in range(count):
-            item = items.GetContainerItem(pos, slot, dim, True)
-            contents.append(item if item and item.get("count", 0) > 0 else None)
-        return name, contents
-
-    def volume(self, item):
-        maximum = self._stations.maximum(item)
-        return ((63 + maximum) // maximum) * item["count"]
-
-    def _accept(self, record, name, item):
-        if record.get("transfer") or record.get("form_token") or record.get("dispatch"):
-            return record["items"], 0
-        if record.get("layout"):
-            allowed = [s for s in record["layout"] if s and item_name(s) == item_name(item)
-                       and s.get("newAuxValue", 0) == item.get("newAuxValue", 0)]
-            if not allowed:
-                return record["items"], 0
-        if name == CUTTER:
-            return insert(record["items"], item, 1, self._stations.maximum(item))
-        if name in SIMPLE_FORMS:
-            if record.get("simple_first", bool(record["items"])) or len(record["items"]) >= 9:
-                return record["items"], 0
-            payload = deepcopy(item)
-            payload["count"] = min(item["count"], self._stations.maximum(item))
-            return [payload] + record["items"], payload["count"]
-        if name in CELLS:
-            if record["items"] or item_name(item) != (EMPTY if name == CHARGER else FULL):
-                return record["items"], 0
-            return [dict(item, count=1)], 1
-        if name == CRATE:
-            maximum = self._stations.maximum(item)
-            used = sum(self.volume(row) for row in record["items"])
-            fit = max(0, (2048 - used) // ((63 + maximum) // maximum))
-            contents, taken = insert(record["items"], dict(item, count=min(item["count"], fit)), 2048, maximum)
-            if record.get("dispose") and not item.get("eternal"):
-                taken = item["count"]
-            return contents, taken
-        if name in (OVERFLOW, SPLITTER):
-            return insert(record["items"], item, 1 if name == OVERFLOW else 16, self._stations.maximum(item))
-        wanted = record.get("filter")
-        variant = item.get("newAuxValue", item.get("auxValue", 0))
-        if isinstance(wanted, dict):
-            if not matches(wanted, item):
-                return record["items"], 0
-        elif wanted and wanted != [item_name(item), variant]:
-            return record["items"], 0
-        return insert(record["items"], item, 8 if name in TABLES else 9,
-                      self._stations.maximum(item), name in TABLES)
-
-    def _native_exchange(self, dim, pos, native_pos, snapshot, slot, after, record, receipt):
-        name, items = snapshot
-        receipt.update(native=list(native_pos), name=name, slot=slot, before=items[slot], after=after)
-        record["transfer"] = receipt
-        record["logistics"] = True
-        if not self._inventory.write(dim, pos, record):
-            return False
-        current = self._native(dim, native_pos)
-        if current != snapshot:
-            self.transfer.recover(dim, pos, False)
-            return False
-        component = self._factory.CreateItem(self._level)
-        success = component.SpawnItemToContainer(after or {}, slot, native_pos, dim)
-        applied = True if success else None
-        if not success:
-            current = self._native(dim, native_pos)
-            if current == snapshot:
-                applied = False
-        self.transfer.recover(dim, pos, applied)
-        return applied is True
-
     def _move(self, dim, source, target, limit=64):
         source_name, target_name = self._name(dim, source), self._name(dim, target)
         if source_name not in LOGISTICS or (dim, target) in self._busy:
@@ -244,14 +166,14 @@ class LogisticsWork(object):
         record = self._record(dim, source)
         if record.get("transfer") or record.get("form_token") or not record["items"]:
             return 0
-        target_record = self._record(dim, target) if target_name in TABLES + LOGISTICS else None
+        target_record = self._record(dim, target) if self.containers.is_machine(target_name) else None
         if target_record is not None:
             if target_record.get("transfer"):
                 return 0
             was_empty = not target_record["items"]
             for index, stack in enumerate(record["items"]):
                 payload = dict(stack, count=min(stack["count"], limit))
-                contents, take = self._accept(target_record, target_name, payload)
+                contents, take = self.containers.accept(target_record, target_name, payload)
                 if take:
                     break
             else:
@@ -261,7 +183,7 @@ class LogisticsWork(object):
                 target_record["simple_first"] = True
             if target_name in LOGISTICS:
                 target_record["logistics"] = True
-            self._debit(record, source_name, index, take)
+            self.containers.debit(record, source_name, index, take)
             keys = {(dim, source), (dim, target)}
             owned = keys - self._busy
             self._busy.update(owned)
@@ -276,81 +198,65 @@ class LogisticsWork(object):
                 return take if saved else 0
             finally:
                 self._busy.difference_update(owned)
-        native = self._native(dim, target)
+        native = self.containers.native(dim, target)
         if not native:
             return 0
         items = native[1]
         for index, stack in enumerate(record["items"]):
             payload = dict(stack, count=min(stack["count"], limit))
-            for slot, existing in enumerate(items):
-                if existing is not None and not stack_equal(existing, payload):
-                    continue
-                maximum = self._stations.maximum(payload)
-                take = min(payload["count"], maximum - (existing["count"] if existing else 0))
-                if take <= 0:
-                    continue
-                after = deepcopy(existing or payload)
-                after["count"] = (existing["count"] if existing else 0) + take
-                original = deepcopy(record["items"])
-                receipt = {"op": "push", "original": original, "reserved": []}
-                if source_name in SIMPLE_FORMS:
-                    receipt["simple_first"] = record.get("simple_first", bool(original))
-                reserved = deepcopy(payload)
-                reserved["count"] = take
-                receipt["reserved"] = [reserved]
-                self._debit(record, source_name, index, take)
-                self._busy.add((dim, target))
-                try:
-                    saved = self._native_exchange(
-                        dim, source, target, native, slot, after, record, receipt)
-                    return take if saved else 0
-                finally:
-                    self._busy.remove((dim, target))
+            plan = self.containers.next_slot(items, payload)
+            if not plan:
+                continue
+            slot, after, take = plan
+            original = deepcopy(record["items"])
+            receipt = {"op": "push", "original": original, "reserved": []}
+            if source_name in SIMPLE_FORMS:
+                receipt["simple_first"] = record.get("simple_first", bool(original))
+            reserved = deepcopy(payload)
+            reserved["count"] = take
+            receipt["reserved"] = [reserved]
+            self.containers.debit(record, source_name, index, take)
+            self._busy.add((dim, target))
+            try:
+                saved = self.containers.exchange(
+                    dim, source, target, native, slot, after, record, receipt)
+                return take if saved else 0
+            finally:
+                self._busy.remove((dim, target))
         return 0
-
-    def _debit(self, record, name, index, take):
-        record["items"][index]["count"] -= take
-        if index == 0 and record["items"][index]["count"] == 0 and name in SIMPLE_FORMS:
-            record["simple_first"] = False
-        record["items"] = [item for item in record["items"] if item["count"]]
 
     def _pull(self, dim, pos, source):
         if (dim, source) in self._busy:
             return
         name = self._name(dim, source)
-        if name in CELLS:
-            record = self._record(dim, source)
-            if (record.get("progress") or not record["items"]
-                    or item_name(record["items"][0]) != (FULL if name == CHARGER else EMPTY)):
-                return
-        if name in CELLS + (CRATE, COLLECTOR):
-            self._busy.remove((dim, pos))
-            try:
-                return self._move(dim, source, pos)
-            finally:
-                self._busy.add((dim, pos))
-        if name in (OVERFLOW, SPLITTER) + MACHINES:
-            # 由上游主动分配，禁止下游抢走本应分给其他出口的份额。
-            return
         if name in LOGISTICS:
-            facing = self._facing(dim, source)
-            if facing not in range(6) or offset(source, DIRECTIONS[facing]) != pos:
-                return
-            # 当前节点已持有位置锁，暂时让出给同一次服务端交换。
+            if name in CELLS:
+                record = self._record(dim, source)
+                output = FULL if name == CHARGER else EMPTY
+                if record.get("progress") or not record["items"] or item_name(record["items"][0]) != output:
+                    return
+            elif name not in (CRATE, COLLECTOR):
+                if name in (OVERFLOW, SPLITTER) + MACHINES:
+                    return
+                facing = self._facing(dim, source)
+                if facing not in range(6) or offset(source, DIRECTIONS[facing]) != pos:
+                    return
             self._busy.remove((dim, pos))
             try:
                 return self._move(dim, source, pos)
             finally:
                 self._busy.add((dim, pos))
-        if name in TABLES:
+        if name in TABLES or name is None:
             return
-        native = self._native(dim, source)
+        if not self.containers.is_native(name):
+            return self._collect(dim, pos, source)
+        native = self.containers.native(dim, source)
         if native:
             record = self._record(dim, pos)
             for slot, item in enumerate(native[1]):
                 if not item:
                     continue
-                contents, take = self._accept(record, self._name(dim, pos), item)
+                contents, take = self.containers.accept(record, self._name(dim, pos), item)
                 if not take:
                     continue
                 rest = deepcopy(item)
@@ -359,14 +265,11 @@ class LogisticsWork(object):
                 reserved["count"] = take
                 self._busy.add((dim, source))
                 try:
-                    return self._native_exchange(dim, pos, source, native, slot, rest if rest["count"] else None,
+                    return self.containers.exchange(dim, pos, source, native, slot, rest if rest["count"] else None,
                                                  record, {"op": "pull", "result": contents, "reserved": [reserved]})
                 finally:
                     self._busy.remove((dim, source))
             return
-        if name is None:
-            return
-        return self._collect(dim, pos, source)
 
     def _collect(self, dim, pos, source):
         for drop in self._drops.snapshot(COLLECTION_AREA, dim, source):
@@ -384,17 +287,12 @@ class LogisticsWork(object):
             return
         payload = deepcopy(drop.item)
         payload["count"] = min(64, payload["count"])
-        contents, take = self._accept(record, name, payload)
+        contents, take = self.containers.accept(record, name, payload)
         if not take:
             return False
         record["logistics"] = True
         return self.transfer.capture(dim, pos, record, drop, COLLECTION_AREA, source,
                                      self._stations.tick, contents, take, name in SIMPLE_FORMS)
-
-    def _container_at(self, dim, pos):
-        name = self._name(dim, pos)
-        return (name in TABLES + LOGISTICS and name not in NO_INVENTORY or name in CONTAINERS
-                or bool(name and name.endswith("_shulker_box")))
 
     def _clear_center(self, dim, pos):
         name = self._name(dim, pos)
@@ -430,7 +328,7 @@ class LogisticsWork(object):
             target = offset(target, direction)
             if self._name(dim, target) is None:
                 return
-            if not self._container_at(dim, target):
+            if not self.containers.contains(dim, target):
                 break
             targets.append(target)
         if targets and total >= len(targets):
@@ -444,7 +342,7 @@ class LogisticsWork(object):
             return
         facing = self._facing(dim, pos)
         first = offset(pos, DIRECTIONS[facing])
-        if facing == 1 or self._name(dim, first) is None or self._container_at(dim, first):
+        if facing == 1 or self._name(dim, first) is None or self.containers.contains(dim, first):
             return
         self._busy.add(key)
         try:
@@ -467,7 +365,7 @@ class LogisticsWork(object):
                     stack = record["items"][0]
                     take = min(stack["count"], remaining)
                     deliveries.append((point, dict(stack, count=take), (0, 0, 0)))
-                    self._debit(record, SPLITTER, 0, take)
+                    self.containers.debit(record, SPLITTER, 0, take)
                     remaining -= take
                 shares -= 1
                 if not shares:
@@ -489,7 +387,7 @@ class LogisticsWork(object):
             stack = record["items"][index]
             take = stack["count"] if whole or self._factory.CreatePlayer(player).isSneaking() else 1
             payload = dict(stack, count=take)
-            self._debit(record, SPLITTER, index, take)
+            self.containers.debit(record, SPLITTER, index, take)
             point = self._factory.CreatePos(player).GetFootPos()
             if point is None:
                 return
@@ -511,12 +409,12 @@ class LogisticsWork(object):
             stack = record["items"][0]
             share = max(1, stack["count"] // (len(ports) - index))
             target = offset(pos, DIRECTIONS[face])
-            if self._container_at(dim, target):
+            if self.containers.contains(dim, target):
                 if self._send_share(dim, pos, target, share, OVERFLOW):
                     worked = True
             elif self._clear_center(dim, target):
                 point = tuple(value + 0.5 for value in target)
-                self._debit(record, OVERFLOW, 0, share)
+                self.containers.debit(record, OVERFLOW, 0, share)
                 if self._drops.commit(dim, pos, record, [(point, dict(stack, count=share), (0, 0, 0))]):
                     worked = True
         return worked
@@ -526,7 +424,7 @@ class LogisticsWork(object):
         if not record["items"] or record.get("transfer") or record.get("form_token"):
             return
         if self._name(dim, target) != "minecraft:air":
-            if not magnetic or self._container_at(dim, target) or not self._clear_center(dim, target):
+            if not magnetic or self.containers.contains(dim, target) or not self._clear_center(dim, target):
                 return
         nearby = self._drops.snapshot(EJECTION_AREA if magnetic else COLLECTION_AREA, dim, target)
         for index, stack in enumerate(record["items"]):
@@ -537,7 +435,7 @@ class LogisticsWork(object):
         else:
             return
         payload = deepcopy(stack)
-        self._debit(record, self._name(dim, pos), index, take)
+        self.containers.debit(record, self._name(dim, pos), index, take)
         payload["count"] = take
         point = tuple(value + 0.5 for value in target)
         motion = tuple(value * (0.25 if magnetic else 0) for value in direction)
@@ -822,7 +720,7 @@ class LogisticsWork(object):
                     self._inventory.write(dim, pos, record)
                 return
             if item and item.get("count", 0):
-                contents, take = self._accept(record, name, item)
+                contents, take = self.containers.accept(record, name, item)
                 if take and self._stations.replace_carried(player, item, take):
                     record["items"] = contents
                     if not self._inventory.write(dim, pos, record):

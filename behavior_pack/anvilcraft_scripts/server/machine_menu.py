@@ -83,7 +83,7 @@ class MachineMenu(object):
             self.present(player, dim, pos, name, title, rows, page, record)
             return
         stacks = record["items"]
-        title = u"板条箱    %d / 2048" % sum(self.flow.volume(row) for row in stacks)
+        title = u"板条箱    %d / 2048" % sum(self.flow.containers.volume(row) for row in stacks)
         rows = [(u"存入手持物品", "deposit", 0)]
         rows.extend((u"取出 %s × %d" % (item_name(row).split(":")[-1], row["count"]), "take", i)
                     for i, row in enumerate(stacks))
@@ -266,7 +266,7 @@ class MachineMenu(object):
         item = self.stations.carried(player)
         if not item or not item.get("count"):
             return
-        contents, amount = self.flow._accept(record, name, item)
+        contents, amount = self.flow.containers.accept(record, name, item)
         if not amount:
             return
         key = dim, pos
