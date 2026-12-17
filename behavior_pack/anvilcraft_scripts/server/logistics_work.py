@@ -474,8 +474,14 @@ class LogisticsWork(object):
         if record.get("transfer") and not self.transfer.recover(dim, pos):
             # 保留有争议的转账凭据，先退还机器中无争议的其余库存。
             record = self.inventory.get(dim, pos)
-            items, record["items"] = record["items"], []
             receipt = record["transfer"]
+            if self.transfer.outcome(dim, pos, receipt) is not None:
+                # 已确认的收取需要按原始余量结算，等待恢复扫描重试整笔写入。
+                return
+            items, record["items"] = record["items"], []
+            if receipt["op"] == "capture":
+                # 保留整叠争议物品后，不能再单独发放其中的余量。
+                receipt["change"] = []
             receipt["original" if receipt["op"] in ("push", "place") else "result"] = receipt["reserved"]
             point = tuple(value + 0.5 for value in pos)
             items.extend(record.pop("remaining", []))

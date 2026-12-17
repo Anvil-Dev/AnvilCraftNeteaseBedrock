@@ -20,6 +20,9 @@ class ItemTransfer(object):
         taken = self._drops.take(drop, area, dim, source, tick)
         return self.recover(dim, pos, taken) and taken
 
+    def outcome(self, dim, pos, receipt):
+        return receipt.get("outcome", self._decisions.get((dim, pos)))
+
     def recover(self, dim, pos, applied=None):
         record = self._inventory.get(dim, pos)
         receipt = record.get("transfer")
@@ -27,7 +30,7 @@ class ItemTransfer(object):
             return True
         key = (dim, pos)
         if applied is None:
-            applied = receipt.get("outcome", self._decisions.get(key))
+            applied = self.outcome(dim, pos, receipt)
         # 目标可能已被其他玩家拆装，不能从当前方块推断上次写入的结果。
         if applied is None:
             if key not in self._reported:

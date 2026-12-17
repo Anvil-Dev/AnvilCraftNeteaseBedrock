@@ -604,6 +604,28 @@ class MechanismTests(LogisticsFixture, unittest.TestCase):
         self.assertEqual(9, self.dropped("gold_ingot")[0].item["count"])
         self.assertEqual([], self.contents(other))
 
+    def test_partial_capture_and_break_retry_return_each_item_once(self):
+        self.cell(self.pos, CHUTE)
+        self.box((0, 62, 0), [self.item("stone", 64)])
+        self.record(self.pos, *([self.item("diamond", 64)] * 8 + [self.item("diamond", 63)]))
+        self.world.drops["input"] = GroundItem("minecraft:diamond", 7, (0.5, 63.625, 0.5), 0)
+        destroy = self.world.DestroyEntity
+
+        def interrupt(entity):
+            taken = destroy(entity)
+            # 允许保存收取结果，拒绝随后两次库存与余量的联合写入。
+            self.world.save_results = [True, False, False]
+            return taken
+
+        self.world.DestroyEntity = interrupt
+        self.tick(self.pos)
+        self.world.SetBlockNew(self.pos, {"name": "minecraft:air"}, 0, 0)
+        self.bind()
+        self.logistics.advance(30)
+        self.events._drop_work.tick(30)
+        self.assertEqual(575 + 7, sum(row.item["count"] for row in self.dropped("diamond")))
+        self.assertFalse(self.contents(self.pos))
+
     def test_break_refund_is_locked_and_unknown_transfer_keeps_only_its_reservation(self):
         self.cell(self.pos, CHUTE)
         self.record(self.pos, self.item("diamond", 7))
