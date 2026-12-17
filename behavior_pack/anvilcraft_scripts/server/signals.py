@@ -8,7 +8,7 @@ from anvilcraft_scripts.common.signals import detector, pulse
 
 
 def control_tick(m, name, dim, pos, facing, data):
-    config = m.flow._record(dim, pos).get("config", {})
+    config = m.flow.inventory.get(dim, pos).get("config", {})
     if name == PULSE:
         signal = m.wires.signal(dim, offset(pos, DIRECTIONS[facing]), facing ^ 1)
         power = pulse(data, config, signal > 0)
@@ -18,7 +18,7 @@ def control_tick(m, name, dim, pos, facing, data):
             target = offset(target, DIRECTIONS[facing])
             if m.name(dim, target) is None:
                 return
-            for drop in m.flow._drops.snapshot(COLLECTION_AREA, dim, target):
+            for drop in m.flow.drops.snapshot(COLLECTION_AREA, dim, target):
                 if drop.entity not in seen:
                     stacks.append(drop.item)
                     seen.add(drop.entity)
@@ -28,7 +28,7 @@ def control_tick(m, name, dim, pos, facing, data):
             elif m.flow.containers.is_native(m.name(dim, target)):
                 return
             elif m.flow.containers.is_machine(m.name(dim, target)):
-                stacks.extend(m.flow._record(dim, target)["items"])
+                stacks.extend(m.flow.inventory.get(dim, target)["items"])
         power = detector(stacks, config)
     elif name == COMPARE:
         axes = [axis for axis in (4, 2, 0) if axis != (facing & ~1)]
@@ -47,4 +47,4 @@ def control_tick(m, name, dim, pos, facing, data):
     variant = int(bool(power))
     if name == COMPARE:
         variant += 2 * int(bool(config.get("precise"))) + 4 * int(bool(config.get("axis")))
-    m.active(dim, pos, bool(power), variant)
+    m.world.active(dim, pos, bool(power), variant)

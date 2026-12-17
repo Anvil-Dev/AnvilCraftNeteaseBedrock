@@ -33,10 +33,10 @@ class PowerTests(LogisticsFixture, unittest.TestCase):
         self.cell(source, POWER)
         self.tick(source)
         self.tick(self.pos, 2)
-        self.assertEqual(2, self.logistics._record(0, self.pos)["progress"])
+        self.assertEqual(2, self.logistics.inventory.get(0, self.pos)["progress"])
         self.bind()
         self.tick(self.pos)
-        self.assertEqual(2, self.logistics._record(0, self.pos)["progress"])
+        self.assertEqual(2, self.logistics.inventory.get(0, self.pos)["progress"])
         self.tick(source)
         self.tick(self.pos, 1198)
         self.assertEqual(FULL, self.contents(self.pos)[0]["newItemName"])
@@ -49,7 +49,7 @@ class PowerTests(LogisticsFixture, unittest.TestCase):
         self.assertEqual(0, self.events._automation.grid.net.power[0, self.pos])
         self.world.allow_save = True
         self.tick(self.pos)
-        self.logistics._withdraw("player", 0, self.pos, self.logistics._record(0, self.pos))
+        self.logistics.withdraw("player", 0, self.pos, self.logistics.inventory.get(0, self.pos))
         self.assertEqual(1, len(self.contents(self.pos)))
         self.assertFalse(self.world.player_inventory)
 

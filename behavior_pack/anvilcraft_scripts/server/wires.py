@@ -8,32 +8,46 @@ from anvilcraft_scripts.common.magnets import STATE_EVENT
 
 
 class Wires(object):
-    def __init__(self, machines):
-        self.m = machines
+    def __init__(self, world, stations):
+        self.world = world
+        self.stations = stations
         self.seen = set()
         self.frame = -1
 
+    def powered(self, dim, pos, ignored):
+        for index, side in enumerate(DIRECTIONS):
+            target = offset(pos, side)
+            if index != ignored and self.world.name(dim, target) in CONTROLS + (WIRE, PLATE) and self.signal(dim, target, index ^ 1):
+                return True
+        redstone = self.world.factory.CreateRedStone(self.world.level)
+        if not redstone.GetBlockPoweredState(pos, dim) and redstone.GetStrength(pos, dim) <= 0:
+            return False
+        if ignored == -1 or not redstone.GetStrength(offset(pos, DIRECTIONS[ignored]), dim):
+            return True
+        return any(redstone.GetStrength(offset(pos, side), dim) > 0
+                   for index, side in enumerate(DIRECTIONS) if index != ignored)
+
     def signal(self, dim, pos, toward):
-        name = self.m.name(dim, pos)
+        name = self.world.name(dim, pos)
         if name in CONTROLS:
-            if self.m.flow._facing(dim, pos) != toward ^ 1:
+            if self.world.facing(dim, pos) != toward ^ 1:
                 return 0
-            data = self.m.forms.entity_data(dim, pos)
+            data = self.world.forms.entity_data(dim, pos)
             return (data["power"] or 0) if data is not None else 0
         if name == PLATE:
-            data = self.m.forms.entity_data(dim, pos)
+            data = self.world.forms.entity_data(dim, pos)
             return (data["power"] or 0) if data is not None else 0
         if name == WIRE:
-            data = self.m.forms.entity_data(dim, pos)
+            data = self.world.forms.entity_data(dim, pos)
             if data is None or not ((data["ports"] or 0) & (1 << toward)):
                 return 0
-            face = self.m.flow._facing(dim, pos)
+            face = self.world.facing(dim, pos)
             if toward not in PORT_FACES[face] or self.connect(dim, pos, face, toward) is not None:
                 return 0
             return data["power"] or 0
         if name is None or name == "minecraft:air":
             return 0
-        return self.m.factory.CreateRedStone(self.m.level).GetStrength(pos, dim) or 0
+        return self.world.factory.CreateRedStone(self.world.level).GetStrength(pos, dim) or 0
 
     def connect(self, dim, pos, face, side):
         near = offset(pos, DIRECTIONS[side])
@@ -42,29 +56,29 @@ class Wires(object):
                                          (offset(near, DIRECTIONS[face]), side ^ 1, face ^ 1),
                                          (offset(near, DIRECTIONS[face ^ 1]), face, side ^ 1),
                                          (offset(near, DIRECTIONS[face]), face, side ^ 1)):
-            if self.m.name(dim, target) != WIRE or self.m.flow._facing(dim, target) != attachment:
+            if self.world.name(dim, target) != WIRE or self.world.facing(dim, target) != attachment:
                 continue
-            data = self.m.forms.entity_data(dim, target)
+            data = self.world.forms.entity_data(dim, target)
             if data is not None and not ((data["disabled"] or 0) & (1 << back)):
                 return target
 
     def tick(self, dim, pos):
-        tick = self.m.stations.tick
+        tick = self.stations.tick
         if self.frame != tick:
             self.frame = tick
             self.seen.clear()
         queue, nodes, power = [pos], [], 0
         while queue:
             cell = queue.pop()
-            if (dim, cell) in self.seen or self.m.name(dim, cell) != WIRE:
+            if (dim, cell) in self.seen or self.world.name(dim, cell) != WIRE:
                 continue
             self.seen.add((dim, cell))
-            face = self.m.flow._facing(dim, cell)
+            face = self.world.facing(dim, cell)
             support = offset(cell, DIRECTIONS[face])
-            if self.m.name(dim, support) in ("minecraft:air", "minecraft:water", "minecraft:lava"):
-                self.m.mine(dim, cell, WIRE, False)
+            if self.world.name(dim, support) in ("minecraft:air", "minecraft:water", "minecraft:lava"):
+                self.world.mine(dim, cell, WIRE, False)
                 continue
-            data = self.m.forms.entity_data(dim, cell)
+            data = self.world.forms.entity_data(dim, cell)
             if data is None:
                 continue
             mask, disabled = 0, data["disabled"] or 0
@@ -78,7 +92,7 @@ class Wires(object):
                     mask |= 1 << side
                 else:
                     near = offset(cell, DIRECTIONS[side])
-                    if self.m.name(dim, near) == WIRE:
+                    if self.world.name(dim, near) == WIRE:
                         continue
                     strength = self.signal(dim, near, side ^ 1)
                     if strength:
@@ -93,5 +107,5 @@ class Wires(object):
         for cell, data, mask in nodes:
             if data["ports"] != mask or data["power"] != power:
                 data["ports"], data["power"] = mask, power
-                self.m.system.BroadcastToAllClient(STATE_EVENT, {
+                self.world.system.BroadcastToAllClient(STATE_EVENT, {
                     "dimensionId": dim, "pos": list(cell), "ports": mask, "lit": power > 0})

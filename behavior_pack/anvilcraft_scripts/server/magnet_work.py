@@ -16,11 +16,12 @@ from anvilcraft_scripts.server.inventory import Inventories
 class MagnetWork(object):
     """吸起和释放均先保存恢复凭据，区块未加载时保留凭据。"""
 
-    def __init__(self, api, system, log, stations, can_lift):
+    def __init__(self, api, system, log, stations, can_lift, powered):
         self._factory, self._level = api.GetEngineCompFactory(), api.GetLevelId()
         self._system = system
         self._log, self._stations = log, stations
         self._can_lift = can_lift
+        self._signal = powered
         self._data = Inventories(self._factory, self._level, log, "anvilcraft:magnet_holds_v1")
         self._busy = set()
         self._taken = {}
@@ -44,7 +45,7 @@ class MagnetWork(object):
         return result or self._block(dim, pos) == value
 
     def _powered(self, dim, pos):
-        signal = self._stations.control_power(dim, tuple(pos), -1)
+        signal = self._signal(dim, tuple(pos), -1)
         key = (dim, pos)
         previous = self._lit.get(key)
         if signal:

@@ -4,153 +4,45 @@
 
 from copy import deepcopy
 
-from anvilcraft_scripts.common.industry import CELLS, CHARGER, COLLECTOR, CRATE, EMPTY, FILTER, FULL, MACHINES, NO_INVENTORY, POLE, WIRE
+from anvilcraft_scripts.common.industry import CELLS, CHARGER, COLLECTOR, CRATE, EMPTY, FILTER, FULL, MACHINES, NO_INVENTORY
 from anvilcraft_scripts.common.drop_recipes import TABLES, item_name
 from anvilcraft_scripts.common.logistics import (
-    CHUTES, COLLECTION_AREA, CONTAINERS, COOLDOWN_KEY, DIRECTIONS, EJECTION_AREA, LOGISTICS,
+    CHUTES, COLLECTION_AREA, COOLDOWN_KEY, DIRECTIONS, EJECTION_AREA, LOGISTICS,
     MAGNETIC_CHUTES, ORDINARY_CHUTES, OVERFLOW, PIPES, PORT_FACES, SPLITTER,
     SIMPLE_CHUTES, SIMPLE_FORMS, SIMPLE_MAGNETIC_CHUTES,
-    chute_form, chute_item, offset, placement_facing, touches_chute,
+    chute_item, offset, touches_chute,
 )
 from anvilcraft_scripts.common.magnets import STATE_EVENT
-from anvilcraft_scripts.server.chute_forms import ChuteForms
 from anvilcraft_scripts.server.containers import ContainerAccess
+from anvilcraft_scripts.server.device_placement import DevicePlacement
 
 
 class LogisticsWork(object):
     """机器库存间一次保存，原版容器交换保存扣料前后快照以便恢复。"""
 
-    def __init__(self, api, log, stations, drop_work):
-        self._api = api
-        self._factory, self._level = api.GetEngineCompFactory(), api.GetLevelId()
-        self._log, self._stations, self._drops = log, stations, drop_work
-        self._inventory = stations.inventory
+    def __init__(self, world, log, stations, drop_work, powered):
+        self.world, self.powered = world, powered
+        self._api, self._factory, self._level = world.api, world.factory, world.level
+        self._name, self._facing = world.name, world.facing
+        self._log, self._stations, self.drops = log, stations, drop_work
+        self.inventory = stations.inventory
         self._busy = stations.busy
         self.containers = ContainerAccess(self._factory, self._level, self._name, stations.maximum,
-                                          self._inventory, drop_work.transfer)
-        self._used = {}
+                                          self.inventory, drop_work.transfer)
+        self.used = {}
         self.transfer = drop_work.transfer
-        self._forms = ChuteForms(api, log, stations, drop_work)
+        self.forms = world.forms
         self._ticked = {}
-        self._changed = set()
-        self.wire_axes = {}
+        self.placement = DevicePlacement(world, stations, log, self.used)
         self._item_changes = set()
         self._reported_items = set()
 
-    def load(self):
-        whitelist = self._factory.CreateBlockUseEventWhiteList(self._level)
-        for name in sorted(CONTAINERS):
-            if not whitelist.AddBlockItemListenForUseEvent(name):
-                self._log.warning("[AnvilCraft] could not register chute placement on %s", name)
-
-    def _name(self, dim, pos):
-        if not self._factory.CreateChunkSource(self._level).CheckChunkState(dim, pos):
-            return None
-        block = self._factory.CreateBlockInfo(self._level).GetBlockNew(pos, dim) or {}
-        return block.get("name")
-
-    def _record(self, dim, pos):
-        return self._inventory.get(dim, pos)
-
-    def _facing(self, dim, pos):
-        return self._forms.facing(dim, pos, self._name(dim, pos))
-
     def _delay(self, dim, pos, value=None):
-        data = self._forms.entity_data(dim, pos)
+        data = self.forms.entity_data(dim, pos)
         if value is None:
             return (data[COOLDOWN_KEY] or 0) if data is not None else 0
         if data is not None:
             data[COOLDOWN_KEY] = value
-
-    def place(self, args):
-        name = args["fullName"]
-        if name not in LOGISTICS or args.get("cancel"):
-            return
-        face = args["face"]
-        if face not in range(6):
-            return
-        dim, pos = args["dimensionId"], (args["x"], args["y"], args["z"])
-        player = args["entityId"]
-        sneaking = self._factory.CreatePlayer(player).isSneaking()
-        look = self._api.GetDirFromRot(self._factory.CreateRot(player).GetRot()) if name not in ORDINARY_CHUTES else None
-        neighbours = self._forms.neighbours(dim, pos)
-        if neighbours is None:
-            args["cancel"] = True
-            return
-        facing = placement_facing(name, face, sneaking, look, neighbours)
-        if name == POLE and any(self._name(dim, (pos[0], pos[1] + h, pos[2])) != "minecraft:air" for h in (1, 2)):
-            args["cancel"] = True
-            return
-        if name == WIRE:
-            if neighbours[facing][0] in (WIRE, "minecraft:air", "minecraft:water", "minecraft:lava"):
-                args["cancel"] = True
-                return
-            axis = max(PORT_FACES[facing], key=lambda i: sum(a * b for a, b in zip(look, DIRECTIONS[i])))
-            self.wire_axes[dim, pos] = self._stations.tick + 10, axis
-        desired = chute_form(chute_item(name), facing, neighbours) if facing is not None else None
-        if desired is None:
-            args["cancel"] = True
-        else:
-            args["fullName"], args["auxData"] = desired
-
-    def attach(self, args):
-        """手持溜槽点击容器时先放置，防止容器界面截走方块物品操作。"""
-        if args.get("cancel") or (args["blockName"] not in CONTAINERS and args["blockName"] not in TABLES):
-            return False
-        player, dim, face = args["playerId"], args["dimensionId"], args.get("face")
-        item = self._stations.carried(player)
-        if not item or not item.get("count", 0) or item_name(item) not in LOGISTICS:
-            return False
-        args["cancel"] = True
-        clicked = args["x"], args["y"], args["z"]
-        if face not in range(6) or not self._stations.reachable(player, dim, clicked):
-            return True
-        target = offset(clicked, DIRECTIONS[face])
-        key = dim, target
-        if key in self._busy or self._used.get(player, -1) > self._stations.tick:
-            return True
-        game_type = self._factory.CreateGame(self._level).GetPlayerGameType(player)
-        if game_type not in (0, 1):
-            return True
-        original = self._forms.block(dim, target)
-        if not original or original["name"] not in (
-                "minecraft:air", "minecraft:water", "minecraft:flowing_water",
-                "minecraft:lava", "minecraft:flowing_lava"):
-            return True
-        name = item_name(item)
-        placement = dict(fullName=name, auxData=0, face=face, entityId=player, dimensionId=dim,
-                         x=target[0], y=target[1], z=target[2])
-        self.place(placement)
-        if placement.get("cancel"):
-            return True
-        aux = item.get("newAuxValue", item.get("auxValue", 0))
-        if not self._factory.CreateItem(player).MayPlaceOn(name, aux, clicked, face):
-            return True
-        self._used[player] = self._stations.tick + 8
-        self._busy.add(key)
-        try:
-            if self._forms.block(dim, target) != original or self._stations.carried(player) != item:
-                return True
-            if game_type == 0 and not self._stations.replace_carried(player, item, 1):
-                return True
-            placed = False
-            if self._forms.block(dim, target) == original:
-                target_name = placement["fullName"]
-                placed = self._factory.CreateBlockInfo(self._level).SetBlockNew(
-                    target, {"name": target_name, "aux": placement["auxData"]}, 0, dim)
-                placed = placed or self._name(dim, target) == target_name
-                if placed:
-                    if (target_name in SIMPLE_FORMS and original["name"] == "minecraft:water"
-                            and self._name(dim, target) == target_name):
-                        self._forms.waterlog(dim, target, original)
-                    self._queue(dim, target)
-            if not placed and game_type == 0:
-                refund = deepcopy(item)
-                refund["count"] = 1
-                self._stations.send(dim, self._factory.CreatePos(player).GetFootPos(), [refund])
-        finally:
-            self._busy.remove(key)
-        return True
 
     def _move(self, dim, source, target, limit=64):
         source_name, target_name = self._name(dim, source), self._name(dim, target)
@@ -159,14 +51,14 @@ class LogisticsWork(object):
         if target_name in NO_INVENTORY:
             return 0
         if target_name in LOGISTICS:
-            target_name = self._forms.update(dim, target)
+            target_name = self.forms.update(dim, target)
             if target_name is None:
-                self._orphan(dim, target)
+                self.orphan(dim, target)
                 return 0
-        record = self._record(dim, source)
+        record = self.inventory.get(dim, source)
         if record.get("transfer") or record.get("form_token") or not record["items"]:
             return 0
-        target_record = self._record(dim, target) if self.containers.is_machine(target_name) else None
+        target_record = self.inventory.get(dim, target) if self.containers.is_machine(target_name) else None
         if target_record is not None:
             if target_record.get("transfer"):
                 return 0
@@ -188,7 +80,7 @@ class LogisticsWork(object):
             owned = keys - self._busy
             self._busy.update(owned)
             try:
-                saved = self._inventory.change([(dim, source, record), (dim, target, target_record)])
+                saved = self.inventory.change([(dim, source, record), (dim, target, target_record)])
                 # 只有简易磁力溜槽会给下游的简易磁力节点设置接力冷却。
                 delay_target = target_name not in SIMPLE_MAGNETIC_CHUTES or source_name in SIMPLE_MAGNETIC_CHUTES
                 if saved and target_name in PIPES and was_empty and delay_target:
@@ -231,7 +123,7 @@ class LogisticsWork(object):
         name = self._name(dim, source)
         if name in LOGISTICS:
             if name in CELLS:
-                record = self._record(dim, source)
+                record = self.inventory.get(dim, source)
                 output = FULL if name == CHARGER else EMPTY
                 if record.get("progress") or not record["items"] or item_name(record["items"][0]) != output:
                     return
@@ -252,7 +144,7 @@ class LogisticsWork(object):
             return self._collect(dim, pos, source)
         native = self.containers.native(dim, source)
         if native:
-            record = self._record(dim, pos)
+            record = self.inventory.get(dim, pos)
             for slot, item in enumerate(native[1]):
                 if not item:
                     continue
@@ -272,7 +164,7 @@ class LogisticsWork(object):
             return
 
     def _collect(self, dim, pos, source):
-        for drop in self._drops.snapshot(COLLECTION_AREA, dim, source):
+        for drop in self.drops.snapshot(COLLECTION_AREA, dim, source):
             name = self._name(dim, pos)
             if (source == pos and name in LOGISTICS
                     and not touches_chute(name, self._facing(dim, pos), pos, drop.pos)):
@@ -282,7 +174,7 @@ class LogisticsWork(object):
 
     def capture(self, dim, pos, source, drop):
         name = self._name(dim, pos)
-        record = self._record(dim, pos)
+        record = self.inventory.get(dim, pos)
         if record.get("transfer"):
             return
         payload = deepcopy(drop.item)
@@ -294,7 +186,7 @@ class LogisticsWork(object):
         return self.transfer.capture(dim, pos, record, drop, COLLECTION_AREA, source,
                                      self._stations.tick, contents, take, name in SIMPLE_FORMS)
 
-    def _clear_center(self, dim, pos):
+    def clear_center(self, dim, pos):
         name = self._name(dim, pos)
         if name == "minecraft:air":
             return True
@@ -309,7 +201,7 @@ class LogisticsWork(object):
         return not any(all(max(low, 0.375) < min(high, 0.625) for low, high in zip(box["min"], box["max"]))
                        for box in boxes)
 
-    def _send_share(self, dim, pos, target, share, name):
+    def send_share(self, dim, pos, target, share, name):
         remaining = share
         while remaining > 0 and self._name(dim, pos) == name:
             sent = self._move(dim, pos, target, remaining)
@@ -319,7 +211,7 @@ class LogisticsWork(object):
         return share - remaining
 
     def _split_containers(self, dim, pos):
-        total = sum(row["count"] for row in self._record(dim, pos)["items"])
+        total = sum(row["count"] for row in self.inventory.get(dim, pos)["items"])
         if not total:
             return
         direction = DIRECTIONS[self._facing(dim, pos)]
@@ -333,7 +225,7 @@ class LogisticsWork(object):
             targets.append(target)
         if targets and total >= len(targets):
             for target in targets:
-                self._send_share(dim, pos, target, total // len(targets), SPLITTER)
+                self.send_share(dim, pos, target, total // len(targets), SPLITTER)
 
     def split_space(self, dim, pos, shares):
         """按原始份数计算每份，遮挡导致未落位的份额仍保存在分配器中。"""
@@ -348,7 +240,7 @@ class LogisticsWork(object):
         try:
             if not self.transfer.recover(dim, pos):
                 return
-            record = self._record(dim, pos)
+            record = self.inventory.get(dim, pos)
             share = sum(row["count"] for row in record["items"]) // shares
             if not share:
                 return
@@ -357,7 +249,7 @@ class LogisticsWork(object):
                 target = offset(target, DIRECTIONS[facing])
                 if self._name(dim, target) is None:
                     break
-                if not self._clear_center(dim, target):
+                if not self.clear_center(dim, target):
                     continue
                 point = tuple(value + 0.5 for value in target)
                 remaining = share
@@ -371,12 +263,12 @@ class LogisticsWork(object):
                 if not shares:
                     break
             if deliveries and self._name(dim, pos) == SPLITTER:
-                self._drops.commit(dim, pos, record, deliveries)
+                self.drops.commit(dim, pos, record, deliveries)
         finally:
             self._busy.remove(key)
-            self._orphan(dim, pos)
+            self.orphan(dim, pos)
 
-    def _withdraw(self, player, dim, pos, record, index=0, whole=False):
+    def withdraw(self, player, dim, pos, record, index=0, whole=False):
         if record.get("progress") and self._name(dim, pos) in CELLS:
             return
         if not record["items"] or self._factory.CreateGame(self._level).GetPlayerGameType(player) not in (0, 1):
@@ -392,41 +284,41 @@ class LogisticsWork(object):
             if point is None:
                 return
             record["transfer"] = {"op": "withdraw", "point": list(point), "reserved": [payload]}
-            if self._inventory.write(dim, pos, record):
+            if self.inventory.write(dim, pos, record):
                 applied = self._factory.CreateItem(player).SpawnItemToPlayerInv(payload, player)
                 self.transfer.recover(dim, pos, bool(applied))
         finally:
             self._busy.remove(key)
-            self._orphan(dim, pos)
+            self.orphan(dim, pos)
 
     def _overflow(self, dim, pos, facing):
-        ports = self._forms.ports(dim, pos, facing)
+        ports = self.forms.ports(dim, pos, facing)
         worked = False
         for index, face in enumerate(ports):
-            record = self._record(dim, pos)
+            record = self.inventory.get(dim, pos)
             if not record["items"] or record.get("transfer") or self._name(dim, pos) != OVERFLOW:
                 break
             stack = record["items"][0]
             share = max(1, stack["count"] // (len(ports) - index))
             target = offset(pos, DIRECTIONS[face])
             if self.containers.contains(dim, target):
-                if self._send_share(dim, pos, target, share, OVERFLOW):
+                if self.send_share(dim, pos, target, share, OVERFLOW):
                     worked = True
-            elif self._clear_center(dim, target):
+            elif self.clear_center(dim, target):
                 point = tuple(value + 0.5 for value in target)
                 self.containers.debit(record, OVERFLOW, 0, share)
-                if self._drops.commit(dim, pos, record, [(point, dict(stack, count=share), (0, 0, 0))]):
+                if self.drops.commit(dim, pos, record, [(point, dict(stack, count=share), (0, 0, 0))]):
                     worked = True
         return worked
 
     def _eject(self, dim, pos, target, direction, magnetic):
-        record = self._record(dim, pos)
+        record = self.inventory.get(dim, pos)
         if not record["items"] or record.get("transfer") or record.get("form_token"):
             return
         if self._name(dim, target) != "minecraft:air":
-            if not magnetic or self.containers.contains(dim, target) or not self._clear_center(dim, target):
+            if not magnetic or self.containers.contains(dim, target) or not self.clear_center(dim, target):
                 return
-        nearby = self._drops.snapshot(EJECTION_AREA if magnetic else COLLECTION_AREA, dim, target)
+        nearby = self.drops.snapshot(EJECTION_AREA if magnetic else COLLECTION_AREA, dim, target)
         for index, stack in enumerate(record["items"]):
             present = sum(drop.item["count"] for drop in nearby if item_name(drop.item) == item_name(stack))
             take = min(stack["count"], self._stations.maximum(stack) - present)
@@ -439,7 +331,7 @@ class LogisticsWork(object):
         payload["count"] = take
         point = tuple(value + 0.5 for value in target)
         motion = tuple(value * (0.25 if magnetic else 0) for value in direction)
-        return self._drops.commit(dim, pos, record, [(point, payload, motion)])
+        return self.drops.commit(dim, pos, record, [(point, payload, motion)])
 
     def inside(self, args):
         name = args["blockName"]
@@ -457,13 +349,13 @@ class LogisticsWork(object):
         key = dim, pos
         if key in self._busy or self._name(dim, pos) != name:
             return
-        name = self._forms.update(dim, pos)
+        name = self.forms.update(dim, pos)
         if name not in LOGISTICS:
-            self._orphan(dim, pos)
+            self.orphan(dim, pos)
             return
         if self._delay(dim, pos) > 0:
             return
-        if name != OVERFLOW and name not in SIMPLE_FORMS and self._stations.control_power(dim, pos, -1):
+        if name != OVERFLOW and name not in SIMPLE_FORMS and self.powered(dim, pos, -1):
             return
         self._busy.add(key)
         try:
@@ -471,7 +363,7 @@ class LogisticsWork(object):
                 self._delay(dim, pos, 9 if name in SIMPLE_CHUTES else 8)
         finally:
             self._busy.remove(key)
-            self._orphan(dim, pos)
+            self.orphan(dim, pos)
 
     def block_tick(self, args):
         name = args["blockName"]
@@ -487,14 +379,14 @@ class LogisticsWork(object):
                 return
         finally:
             self._busy.remove(key)
-        name = self._forms.update(dim, pos)
+        name = self.forms.update(dim, pos)
         if name not in LOGISTICS:
-            self._orphan(dim, pos)
+            self.orphan(dim, pos)
             return
         # 原方块的最后一次更新不应让新磁力溜槽立即收回刚掉出的库存。
         if args["blockName"] in SIMPLE_MAGNETIC_CHUTES and name not in SIMPLE_MAGNETIC_CHUTES:
             return
-        if self._forms.entity_data(dim, pos) is None:
+        if self.forms.entity_data(dim, pos) is None:
             return
         if name == OVERFLOW:
             self._sync_ports(dim, pos, self._facing(dim, pos))
@@ -513,7 +405,7 @@ class LogisticsWork(object):
                 self._delay(dim, pos, 8)
                 self._split_containers(dim, pos)
                 return
-            powered = self._stations.control_power(dim, pos, -1)
+            powered = self.powered(dim, pos, -1)
             if powered and name != OVERFLOW:
                 return
             facing = self._facing(dim, pos)
@@ -526,17 +418,17 @@ class LogisticsWork(object):
                 worked = self._eject(dim, pos, target, direction, name not in ORDINARY_CHUTES)
             if not worked and name == OVERFLOW:
                 worked = self._overflow(dim, pos, facing)
-            if not self._record(dim, pos).get("transfer") and self._name(dim, pos) == name:
+            if not self.inventory.get(dim, pos).get("transfer") and self._name(dim, pos) == name:
                 source = offset(pos, (0, 1, 0) if name in CHUTES else tuple(-n for n in direction))
                 worked = self._pull(dim, pos, source) or worked
                 # 掉落物可以落入槽体内部，Java 的碰撞收集独立于入口格吸取。
-                if not self._record(dim, pos).get("transfer") and self._name(dim, pos) == name:
+                if not self.inventory.get(dim, pos).get("transfer") and self._name(dim, pos) == name:
                     worked = self._collect(dim, pos, pos) or worked
             if worked:
                 self._delay(dim, pos, 8)
         finally:
             self._busy.remove(key)
-            self._orphan(dim, pos)
+            self.orphan(dim, pos)
 
     def _simple_tick(self, dim, pos, magnetic):
         key = dim, pos
@@ -544,10 +436,10 @@ class LogisticsWork(object):
         try:
             delay = self._delay(dim, pos)
             if magnetic:
-                if delay or not self._record(dim, pos)["items"]:
+                if delay or not self.inventory.get(dim, pos)["items"]:
                     return
             elif delay != 1:
-                if not delay and self._record(dim, pos)["items"]:
+                if not delay and self.inventory.get(dim, pos)["items"]:
                     self._delay(dim, pos, 9)
                 return
             direction = DIRECTIONS[self._facing(dim, pos)]
@@ -557,14 +449,14 @@ class LogisticsWork(object):
                 self._delay(dim, pos, 8)
         finally:
             self._busy.remove(key)
-            self._orphan(dim, pos)
+            self.orphan(dim, pos)
 
-    def _orphan(self, dim, pos):
+    def orphan(self, dim, pos):
         name = self._name(dim, pos)
         if name is None or name in LOGISTICS:
             return
         self._ticked.pop((dim, pos), None)
-        if self._record(dim, pos).get("logistics"):
+        if self.inventory.get(dim, pos).get("logistics"):
             self._refund(dim, pos)
 
     def _refund(self, dim, pos):
@@ -573,47 +465,39 @@ class LogisticsWork(object):
             return
         self._busy.add(key)
         try:
-            self._refund_locked(dim, pos)
+            self.refund_locked(dim, pos)
         finally:
             self._busy.remove(key)
 
-    def _refund_locked(self, dim, pos):
-        record = self._record(dim, pos)
+    def refund_locked(self, dim, pos):
+        record = self.inventory.get(dim, pos)
         if record.get("transfer") and not self.transfer.recover(dim, pos):
             # 保留有争议的转账凭据，先退还机器中无争议的其余库存。
-            record = self._record(dim, pos)
+            record = self.inventory.get(dim, pos)
             items, record["items"] = record["items"], []
             receipt = record["transfer"]
             receipt["original" if receipt["op"] in ("push", "place") else "result"] = receipt["reserved"]
             point = tuple(value + 0.5 for value in pos)
             items.extend(record.pop("remaining", []))
-            self._drops.commit(dim, pos, record, [(point, stack) for stack in items])
+            self.drops.commit(dim, pos, record, [(point, stack) for stack in items])
             return
-        record = self._record(dim, pos)
+        record = self.inventory.get(dim, pos)
         remaining = dict(record, items=[]) if record.get("form_token") else None
         point = tuple(value + 0.5 for value in pos)
         # 旧存档会将放电中的电容器保存为满电，拆除前按处理槽产物结算。
         if record.get("progress") and record["items"] and item_name(record["items"][0]) == FULL:
             record["items"] = [dict(newItemName=EMPTY, newAuxValue=0, count=1)]
         items = record["items"] + record.get("remaining", [])
-        self._drops.commit(dim, pos, remaining, [(point, item) for item in items])
+        self.drops.commit(dim, pos, remaining, [(point, item) for item in items])
 
     def advance(self, tick):
-        for key, (expiry, axis) in self.wire_axes.items():
-            if self._name(*key) == WIRE:
-                data = self._forms.entity_data(*key)
-                if data is not None:
-                    data["axis"] = axis
-                    del self.wire_axes[key]
-                    continue
-            if expiry < tick:
-                del self.wire_axes[key]
-        for _ in range(min(16, len(self._changed))):
-            dim, pos = self._changed.pop()
-            self._forms.update(dim, pos)
-            self._orphan(dim, pos)
-        for dim, pos in self._forms.advance():
-            self._orphan(dim, pos)
+        self.placement.advance(tick)
+        for _ in range(min(16, len(self.placement.changed))):
+            dim, pos = self.placement.changed.pop()
+            self.forms.update(dim, pos)
+            self.orphan(dim, pos)
+        for dim, pos in self.forms.advance():
+            self.orphan(dim, pos)
         for _ in range(min(16, len(self._item_changes))):
             player, slot = self._item_changes.pop()
             items = self._factory.CreateItem(player)
@@ -640,27 +524,23 @@ class LogisticsWork(object):
                         "[AnvilCraft] could not normalize chute item player=%s slot=%s", player, slot)
                     self._reported_items.add(key)
         if tick % 30 == 0:
-            for dim, pos, record in self._inventory.scan(16, "logistics"):
+            for dim, pos, record in self.inventory.scan(16, "logistics"):
                 if record.get("logistics") and (dim, pos) not in self._busy:
-                    self._orphan(dim, pos)
+                    self.orphan(dim, pos)
 
     def remove(self, args):
         if args["fullName"] in LOGISTICS:
             # 保存失败和同步重入都由加载位置的恢复扫描补退库存。
             dim, pos = args["dimension"], (args["x"], args["y"], args["z"])
-            self._queue(dim, pos)
+            self.placement.queue(dim, pos)
             if (dim, pos) not in self._busy:
                 self._ticked.pop((dim, pos), None)
             self._refund(dim, pos)
 
-    def _queue(self, dim, pos):
-        self._changed.add((dim, pos))
-        self._changed.update((dim, offset(pos, direction)) for direction in DIRECTIONS)
-
     def changed(self, args):
         """排队检查放置及邻块变化，避免转换触发的同步事件递归扩散。"""
         if args["blockName"] in LOGISTICS:
-            self._queue(args.get("dimensionId", args.get("dimension")),
+            self.placement.queue(args.get("dimensionId", args.get("dimension")),
                         (args["posX"], args["posY"], args["posZ"]))
 
     def inventory_changed(self, args):
@@ -675,9 +555,9 @@ class LogisticsWork(object):
         if name not in LOGISTICS or name in MACHINES:
             return
         dim, pos = args["dimensionId"], (args["x"], args["y"], args["z"])
-        name = self._forms.update(dim, pos)
+        name = self.forms.update(dim, pos)
         if name not in LOGISTICS:
-            self._orphan(dim, pos)
+            self.orphan(dim, pos)
             return
         item = self._stations.carried(args["playerId"])
         if name == OVERFLOW or (name == SPLITTER and item and item.get("count", 0)):
@@ -689,15 +569,15 @@ class LogisticsWork(object):
         pos = (args["x"], args["y"], args["z"])
         key = (dim, pos)
         tick = self._stations.tick
-        if (key in self._busy or face not in range(6) or self._used.get(player, -1) > tick
+        if (key in self._busy or face not in range(6) or self.used.get(player, -1) > tick
                 or not self._stations.reachable(player, dim, pos) or self._name(dim, pos) != name):
             return
-        record = self._record(dim, pos)
+        record = self.inventory.get(dim, pos)
         if record.get("transfer"):
             return
-        self._used[player] = tick + 8
+        self.used[player] = tick + 8
         if name == SPLITTER:
-            self._withdraw(player, dim, pos, record)
+            self.withdraw(player, dim, pos, record)
             return
         if (self._factory.CreatePlayer(player).isSneaking()
                 and not (item and item.get("count", 0))):
@@ -717,23 +597,23 @@ class LogisticsWork(object):
                     if item_name(item) == FILTER:
                         wanted = item
                     record["filter"] = None if record.get("filter") == wanted else wanted
-                    self._inventory.write(dim, pos, record)
+                    self.inventory.write(dim, pos, record)
                 return
             if item and item.get("count", 0):
                 contents, take = self.containers.accept(record, name, item)
                 if take and self._stations.replace_carried(player, item, take):
                     record["items"] = contents
-                    if not self._inventory.write(dim, pos, record):
+                    if not self.inventory.write(dim, pos, record):
                         refund = deepcopy(item)
                         refund["count"] = take
                         self._stations.send(dim, self._factory.CreatePos(player).GetFootPos(), [refund])
             elif record["items"]:
                 items, record["items"] = record["items"], []
                 point = (pos[0] + 1.25, pos[1] + 0.5, pos[2] + 0.5)
-                self._drops.commit(dim, pos, record, [(point, item) for item in items])
+                self.drops.commit(dim, pos, record, [(point, item) for item in items])
         finally:
             self._busy.remove(key)
-            self._orphan(dim, pos)
+            self.orphan(dim, pos)
 
     def toggle_port(self, dim, pos, face):
         key = dim, pos
@@ -742,45 +622,45 @@ class LogisticsWork(object):
         facing = self._facing(dim, pos)
         if face not in PORT_FACES[facing]:
             return
-        record = self._record(dim, pos)
+        record = self.inventory.get(dim, pos)
         if record.get("transfer"):
             return
         mask = record.get("ports", 0) ^ (1 << face)
         if mask & (1 << face):
-            neighbours = self._forms.neighbours(dim, pos)
+            neighbours = self.forms.neighbours(dim, pos)
             if neighbours is None or neighbours[face][1] == face ^ 1:
                 return
         self._busy.add(key)
         try:
             record.update(ports=mask, logistics=True)
-            if self._inventory.write(dim, pos, record):
+            if self.inventory.write(dim, pos, record):
                 self._sync_ports(dim, pos, facing, True)
-                self._queue(dim, pos)
+                self.placement.queue(dim, pos)
         finally:
             self._busy.remove(key)
-            self._orphan(dim, pos)
+            self.orphan(dim, pos)
 
     def _sync_ports(self, dim, pos, facing, force=False):
-        record = self._record(dim, pos)
+        record = self.inventory.get(dim, pos)
         mask = record.get("ports", 0)
         valid = mask & ~(3 << (facing & ~1))
         if valid != mask:
             record["ports"] = valid
-            if record.get("transfer") or not self._inventory.write(dim, pos, record):
+            if record.get("transfer") or not self.inventory.write(dim, pos, record):
                 return
-            self._queue(dim, pos)
+            self.placement.queue(dim, pos)
         if force or valid != mask:
-            self._stations._system.BroadcastToAllClient(STATE_EVENT, {
+            self.world.system.BroadcastToAllClient(STATE_EVENT, {
                 "dimensionId": dim, "pos": list(pos), "ports": valid})
 
     def turn(self, dim, pos, face):
         """锤击和方向轮盘共用溜槽的对冲及退款规则。"""
-        name = self._forms.update(dim, pos)
+        name = self.forms.update(dim, pos)
         if name in LOGISTICS and (face != 1 or name not in ORDINARY_CHUTES):
             self._turn(dim, pos, face, chute_item(name))
 
     def _turn(self, dim, pos, face, item):
-        neighbours = self._forms.neighbours(dim, pos)
+        neighbours = self.forms.neighbours(dim, pos)
         if neighbours is None or (dim, pos) in self._busy:
             return
         if item not in (SPLITTER,) + MACHINES and neighbours[face][1] == face ^ 1:
@@ -795,8 +675,8 @@ class LogisticsWork(object):
                         {"newItemName": item, "newAuxValue": 0, "count": 1}])
             finally:
                 self._busy.remove(key)
-                self._orphan(dim, pos)
+                self.orphan(dim, pos)
         else:
-            if self._forms.update(dim, pos, face) == OVERFLOW:
+            if self.forms.update(dim, pos, face) == OVERFLOW:
                 self._sync_ports(dim, pos, self._facing(dim, pos), True)
-            self._queue(dim, pos)
+            self.placement.queue(dim, pos)

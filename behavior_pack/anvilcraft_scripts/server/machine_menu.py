@@ -20,13 +20,13 @@ class MachineMenu(object):
         self.machines = machines
         self.flow = machines.flow
         self.stations = machines.stations
-        self.system = machines.system
+        self.system = machines.world.system
         self.sessions = {}
 
     def valid(self, player, dim, pos, name):
         return ((dim, pos) not in self.stations.busy and self.stations.reachable(player, dim, pos)
                 and self.stations.factory.CreateGame(self.stations.level).GetPlayerGameType(player) in (0, 1)
-                and self.flow._name(dim, pos) == name)
+                and self.flow.world.name(dim, pos) == name)
 
     def use(self, args):
         name = args["blockName"]
@@ -49,25 +49,25 @@ class MachineMenu(object):
             self.edit_wire(player, dim, pos, args)
             return True
         args["cancel"] = True
-        if self.flow._used.get(player, 0) <= self.stations.tick:
-            self.flow._used[player] = self.stations.tick + 10
+        if self.flow.used.get(player, 0) <= self.stations.tick:
+            self.flow.used[player] = self.stations.tick + 10
             self.open(player, dim, pos, name)
         return True
 
     def edit_wire(self, player, dim, pos, args):
-        if self.flow._used.get(player, 0) > self.stations.tick:
+        if self.flow.used.get(player, 0) > self.stations.tick:
             return
-        self.flow._used[player] = self.stations.tick + 8
-        face = self.flow._facing(dim, pos)
-        data = self.flow._forms.entity_data(dim, pos)
+        self.flow.used[player] = self.stations.tick + 8
+        face = self.flow.world.facing(dim, pos)
+        data = self.flow.forms.entity_data(dim, pos)
         if data is None:
             return
         if self.stations.factory.CreatePlayer(player).isSneaking():
             for step in range(1, 6):
                 other = (face + step) % 6
-                support = self.flow._name(dim, offset(pos, DIRECTIONS[other]))
+                support = self.flow.world.name(dim, offset(pos, DIRECTIONS[other]))
                 if support and support not in (WIRE, "minecraft:air", "minecraft:water"):
-                    self.flow._forms.update(dim, pos, other)
+                    self.flow.forms.update(dim, pos, other)
                     return
             return
         hit = [args.get("click" + axis, 0.5) - 0.5 for axis in "XYZ"]
@@ -75,7 +75,7 @@ class MachineMenu(object):
         data["disabled"] = (data["disabled"] or 0) ^ (1 << side)
 
     def open(self, player, dim, pos, name, page=0):
-        record = self.flow._record(dim, pos)
+        record = self.flow.inventory.get(dim, pos)
         if record.get("transfer"):
             return
         if name in CONTROLS + (POWER,):
@@ -144,7 +144,7 @@ class MachineMenu(object):
         if (until <= self.stations.tick or not 0 <= index < len(rows)
                 or not self.valid(player, dim, pos, name)):
             return
-        record = self.flow._record(dim, pos)
+        record = self.flow.inventory.get(dim, pos)
         _, action, value = rows[index]
         if action == "page":
             page = value
@@ -168,13 +168,13 @@ class MachineMenu(object):
             elif action == "deposit":
                 self.deposit(player, dim, pos, name, record)
             elif action == "take":
-                self.flow._withdraw(player, dim, pos, record, value, True)
+                self.flow.withdraw(player, dim, pos, record, value, True)
         if self.valid(player, dim, pos, name):
             self.open(player, dim, pos, name, page)
 
     def samples(self, player):
         inventory = self.stations.factory.CreateItem(player)
-        kind = self.flow._api.GetMinecraftEnum().ItemPosType.INVENTORY
+        kind = self.flow.world.api.GetMinecraftEnum().ItemPosType.INVENTORY
         for slot in range(36):
             item = inventory.GetPlayerItem(kind, slot, True)
             if item and item.get("count", 0) > 0:
@@ -278,4 +278,4 @@ class MachineMenu(object):
                 self.flow.transfer.recover(dim, pos, bool(self.stations.replace_carried(player, item, amount)))
         finally:
             self.stations.busy.remove(key)
-            self.flow._orphan(dim, pos)
+            self.flow.orphan(dim, pos)

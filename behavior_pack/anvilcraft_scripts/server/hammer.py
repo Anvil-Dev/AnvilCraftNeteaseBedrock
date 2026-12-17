@@ -43,7 +43,7 @@ class Hammer(object):
         if self._until.get(player, 0) > self._stations.tick or not self._valid(player, dim, pos):
             return
         expected = args.get("blockName", args.get("fullName"))
-        if self._stations._name(dim, pos) != expected:
+        if self._logistics.world.name(dim, pos) != expected:
             return
         self._until[player] = self._stations.tick + 8
         if wear(self._api, player, self._stations, item):
@@ -63,7 +63,7 @@ class Hammer(object):
         pos = args["x"], args["y"], args["z"]
         tick = self._stations.tick
         if (self._until.get(player, 0) > tick or not self._valid(player, dim, pos)
-                or self._stations._name(dim, pos) != name):
+                or self._logistics.world.name(dim, pos) != name):
             return True
         if self._factory.CreatePlayer(player).isSneaking():
             self._press.pop(player, None)
@@ -91,7 +91,7 @@ class Hammer(object):
             if old and old[0] == dim and old[1] == pos:
                 old[5] = tick
             else:
-                self._press[player] = [dim, pos, self._logistics._forms.block(dim, pos), args.get("face"), tick, tick]
+                self._press[player] = [dim, pos, self._logistics.forms.block(dim, pos), args.get("face"), tick, tick]
         return True
 
     def _remove(self, dim, pos, name):
@@ -112,7 +112,7 @@ class Hammer(object):
                   "before": name, "after": target}
         if self._returns.get(dim, pos).get("before") or not self._returns.write(dim, pos, record):
             return
-        if self._stations._name(dim, pos) != name or not change():
+        if self._logistics.world.name(dim, pos) != name or not change():
             self._returns.write(dim, pos, None)
             return
         self._refund(dim, pos, record)
@@ -120,7 +120,7 @@ class Hammer(object):
     def _refund(self, dim, pos, record):
         if not self._factory.CreateChunkSource(self._level).CheckChunkState(dim, pos):
             return
-        current = self._stations._name(dim, pos)
+        current = self._logistics.world.name(dim, pos)
         if current == record["before"]:
             self._returns.write(dim, pos, None)
         elif current == record["after"]:
@@ -136,12 +136,12 @@ class Hammer(object):
             if tick - last < 6 and last - start < 10:
                 continue
             del self._press[player]
-            if not block or not self._valid(player, dim, pos) or self._logistics._forms.block(dim, pos) != block:
+            if not block or not self._valid(player, dim, pos) or self._logistics.forms.block(dim, pos) != block:
                 continue
             allowed = ORDER[:-1] if block["name"] in ORDINARY_CHUTES else ORDER
             if block["name"] in HORIZONTAL:
                 allowed = ORDER[1:-1]
-            facing = self._logistics._facing(dim, pos)
+            facing = self._logistics.world.facing(dim, pos)
             if last - start < 10:
                 if block["name"] == COMPARE:
                     record = self._stations.inventory.get(dim, pos)
@@ -172,5 +172,5 @@ class Hammer(object):
             return
         token, expires, dim, pos, block, allowed = self._menus.pop(player)
         if (face in allowed and self._stations.tick < expires and self._valid(player, dim, pos)
-                and self._logistics._forms.block(dim, pos) == block):
+                and self._logistics.forms.block(dim, pos) == block):
             self._logistics.turn(dim, pos, face)

@@ -34,12 +34,19 @@ class Engine(object):
 
     def __init__(self):
         self.callbacks = {}
+        self.loaded = True
         self.actor = Actor("minecraft:anvil")
         self.cells = {(1, (-1, 63, 1)): "minecraft:cobblestone"}
         self.hit = {"identifier": "minecraft:cobblestone", "pos": (-1, 63, 1)}
         self.writes = []
         self.liquids = {}
         self.extra_data = {}
+
+    def CreateChunkSource(self, level):
+        return self
+
+    def CheckChunkState(self, dim, pos):
+        return self.loaded
 
     def CreateExtraData(self, level):
         return self

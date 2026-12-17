@@ -212,7 +212,7 @@ class DropWork(object):
         return self._snapshot(platform, dim, pos)
 
     def take(self, drop, platform, dim, pos, tick):
-        current = self._read(drop.entity, platform, dim, pos)
+        current = self.read(drop.entity, platform, dim, pos)
         if current is None or current.item != drop.item or drop.entity in self._claimed:
             return False
         self._claimed[drop.entity] = tick + 2
@@ -229,7 +229,7 @@ class DropWork(object):
             self._delivery.retry()
             self._machines.retry()
 
-    def _read(self, entity, platform, dim, pos):
+    def read(self, entity, platform, dim, pos):
         kind = self._factory.CreateEngineType(entity)
         if kind is None or kind.GetEngineTypeStr() != "minecraft:item":
             return None
@@ -253,7 +253,7 @@ class DropWork(object):
         drops = []
         for entity in sorted(set(ids or ())):
             if entity not in self._claimed:
-                drop = self._read(entity, platform, dim, pos)
+                drop = self.read(entity, platform, dim, pos)
                 if drop is not None:
                     drops.append(drop)
         return drops
@@ -294,7 +294,7 @@ class DropWork(object):
         removed = []
         change = []
         for drop, take in batch.debits:
-            current = self._read(drop.entity, platform, dim, pos)
+            current = self.read(drop.entity, platform, dim, pos)
             available = current and current.item == drop.item and drop.entity not in self._claimed
             if available:
                 # 先认领，再调用可能同步触发其他事件的引擎接口。

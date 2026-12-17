@@ -27,7 +27,7 @@ def fish(m, args):
     if (dim, pos) in m.busy or m.name(dim, pos) != TRAP or not wet(m, dim, pos):
         return
     if sum(wet(m, dim, offset(pos, side)) for side in DIRECTIONS) >= 3:
-        record = m.flow._record(dim, pos)
+        record = m.flow.inventory.get(dim, pos)
         if record.get("fishing", 0) < 15:
             record.update(logistics=True, fishing=record.get("fishing", 0) + 1)
             m.stations.inventory.write(dim, pos, record)
@@ -37,13 +37,13 @@ def harvest(m, dim, pos, impact):
     key = dim, pos
     if key in m.busy or m.name(dim, pos) != TRAP:
         return
-    record = m.flow._record(dim, pos)
+    record = m.flow.inventory.get(dim, pos)
     progress = record.get("fishing", 0)
     if not progress:
         return
     biome = (m.factory.CreateBiome(m.level).GetBiomeName(pos, dim) or "").split(":")[-1]
     extra = next((items.split() for group, items in FISH if biome in group.split()), [])
-    direction = DIRECTIONS[m.flow._facing(dim, pos)]
+    direction = DIRECTIONS[m.world.facing(dim, pos)]
     point = tuple(v + 0.5 + (d * 0.5 if impact else 0) for v, d in zip(pos, direction))
     point = point[0], pos[1] + (1.1 if impact else 1.5), point[2]
     catches = ["anvilcraft:crab_claw"] * (progress // 5)
@@ -54,11 +54,11 @@ def harvest(m, dim, pos, impact):
     m.busy.add(key)
     try:
         record["fishing"] = 0
-        m.flow._drops.commit(dim, pos, record, [(point, dict(newItemName=n, newAuxValue=0, count=1),
+        m.flow.drops.commit(dim, pos, record, [(point, dict(newItemName=n, newAuxValue=0, count=1),
                                                 (0, 0 if impact else 0.2, 0)) for n in catches])
     finally:
         m.busy.remove(key)
-        m.flow._orphan(dim, pos)
+        m.flow.orphan(dim, pos)
 
 
 def placement(m, dim, target, facing, item):
@@ -116,7 +116,7 @@ def place(m, dim, pos, facing, distance):
     source = pos
     for _ in range(7):
         source = offset(source, DIRECTIONS[facing ^ 1])
-        if m.name(dim, source) != PLACER or m.flow._facing(dim, source) != facing:
+        if m.name(dim, source) != PLACER or m.world.facing(dim, source) != facing:
             break
     else:
         return
@@ -126,9 +126,9 @@ def place(m, dim, pos, facing, distance):
     try:
         if not m.flow.transfer.recover(dim, pos):
             return
-        record = m.flow._record(dim, pos)
+        record = m.flow.inventory.get(dim, pos)
         native = m.flow.containers.native(dim, source)
-        source_record = m.flow._record(dim, source)
+        source_record = m.flow.inventory.get(dim, source)
         if (source_record.get("transfer") or source_record.get("form_token")
                 or source_record.get("dispatch") or source_record.get("progress")):
             return
@@ -141,7 +141,7 @@ def place(m, dim, pos, facing, distance):
             elif m.flow.containers.is_machine(m.name(dim, source)):
                 items = source_record["items"]
             else:
-                ground = m.flow._drops.snapshot(COLLECTION_AREA, dim, source)
+                ground = m.flow.drops.snapshot(COLLECTION_AREA, dim, source)
                 items = [d.item for d in ground]
             for index, item in enumerate(items):
                 if item and placement(m, dim, target, facing, item):
@@ -166,7 +166,7 @@ def place(m, dim, pos, facing, distance):
                 record["items"] = [one]
                 if not m.stations.inventory.change([(dim, pos, record), (dim, source, source_record)]):
                     return
-        record = m.flow._record(dim, pos)
+        record = m.flow.inventory.get(dim, pos)
         if record.get("transfer") or not record["items"] or m.name(dim, pos) != PLACER:
             return
         stack = record["items"][0]
@@ -183,5 +183,5 @@ def place(m, dim, pos, facing, distance):
         m.flow.transfer.recover(dim, pos, bool(placed))
     finally:
         m.busy.difference_update((key, (dim, source)))
-        m.flow._orphan(dim, pos)
-        m.flow._orphan(dim, source)
+        m.flow.orphan(dim, pos)
+        m.flow.orphan(dim, source)

@@ -38,7 +38,6 @@ class Workshop(Engine):
         self.save = {}
         self.states = {}
         self.refuse = set()
-        self.loaded = True
         self.allow_save = True
         self.allow_retract = True
         self.save_results = []
@@ -77,12 +76,6 @@ class Workshop(Engine):
 
     def CreateExtraData(self, level):
         return self
-
-    def CreateChunkSource(self, level):
-        return self
-
-    def CheckChunkState(self, dim, pos):
-        return self.loaded
 
     def GetExtraData(self, key):
         return copy.deepcopy(self.save.get(key))

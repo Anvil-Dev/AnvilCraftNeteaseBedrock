@@ -68,7 +68,7 @@ class ProductionTests(LogisticsFixture, unittest.TestCase):
         self.box(self.dest)
         self.world.refuse_container = True
         self.tick(self.pos)
-        self.assertTrue(self.logistics._record(0, self.pos).get("dispatch"))
+        self.assertTrue(self.logistics.inventory.get(0, self.pos).get("dispatch"))
         self.bind()
         self.world.refuse_container = False
         self.tick(self.source)

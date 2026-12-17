@@ -3,15 +3,12 @@
 """落砧破坏与工业机器的服务端交互。"""
 
 from math import floor
-from random import random
 
 from anvilcraft_scripts.common.industry import (
-    CHAIN, CONTROLS, CRATE, CRYSTAL, CUTTERS, DEVOURER, ELECTRIC, MACHINES, PLACER, PLATE, PRODUCTION, PROTECTED, SUPPRESSED, TRAP, WIRE, columns,
+    CHAIN, CONTROLS, CRATE, CRYSTAL, CUTTERS, DEVOURER, ELECTRIC, MACHINES, PLACER, PRODUCTION, PROTECTED, TRAP, WIRE, columns,
 )
 from anvilcraft_scripts.common.logistics import COLLECTION_AREA, DIRECTIONS, offset
-from anvilcraft_scripts.common.magnets import STATE_EVENT
 from anvilcraft_scripts.server.inventory import Inventories
-from anvilcraft_scripts.server.wires import Wires
 from anvilcraft_scripts.server.power_grid import Grid
 from anvilcraft_scripts.server.production import Production
 from anvilcraft_scripts.server.signals import control_tick
@@ -19,40 +16,14 @@ from anvilcraft_scripts.server.placement import fish, harvest, place
 
 
 class Automation(object):
-    def __init__(self, logistics):
-        self.flow = logistics
-        self.forms = logistics._forms
-        self.stations = logistics._stations
-        self.factory, self.level = self.stations.factory, self.stations.level
-        self.blocks = self.factory.CreateBlockInfo(self.level)
-        self.name = logistics._name
-        self.busy = self.stations.busy
-        self.system = self.stations._system
-        self.wires = Wires(self)
-        self.grid = Grid(self)
-        self.production = Production(self)
-        self.moves = Inventories(self.factory, self.level, self.stations._log, "anvilcraft:descend_v1")
-
-    def active(self, dim, pos, value, variant=None):
-        data = self.forms.entity_data(dim, pos)
-        variant = int(value) if variant is None else variant
-        if data is None or data["active"] == value and data["model"] == variant:
-            return
-        data["active"], data["model"] = value, variant
-        self.system.BroadcastToAllClient(STATE_EVENT, {"pos": list(pos), "dimensionId": dim, "lit": variant})
-
-    def powered(self, dim, pos, ignored):
-        for index, side in enumerate(DIRECTIONS):
-            target = offset(pos, side)
-            if index != ignored and self.name(dim, target) in CONTROLS + (WIRE, PLATE) and self.wires.signal(dim, target, index ^ 1):
-                return True
-        redstone = self.factory.CreateRedStone(self.level)
-        if not redstone.GetBlockPoweredState(pos, dim) and redstone.GetStrength(pos, dim) <= 0:
-            return False
-        if ignored == -1 or not redstone.GetStrength(offset(pos, DIRECTIONS[ignored]), dim):
-            return True
-        return any(redstone.GetStrength(offset(pos, side), dim) > 0
-                   for index, side in enumerate(DIRECTIONS) if index != ignored)
+    def __init__(self, world, stations, flow, wires, log):
+        self.world, self.stations, self.flow = world, stations, flow
+        self.busy, self.forms, self.name = world.busy, world.forms, world.name
+        self.factory, self.level, self.blocks = world.factory, world.level, world.blocks
+        self.wires = wires
+        self.grid = Grid(world, wires.powered, stations.inventory)
+        self.production = Production(world, wires.powered, flow, self.grid.net)
+        self.moves = Inventories(self.factory, self.level, log, "anvilcraft:descend_v1")
 
     def random_tick(self, args):
         fish(self, args)
@@ -72,8 +43,8 @@ class Automation(object):
         try:
             if not self.flow.transfer.recover(dim, pos):
                 return
-            if name == DEVOURER and self.flow._record(dim, pos)["items"]:
-                self.flow._refund_locked(dim, pos)
+            if name == DEVOURER and self.flow.inventory.get(dim, pos)["items"]:
+                self.flow.refund_locked(dim, pos)
         finally:
             self.busy.remove((dim, pos))
         if name == TRAP:
@@ -88,35 +59,35 @@ class Automation(object):
             self.wires.tick(dim, pos)
             return
         if name == CRATE:
-            record = self.flow._record(dim, pos)
+            record = self.flow.inventory.get(dim, pos)
             dispose = any(self.name(dim, offset(pos, side)) == "anvilcraft:void_matter_block" for side in DIRECTIONS)
             if bool(record.get("dispose")) != dispose:
                 record.update(dispose=dispose, logistics=True)
                 self.stations.inventory.write(dim, pos, record)
             return
-        facing = self.flow._facing(dim, pos)
+        facing = self.world.facing(dim, pos)
         if name in CONTROLS:
             control_tick(self, name, dim, pos, facing, data)
             return
-        signal = self.powered(dim, pos, facing)
+        signal = self.wires.powered(dim, pos, facing)
         if data["hold"]:
             data["hold"] -= 1
             if data["hold"]:
                 return
         rising = signal and not data["active"]
-        self.active(dim, pos, signal)
+        self.world.active(dim, pos, signal)
         if rising and name == PLACER:
             place(self, dim, pos, facing, 1)
         if rising and name == DEVOURER:
             self.devour(dim, pos, facing, 1, False)
 
     def impact(self, dim, pos, expected, distance):
-        name = self.stations._name(dim, pos)
+        name = self.name(dim, pos)
         if not name or expected and expected != name:
             return False
-        if self.stations._name(dim, offset(pos, DIRECTIONS[0])) in CUTTERS:
+        if self.name(dim, offset(pos, DIRECTIONS[0])) in CUTTERS:
             if (dim, pos) not in self.busy:
-                self.mine(dim, pos, name, False)
+                self.world.mine(dim, pos, name, False)
             return True
         if name == CRYSTAL:
             self.grid.crystal(dim, pos, distance)
@@ -125,25 +96,16 @@ class Automation(object):
             harvest(self, dim, pos, True)
             return True
         if name == PLACER:
-            self.active(dim, pos, True)
+            self.world.active(dim, pos, True)
             data = self.forms.entity_data(dim, pos)
             if data is not None:
                 data["hold"] = 4
-                place(self, dim, pos, self.flow._facing(dim, pos), min(5, distance + 2))
+                place(self, dim, pos, self.world.facing(dim, pos), min(5, distance + 2))
             return True
         if name == DEVOURER:
-            self.devour(dim, pos, self.flow._facing(dim, pos), min(distance + 2, 4), True)
+            self.devour(dim, pos, self.world.facing(dim, pos), min(distance + 2, 4), True)
             return True
         return False
-
-    def mine(self, dim, pos, name, suppress):
-        if not name or name in PROTECTED or not name.startswith(("minecraft:", "anvilcraft:")):
-            return False
-        if self.name(dim, pos) != name or (dim, pos) in self.busy:
-            return False
-        # 销毁模式由引擎结算矿物、容器和关联方块的掉落，禁止再次手工生成方块物品。
-        mode = 0 if suppress and name in SUPPRESSED and random() > 0.05 else 1
-        return self.blocks.SetBlockNew(pos, {"name": "minecraft:air", "aux": 0}, mode, dim)
 
     def devour(self, dim, pos, facing, radius, falling):
         key = dim, pos
@@ -153,7 +115,7 @@ class Automation(object):
         output = offset(pos, DIRECTIONS[facing ^ 1])
         self.busy.add(key)
         try:
-            self.active(dim, pos, True)
+            self.world.active(dim, pos, True)
             if falling:
                 self.forms.entity_data(dim, pos)["hold"] = 4
             targets = []
@@ -171,39 +133,39 @@ class Automation(object):
             for cell, name in targets:
                 if self.name(dim, pos) != DEVOURER:
                     return
-                if self.mine(dim, cell, name, True):
+                if self.world.mine(dim, cell, name, True):
                     self.collect(dim, pos, cell, output)
             if falling and facing == 0:
                 self.descend(dim, pos)
         finally:
             self.busy.remove(key)
-            self.flow._orphan(dim, pos)
+            self.flow.orphan(dim, pos)
 
     def collect(self, dim, pos, cell, output):
         container = self.flow.containers.contains(dim, output)
-        clear = self.flow._clear_center(dim, output)
+        clear = self.flow.clear_center(dim, output)
         if not container and not clear:
             return
-        for drop in self.flow._drops.snapshot(COLLECTION_AREA, dim, cell):
+        for drop in self.flow.drops.snapshot(COLLECTION_AREA, dim, cell):
             if tuple(int(floor(v)) for v in drop.pos) != cell:
                 continue
             entity = self.factory.CreatePos(drop.entity)
             if container:
                 if not self.flow.capture(dim, pos, cell, drop):
                     continue
-                self.flow._send_share(dim, pos, output, drop.item["count"], DEVOURER)
+                self.flow.send_share(dim, pos, output, drop.item["count"], DEVOURER)
             elif entity:
                 entity.SetFootPos(tuple(v + 0.5 for v in output))
-            record = self.flow._record(dim, pos)
+            record = self.flow.inventory.get(dim, pos)
             if record["items"] and not record.get("transfer"):
                 items, record["items"] = record["items"], []
                 target = output if clear else cell
-                self.flow._drops.commit(dim, pos, record, [(tuple(v + 0.5 for v in target), item) for item in items])
+                self.flow.drops.commit(dim, pos, record, [(tuple(v + 0.5 for v in target), item) for item in items])
 
     def descend(self, dim, pos):
         below = offset(pos, DIRECTIONS[0])
         if (self.name(dim, below) != "minecraft:air" or self.name(dim, pos) != DEVOURER
-                or self.flow._record(dim, pos).get("transfer")):
+                or self.flow.inventory.get(dim, pos).get("transfer")):
             return
         if self.moves.write(dim, pos, {"items": [], "target": list(below)}):
             if not self.blocks.SetBlockNew(pos, {"name": "minecraft:air", "aux": 0}, 0, dim):
@@ -232,7 +194,7 @@ class Automation(object):
                 below = pos
             if not self.blocks.SetBlockNew(below, {"name": DEVOURER, "aux": 0}, 2, dim):
                 return
-        self.active(dim, below, True)
+        self.world.active(dim, below, True)
         data = self.forms.entity_data(dim, below)
         if data is not None:
             data["hold"] = 4

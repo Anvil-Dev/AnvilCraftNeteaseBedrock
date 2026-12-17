@@ -11,6 +11,9 @@ from anvilcraft_scripts.server.magnet_work import MagnetWork
 from anvilcraft_scripts.server.hand_magnet import HandMagnet
 from anvilcraft_scripts.server.hammer import Hammer
 from anvilcraft_scripts.server.automation import Automation
+from anvilcraft_scripts.server.chute_forms import ChuteForms
+from anvilcraft_scripts.server.wires import Wires
+from anvilcraft_scripts.server.world import WorldAccess
 from anvilcraft_scripts.server.machine_menu import MachineMenu
 from anvilcraft_scripts.server.logistics_work import LogisticsWork
 from anvilcraft_scripts.common.magnets import REQUEST_EVENT
@@ -72,11 +75,13 @@ class ImpactEvents(object):
     def listen(self, system):
         self._drop_work = DropWork(self._api, system, self._log)
         self._stations = Stations(self._api, system, self._log, self._drop_work)
-        self._magnets = MagnetWork(self._api, system, self._log, self._stations, self._can_lift)
+        forms = ChuteForms(self._api, self._log, self._stations, self._drop_work)
+        world = WorldAccess(self._api, system, forms, self._stations.busy)
+        wires = Wires(world, self._stations)
+        self._magnets = MagnetWork(self._api, system, self._log, self._stations, self._can_lift, wires.powered)
         self._hand = HandMagnet(self._api, system, self._log, self._stations)
-        self._logistics = LogisticsWork(self._api, self._log, self._stations, self._drop_work)
-        self._automation = Automation(self._logistics)
-        self._stations.control_power = self._automation.powered
+        self._logistics = LogisticsWork(world, self._log, self._stations, self._drop_work, wires.powered)
+        self._automation = Automation(world, self._stations, self._logistics, wires, self._log)
         self._menu = MachineMenu(self._automation)
         system.ListenForEvent("AnvilCraft", "Visuals", "MachineAction", self._menu, self._menu.choose)
         self._hammer = Hammer(self._api, system, self._stations, self._logistics, self._process)
@@ -99,7 +104,7 @@ class ImpactEvents(object):
             ("ServerBlockEntityTickEvent", self._machine_tick),
             ("BlockRemoveServerEvent", self._machine_remove),
             ("BlockStrengthChangedServerEvent", self._magnets.signal),
-            ("ServerEntityTryPlaceBlockEvent", self._logistics.place),
+            ("ServerEntityTryPlaceBlockEvent", self._logistics.placement.place),
             ("OnEntityInsideBlockServerEvent", self._logistics.inside),
             ("BlockNeighborChangedServerEvent", self._logistics.changed),
             ("ServerPlaceBlockEntityEvent", self._logistics.changed),
@@ -119,7 +124,7 @@ class ImpactEvents(object):
         self._hand.use(args)
 
     def _machine_use(self, args):
-        if self._hammer.use(args) or self._logistics.attach(args) or self._menu.use(args):
+        if self._hammer.use(args) or self._logistics.placement.attach(args) or self._menu.use(args):
             return
         self._magnets.use(args)
         self._stations.use(args)
@@ -144,7 +149,7 @@ class ImpactEvents(object):
     def _load_tags(self, args):
         self._drop_work.load()
         self._block_work.load()
-        self._logistics.load()
+        self._logistics.placement.load()
         blocks = self._factory.CreateBlock(self._level)
         for block in blocks.LookupBlocksByBlockTag("anvilcraft:impact_anvils") or ():
             self._anvils.add(block["blockName"])

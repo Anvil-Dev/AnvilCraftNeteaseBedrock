@@ -90,13 +90,13 @@ class SimpleChuteTests(unittest.TestCase):
         self.world.look = (0, 0, -1)
         event = dict(fullName=MAGNETIC_CHUTE, face=5, entityId="player", dimensionId=0,
                      x=0, y=63, z=0)
-        self.work.place(event)
+        self.work.placement.place(event)
         self.assertEqual((MAGNETIC_HEAD, 2), (event["fullName"], event["auxData"]))
         self.cell((-1, 63, 0), SIMPLE_MAGNETIC, 5)
-        self.work.place(event)
+        self.work.placement.place(event)
         self.assertEqual((SIMPLE_MAGNETIC_HEAD, 5), (event["fullName"], event["auxData"]))
         self.cell((1, 63, 0), MAGNETIC_CHUTE, 4)
-        self.work.place(event)
+        self.work.placement.place(event)
         self.assertTrue(event["cancel"])
 
     def test_magnetic_disconnect_spills_every_stack_only_after_last_magnetic_input(self):
@@ -235,7 +235,7 @@ class SimpleChuteTests(unittest.TestCase):
         self.world.carried = dict(newItemName=MAGNETIC_CHUTE, newAuxValue=0, count=3)
         set_water = self.world.SetLiquidBlock
         self.world.SetLiquidBlock = lambda *args: False
-        self.work.attach(dict(blockName="minecraft:chest", playerId="player", dimensionId=0,
+        self.work.placement.attach(dict(blockName="minecraft:chest", playerId="player", dimensionId=0,
                               x=-1, y=63, z=0, face=5))
         self.assertEqual(SIMPLE_MAGNETIC, self.world.cells[0, self.pos])
         self.world.SetLiquidBlock = set_water
@@ -306,7 +306,7 @@ class SimpleChuteTests(unittest.TestCase):
         self.cell(self.above, CHUTE)
         event = dict(fullName=CHUTE, face=1, auxData=2, entityId="player", dimensionId=0,
                      x=0, y=63, z=0)
-        self.work.place(event)
+        self.work.placement.place(event)
         self.assertEqual((SIMPLE_TALL_DOWN, 0), (event["fullName"], event["auxData"]))
 
     def test_simple_input_does_not_merge_and_legacy_slots_are_preserved(self):
@@ -493,7 +493,7 @@ class SimpleChuteTests(unittest.TestCase):
         first, second = self.item("iron_ingot", 60), self.item("iron_ingot", 10)
         other, tagged = self.item("diamond", 3), dict(self.item("iron_ingot", 4), extraId="other")
         self.record([first, second, other, tagged])
-        self.work._forms.update(0, self.pos)
+        self.work.forms.update(0, self.pos)
         self.assertEqual(CHUTE_DOWN, self.world.cells[0, self.pos])
         self.assertEqual([dict(first, count=64)], self.items())
         dropped = [row.item for row in self.world.drops.values()]
@@ -517,9 +517,9 @@ class SimpleChuteTests(unittest.TestCase):
                 return False
             return original(key, value, sync)
         self.world.SetExtraData = save
-        self.assertIsNone(self.work._forms.update(0, self.pos))
+        self.assertIsNone(self.work.forms.update(0, self.pos))
         self.assertEqual(1, len(self.world.drops))
-        self.work._forms.update(0, self.pos)
+        self.work.forms.update(0, self.pos)
         self.assertEqual(1, len(self.world.drops))
         self.assertEqual([self.item("diamond")], self.items())
         self.assertNotIn("form_token", self.inventory.get(0, self.pos))
@@ -534,7 +534,7 @@ class SimpleChuteTests(unittest.TestCase):
                 return False
             return original(key, value, sync)
         self.world.SetExtraData = save
-        self.work._forms.update(0, self.pos)
+        self.work.forms.update(0, self.pos)
         self.assertEqual(1, len(self.world.drops))
         self.world.SetExtraData = original
         self.bind()
@@ -564,7 +564,7 @@ class SimpleChuteTests(unittest.TestCase):
         self.cell(self.pos, SIMPLE_DOWN)
         self.record([self.item("diamond"), self.item("gold_ingot", 7)])
         self.world.refuse_cells.add((0, self.pos))
-        self.work._forms.update(0, self.pos)
+        self.work.forms.update(0, self.pos)
         self.assertIn("form_token", self.inventory.get(0, self.pos))
         self.world.refuse_cells.clear()
         self.world.SetBlockNew(self.pos, {"name": STAMP, "aux": 0}, 0, 0)
@@ -580,7 +580,7 @@ class SimpleChuteTests(unittest.TestCase):
         self.cell(self.pos, SIMPLE_DOWN)
         self.record([self.item("diamond"), self.item("gold_ingot", 7)])
         self.world.refuse_cells.add((0, self.pos))
-        self.work._forms.update(0, self.pos)
+        self.work.forms.update(0, self.pos)
         self.world.refuse_cells.clear()
         self.world.SetBlockNew(self.pos, {"name": STAMP, "aux": 0}, 0, 0)
         self.world.carried = self.item("sugar_cane", 5)

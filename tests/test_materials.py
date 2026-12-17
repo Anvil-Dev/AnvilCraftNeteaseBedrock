@@ -26,7 +26,7 @@ class MaterialTests(LogisticsFixture, unittest.TestCase):
         self.world.carried = self.item("coal", 1)
         menu.choose(args)
         self.assertEqual(32, len(self.contents(self.pos)))
-        self.assertEqual(0, self.logistics.containers.accept(self.logistics._record(0, self.pos), CRATE, self.world.carried)[1])
+        self.assertEqual(0, self.logistics.containers.accept(self.logistics.inventory.get(0, self.pos), CRATE, self.world.carried)[1])
 
     def test_disabled_wall_port_disconnects_in_both_update_orders(self):
         wall = (1, 62, 0)
