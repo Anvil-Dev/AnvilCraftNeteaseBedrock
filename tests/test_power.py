@@ -3,12 +3,12 @@
 """回放网络合并、局部断网、跨维度隔离和充电续作。"""
 
 import unittest
-from test_magnet_logistics import LogisticsFixture
+from fixtures.logistics import LogisticsFixture
 from anvilcraft_scripts.common.power import Topology
 from anvilcraft_scripts.common.industry import CHARGE, CRYSTAL, CHARGER, DISCHARGER, EMPTY, FULL, POLES, POWER
 
 
-class PowerTests(LogisticsFixture, unittest.TestCase):
+class TopologyTests(unittest.TestCase):
     def test_bridge_merge_split_and_chunk_unload(self):
         net = Topology()
         a, bridge, b = (0, (6, 0, 0)), (0, (16, 0, 0)), (0, (24, 0, 0))
@@ -24,6 +24,8 @@ class PowerTests(LogisticsFixture, unittest.TestCase):
         net.unload(0, 0, 0)
         self.assertFalse(net.working(b))
 
+
+class PowerTests(LogisticsFixture, unittest.TestCase):
     def test_charge_pauses_and_resumes_after_reload(self):
         self.cell(self.pos, CHARGER)
         self.record(self.pos, dict(newItemName=EMPTY, count=1))
@@ -70,9 +72,14 @@ class PowerTests(LogisticsFixture, unittest.TestCase):
         top = (0, 65, 0)
         self.tick(top)
         grid = self.events._automation.grid.net
-        self.assertEqual({(0, top): 8}, grid.radii)
+        grid.register((0, (-8, 65, 0)), 0, 10)
+        edge, outside = (0, (8, 65, 0)), (0, (9, 65, 0))
+        grid.register(edge, 0, -1)
+        grid.register(outside, 0, -1)
+        self.assertTrue(grid.working(edge))
+        self.assertFalse(grid.working(outside))
         self.world.SetBlockNew((0, 64, 0), {"name": "minecraft:air"}, 0, 0)
-        self.assertFalse(grid.radii)
+        self.assertFalse(grid.working(edge))
         self.assertEqual(["minecraft:air"] * 3, [self.world.cells[0, (0, h, 0)] for h in range(63, 66)])
 
     def test_crystal_pressure_halves_and_duplicate_impact_is_ignored(self):

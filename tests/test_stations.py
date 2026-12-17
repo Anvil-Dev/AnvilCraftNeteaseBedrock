@@ -2,66 +2,14 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """回放加工台的五面改装、库存保存、落砧结算与失败退款。"""
 
-import copy
 import unittest
 
-from test_drop_work import GroundItem, LOG, Workshop
+from fixtures.devices import Machines
+from fixtures.world import GroundItem, LOG
 from anvilcraft_scripts.common.drop_recipes import (
     ATTACHMENTS, CRUSH, SIFT, STAMP, UNPACKING, Drop, match_drops, products,
 )
 from anvilcraft_scripts.server.impact_events import ImpactEvents
-
-
-class Player(object):
-    feet = (0.5, 63, 0.5)
-    dim = 0
-
-    def GetFootPos(self):
-        return self.feet
-
-    def GetEntityDimensionId(self):
-        return self.dim
-
-
-class Machines(Workshop):
-
-    class ItemPosType(object):
-        CARRIED = 2
-
-    def __init__(self):
-        super(Machines, self).__init__()
-        self.player = Player()
-        self.carried = None
-        self.refuse_hand = False
-        self.refuse_block = False
-
-    def CreatePos(self, entity):
-        return self.player if entity == "player" else super(Machines, self).CreatePos(entity)
-
-    def CreateDimension(self, entity):
-        return self.player if entity == "player" else super(Machines, self).CreateDimension(entity)
-
-    def GetPlayerItem(self, kind, slot, user_data):
-        return copy.deepcopy(self.carried)
-
-    def SpawnItemToPlayerCarried(self, item, player):
-        if self.refuse_hand:
-            return False
-        self.carried = copy.deepcopy(item) if item["count"] else None
-        return True
-
-    def GetItemBasicInfo(self, name, aux=0):
-        return {"maxStackSize": 1 if any(word in name for word in (
-            "helmet", "chestplate", "leggings", "boots", "sword", "shulker_box")) else 64}
-
-    def SetBlockNew(self, pos, block, mode, dimension, legacy=True, updateNeighbors=True):
-        if self.refuse_block:
-            return False
-        old = self.cells.get((dimension, pos))
-        if old and old.startswith("anvilcraft:"):
-            self.callbacks["BlockRemoveServerEvent"](dict(
-                fullName=old, dimension=dimension, x=pos[0], y=pos[1], z=pos[2]))
-        return super(Machines, self).SetBlockNew(pos, block, mode, dimension, legacy, updateNeighbors)
 
 
 class StationTests(unittest.TestCase):

@@ -2,110 +2,11 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """按 3.10 的事件签名回放同一铁砧从实体还原为方块的过程。"""
 
-import copy
 import logging
-import math
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), "behavior_pack"))
+from fixtures.world import Engine
 from anvilcraft_scripts.server.impact_events import ImpactEvents
-
-
-class Actor(object):
-
-    def __init__(self, material):
-        self.nbt = {"FallingBlock": {"name": material}}
-        self.feet = (-0.5, 67, 1.5)
-
-    def GetFootPos(self):
-        return self.feet
-
-    def GetEntityNBTTags(self):
-        return self.nbt
-
-
-class Engine(object):
-    """只提供回放用到的引擎读数，事件顺序与射线命中由用例指定。"""
-
-    class RayFilterType(object):
-        OnlyBlocks = 2
-
-    def __init__(self):
-        self.callbacks = {}
-        self.loaded = True
-        self.actor = Actor("minecraft:anvil")
-        self.cells = {(1, (-1, 63, 1)): "minecraft:cobblestone"}
-        self.hit = {"identifier": "minecraft:cobblestone", "pos": (-1, 63, 1)}
-        self.writes = []
-        self.liquids = {}
-        self.extra_data = {}
-
-    def CreateChunkSource(self, level):
-        return self
-
-    def CheckChunkState(self, dim, pos):
-        return self.loaded
-
-    def CreateExtraData(self, level):
-        return self
-
-    def GetExtraData(self, key):
-        return copy.deepcopy(self.extra_data.get(key))
-
-    def SetExtraData(self, key, value, sync):
-        self.extra_data[key] = copy.deepcopy(value)
-        return True
-
-    def ListenForEvent(self, namespace, system, name, listener, callback):
-        self.callbacks[name] = callback
-
-    def GetEngineCompFactory(self):
-        return self
-
-    def GetLevelId(self):
-        return "level"
-
-    def GetEngineNamespace(self):
-        return "Minecraft"
-
-    def GetEngineSystemName(self):
-        return "Engine"
-
-    def GetMinecraftEnum(self):
-        return self
-
-    def CreateBlockInfo(self, level):
-        return self
-
-    def CreateEntityDefinitions(self, entity):
-        return self.actor
-
-    def CreatePos(self, entity):
-        return self.actor
-
-    def GetIntPos(self, pos):
-        return tuple(int(math.floor(value)) for value in pos)
-
-    def getEntitiesOrBlockFromRay(self, dimension, pos, direction, distance, through, kind):
-        return [self.hit] if self.hit is not None else None
-
-    def GetBlockNew(self, pos, dimension):
-        return {"name": self.cells.get((dimension, pos), "minecraft:air")}
-
-    def SetBlockNew(self, pos, block, mode, dimension, legacy=True, updateNeighbors=True):
-        self.writes.append((dimension, pos, block["name"]))
-        self.cells[dimension, pos] = block["name"]
-        return True
-
-    def GetLiquidBlock(self, pos, dimension):
-        value = self.liquids.get((dimension, pos))
-        return dict(value) if value else None
-
-    def SetLiquidBlock(self, pos, block, dimension):
-        self.liquids[dimension, pos] = dict(block)
-        return True
 
 
 class ImpactEventTests(unittest.TestCase):

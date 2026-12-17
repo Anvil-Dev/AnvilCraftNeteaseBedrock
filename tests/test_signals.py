@@ -3,12 +3,13 @@
 """验证脉冲相位、物品阈值、比较轴和输出方向。"""
 
 import unittest
-from test_magnet_logistics import LogisticsFixture, EntityData
+from fixtures.devices import EntityData
+from fixtures.logistics import LogisticsFixture, item
 from anvilcraft_scripts.common.industry import COMPARE, DETECTOR, PULSE
 from anvilcraft_scripts.common.signals import pulse, detector
 
 
-class SignalTests(LogisticsFixture, unittest.TestCase):
+class SignalRuleTests(unittest.TestCase):
     def test_edge_and_loop_stop(self):
         data = EntityData()
         self.assertEqual([0, 0, 15, 15, 0, 0], [pulse(data, {}, True) for _ in range(6)])
@@ -21,14 +22,16 @@ class SignalTests(LogisticsFixture, unittest.TestCase):
             self.assertEqual({0, 15}, {pulse(data, config, False) for _ in range(6)})
 
     def test_detector_any_all_and_inverted_strength(self):
-        config = dict(samples=[self.item("coal", 2), self.item("stick", 1)])
-        stacks = [self.item("coal", 64)]
+        config = dict(samples=[item("coal", 2), item("stick", 1)])
+        stacks = [item("coal", 64)]
         self.assertEqual(7, detector(stacks, config))
         config["all"] = True
         self.assertEqual(0, detector(stacks, config))
         config["output"] = 2
         self.assertEqual(15, detector(stacks, config))
 
+
+class SignalTests(LogisticsFixture, unittest.TestCase):
     def test_container_detection_and_directional_output(self):
         self.cell(self.pos, DETECTOR, aux=5)
         self.box((1, 63, 0), [self.item("stone", 64)])

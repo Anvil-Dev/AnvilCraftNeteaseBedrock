@@ -3,7 +3,7 @@
 """验证捕蟹笼进度、远距离放置和拒绝写入时的物品守恒。"""
 
 import unittest
-from test_magnet_logistics import LogisticsFixture
+from fixtures.logistics import LogisticsFixture
 from anvilcraft_scripts.common.industry import PLACER, TRAP
 from anvilcraft_scripts.common.logistics import DIRECTIONS, offset
 

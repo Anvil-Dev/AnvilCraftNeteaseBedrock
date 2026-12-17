@@ -3,10 +3,29 @@
 """回放收集争用、批量配方选择、整批预检和中断恢复。"""
 
 import unittest
-from test_magnet_logistics import LogisticsFixture
-from test_drop_work import GroundItem
+from fixtures.logistics import LogisticsFixture, item
+from fixtures.world import GroundItem
 from anvilcraft_scripts.common.industry import COLLECTOR, CRAFTER, CUTTER, POWER
 from anvilcraft_scripts.common.batch import recipe_plan
+
+
+class RecipePlanTests(unittest.TestCase):
+    def test_overlapping_ingredient_groups_reassign_early_choices(self):
+        a, b, c = "minecraft:oak_log", "minecraft:birch_log", "minecraft:spruce_log"
+        raw = {"ingredients": [{"item": names} for names in ([a, b], [a, c], [a, c])],
+               "result": {"item": "minecraft:stick"}}
+        stacks = [dict(newItemName=n, count=1) for n in (a, b, c)]
+        self.assertEqual([1, 1, 1], recipe_plan(raw, stacks, None)[0])
+
+    def test_shaped_template_requires_the_right_positions(self):
+        raw = dict(pattern=["A ", " B"], key={"A": {"item": "minecraft:coal"}, "B": {"item": "minecraft:stick"}},
+                   result={"item": "minecraft:torch", "count": 4})
+        stacks = [item("coal", 5), item("stick", 7)]
+        template = [None] * 9
+        template[1], template[3] = stacks
+        self.assertEqual([5, 5], recipe_plan(raw, stacks, None, layout=template)[0])
+        template[4], template[3] = template[3], None
+        self.assertIsNone(recipe_plan(raw, stacks, None, layout=template))
 
 
 class ProductionTests(LogisticsFixture, unittest.TestCase):
@@ -23,29 +42,12 @@ class ProductionTests(LogisticsFixture, unittest.TestCase):
         self.record(self.pos, self.item("stone", 35))
         self.world.power.add((0, self.pos))
 
-    def test_overlapping_ingredient_groups_reassign_early_choices(self):
-        a, b, c = "minecraft:oak_log", "minecraft:birch_log", "minecraft:spruce_log"
-        raw = {"ingredients": [{"item": names} for names in ([a, b], [a, c], [a, c])],
-               "result": {"item": "minecraft:stick"}}
-        stacks = [dict(newItemName=n, count=1) for n in (a, b, c)]
-        self.assertEqual([1, 1, 1], recipe_plan(raw, stacks, None)[0])
-
     def test_simple_chute_rejects_two_stack_result_before_crafting(self):
         self.cell(self.dest, "anvilcraft:simple_chute", aux=5)
         self.stations.inventory.write(0, self.dest, dict(logistics=True, items=[], simple_first=False))
         self.tick(self.pos)
         self.assertFalse(self.contents(self.dest))
         self.assertEqual(35, self.contents(self.pos)[0]["count"])
-
-    def test_shaped_template_requires_the_right_positions(self):
-        raw = dict(pattern=["A ", " B"], key={"A": {"item": "minecraft:coal"}, "B": {"item": "minecraft:stick"}},
-                   result={"item": "minecraft:torch", "count": 4})
-        stacks = [self.item("coal", 5), self.item("stick", 7)]
-        template = [None] * 9
-        template[1], template[3] = stacks
-        self.assertEqual([5, 5], recipe_plan(raw, stacks, None, layout=template)[0])
-        template[4], template[3] = template[3], None
-        self.assertIsNone(recipe_plan(raw, stacks, None, layout=template))
 
     def test_capacity_is_checked_for_whole_batch_before_debit(self):
         self.box(self.dest, [None])

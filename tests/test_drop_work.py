@@ -3,123 +3,15 @@
 """通过落砧回调验证平台、掉落物兑换及引擎拒绝写入时的数量守恒。"""
 
 import copy
-import logging
 import random
 import unittest
 
-from test_impact_events import Engine, ImpactEvents
-
-LOG = logging.getLogger("workshop-test")
-LOG.addHandler(logging.NullHandler())
-
-
-class GroundItem(object):
-
-    def __init__(self, name, count, pos, dim, **data):
-        self.item = dict(data, newItemName=name, newAuxValue=0, count=count)
-        self.pos = pos
-        self.dim = dim
-
-    def GetEngineTypeStr(self):
-        return "minecraft:item"
-
-    def GetEntityDimensionId(self):
-        return self.dim
-
-    def GetFootPos(self):
-        return self.pos
-
-
-class Workshop(Engine):
-
-    def __init__(self):
-        super(Workshop, self).__init__()
-        self.drops = {}
-        self.save = {}
-        self.states = {}
-        self.refuse = set()
-        self.allow_save = True
-        self.allow_retract = True
-        self.save_results = []
-        self.new_ids = 0
-        self.picked_up = None
-
-    def CreateEngineType(self, entity):
-        return self.drops.get(entity)
-
-    def CreateBlock(self, level):
-        return self
-
-    def CreateBlockUseEventWhiteList(self, level):
-        return self
-
-    def AddBlockItemListenForUseEvent(self, name):
-        return True
-
-    def LookupBlocksByBlockTag(self, tag):
-        return []
-
-    def CreateDimension(self, entity):
-        return self.drops.get(entity)
-
-    def CreatePos(self, entity):
-        return self.drops[entity] if entity in self.drops else self.actor
-
-    def CreateGame(self, level):
-        return self
-
-    def CreateItem(self, level):
-        return self
-
-    def CreateBlockState(self, level):
-        return self
-
-    def CreateExtraData(self, level):
-        return self
-
-    def GetExtraData(self, key):
-        return copy.deepcopy(self.save.get(key))
-
-    def SetExtraData(self, key, value, save):
-        accepted = self.save_results.pop(0) if self.save_results else self.allow_save
-        if accepted:
-            self.save[key] = copy.deepcopy(value)
-        return accepted
-
-    def GetBlockStates(self, pos, dim):
-        return self.states
-
-    def GetEntitiesInSquareArea(self, entity, start, end, dim):
-        return list(self.drops.keys())
-
-    def GetDroppedItem(self, entity, get_user_data):
-        if entity in self.drops:
-            return copy.deepcopy(self.drops[entity].item)
-
-    def DestroyEntity(self, entity):
-        if entity not in self.drops or (entity.startswith("new") and not self.allow_retract):
-            return False
-        del self.drops[entity]
-        if self.picked_up:
-            self.drops.pop(self.picked_up, None)
-            self.picked_up = None
-        return True
-
-    def CreateEngineItemEntity(self, item, dim, pos):
-        if item["newItemName"] in self.refuse:
-            return None
-        self.new_ids += 1
-        entity = "new" + str(self.new_ids)
-        drop = GroundItem(item["newItemName"], item["count"], pos, dim)
-        drop.item = copy.deepcopy(item)
-        self.drops[entity] = drop
-        return entity
-
-
+from fixtures.world import Engine, GroundItem, LOG
+from anvilcraft_scripts.server.impact_events import ImpactEvents
 class WorkTests(unittest.TestCase):
 
     def setUp(self):
-        self.world = Workshop()
+        self.world = Engine()
         self.support = (-1, 63, 1)
         self.platform("cauldron", {"fill_level": 0})
         self.bind()

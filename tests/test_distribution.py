@@ -4,7 +4,7 @@
 
 import unittest
 
-from test_magnet_logistics import LogisticsFixture
+from fixtures.logistics import LogisticsFixture
 from anvilcraft_scripts.common.logistics import (
     CHUTE, DIRECTIONS, MAGNETIC_CHUTE, OVERFLOW, SIMPLE_CHUTE, SIMPLE_MAGNETIC, SPLITTER,
 )

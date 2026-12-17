@@ -4,7 +4,9 @@
 
 import unittest
 
-from test_magnetic_tools import MagneticWorld, LOG, ImpactEvents
+from fixtures.devices import Factory
+from fixtures.world import LOG
+from anvilcraft_scripts.server.impact_events import ImpactEvents
 from anvilcraft_scripts.common.drop_recipes import STAMP, CRUSH
 from anvilcraft_scripts.common.logistics import CHUTE, MAGNETIC_CHUTE, SPLITTER
 from anvilcraft_scripts.server.hammer import HAMMER
@@ -12,7 +14,7 @@ from anvilcraft_scripts.server.hammer import HAMMER
 
 class HammerTests(unittest.TestCase):
     def setUp(self):
-        self.w = MagneticWorld()
+        self.w = Factory()
         self.e = ImpactEvents(self.w, LOG)
         self.e.listen(self.w)
         self.pos = (0, 63, 0)

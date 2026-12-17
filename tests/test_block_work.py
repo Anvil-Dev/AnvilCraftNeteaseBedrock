@@ -6,8 +6,8 @@ import copy
 import logging
 import unittest
 
-from test_drop_work import Workshop
-from test_impact_events import ImpactEvents
+from fixtures.world import Engine
+from anvilcraft_scripts.server.impact_events import ImpactEvents
 from anvilcraft_scripts.common.impact import CRUSH_RESULTS
 from anvilcraft_scripts.common.vanilla_catalog import BLOCK_COMPRESS, BLOCK_SMEAR, SQUEEZING
 
@@ -15,7 +15,7 @@ LOG = logging.getLogger("block-work-test")
 LOG.addHandler(logging.NullHandler())
 
 
-class BlockWorkshop(Workshop):
+class BlockWorkshop(Engine):
 
     def __init__(self):
         super(BlockWorkshop, self).__init__()

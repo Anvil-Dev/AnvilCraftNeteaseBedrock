@@ -3,7 +3,7 @@
 """验证配方链、按堆叠折算的板条箱和跨格信号。"""
 
 import unittest
-from test_magnet_logistics import LogisticsFixture
+from fixtures.logistics import LogisticsFixture
 from anvilcraft_scripts.common.industry import CRATE, WIRE
 from anvilcraft_scripts.common.drop_recipes import CRUSH, Drop, match_drops, products
 

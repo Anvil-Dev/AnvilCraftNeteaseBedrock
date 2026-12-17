@@ -4,42 +4,16 @@
 
 import unittest
 
-from test_drop_work import GroundItem, LOG
-from test_magnet_logistics import Factory
+from fixtures.devices import Factory, Movable
+from fixtures.world import LOG
 from anvilcraft_scripts.common.logistics import DIRECTIONS, offset
 from anvilcraft_scripts.common.magnets import MAGNETS, HAND_MAGNET, NODE, HELD
 from anvilcraft_scripts.server.impact_events import ImpactEvents
 
 
-class Movable(GroundItem):
-    def GetEngineTypeStr(self):
-        return self.item["newItemName"] if self.item["newItemName"] in (NODE, "minecraft:xp_orb") else "minecraft:item"
-
-    def SetFootPos(self, point):
-        self.pos = point
-        return True
-
-
-class MagneticWorld(Factory):
-    def __init__(self):
-        super(MagneticWorld, self).__init__()
-        self.durability = 255
-
-    def GetItemDurability(self, kind, slot):
-        return self.durability
-
-    def SetItemDurability(self, kind, slot, value):
-        self.durability = value
-        return True
-
-    def CreateEngineEntityByTypeStr(self, kind, pos, rot, dim):
-        self.drops["node"] = Movable(kind, 1, pos, dim)
-        return "node"
-
-
 class MagneticToolsTests(unittest.TestCase):
     def setUp(self):
-        self.world = MagneticWorld()
+        self.world = Factory()
         self.pos = (0, 65, 0)
         self.bind()
 
