@@ -680,3 +680,20 @@ class LogisticsWork(object):
             if self.forms.update(dim, pos, face) == OVERFLOW:
                 self._sync_ports(dim, pos, self._facing(dim, pos), True)
             self.placement.queue(dim, pos)
+
+    def deposit(self, player, dim, pos, name, record, item):
+        if not item or not item.get("count"):
+            return
+        contents, amount = self.containers.accept(record, name, item)
+        if not amount:
+            return
+        key = dim, pos
+        self._busy.add(key)
+        try:
+            record.update(logistics=True, transfer={"op": "pull", "result": contents,
+                          "reserved": [dict(item, count=amount)]})
+            if self.inventory.write(dim, pos, record):
+                self.transfer.recover(dim, pos, bool(self._stations.replace_carried(player, item, amount)))
+        finally:
+            self._busy.remove(key)
+            self.orphan(dim, pos)

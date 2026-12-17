@@ -14,19 +14,36 @@ class MaterialTests(LogisticsFixture, unittest.TestCase):
         self.assertEqual({"anvilcraft:wood_fiber": 3, "anvilcraft:resin": 3},
                          {item["newItemName"]: item["count"] for item in products(batch)})
 
-    def test_crate_volume_and_stale_selection(self):
+    def test_sword_consumes_one_full_stack_of_crate_capacity(self):
         self.cell(self.pos, CRATE)
         self.record(self.pos, *([self.item("stone", 64)] * 31))
         menu = self.events._menu
         self.world.carried = self.item("iron_sword", 1)
         menu.open("player", 0, self.pos, CRATE)
-        args = dict(playerId="player", token=self.world.messages[-1][2]["token"], index=0)
-        menu.choose(args)
+        menu.choose(dict(playerId="player", token=self.world.messages[-1][2]["token"], index=0))
         self.assertFalse(self.world.carried)
         self.world.carried = self.item("coal", 1)
-        menu.choose(args)
+        menu.open("player", 0, self.pos, CRATE)
+        menu.choose(dict(playerId="player", token=self.world.messages[-1][2]["token"], index=0))
+        self.assertEqual(self.item("coal", 1), self.world.carried)
         self.assertEqual(32, len(self.contents(self.pos)))
-        self.assertEqual(0, self.logistics.containers.accept(self.logistics.inventory.get(0, self.pos), CRATE, self.world.carried)[1])
+
+    def test_changed_hand_invalidates_selection_and_consumes_token(self):
+        self.cell(self.pos, CRATE)
+        menu = self.events._menu
+        self.world.carried = self.item("iron_sword", 1)
+        menu.open("player", 0, self.pos, CRATE)
+        stale = dict(playerId="player", token=self.world.messages[-1][2]["token"], index=0)
+        self.world.carried = self.item("diamond", 20)
+        menu.choose(stale)
+        self.assertFalse(self.contents(self.pos))
+        self.world.carried = self.item("iron_sword", 1)
+        menu.choose(stale)
+        self.assertFalse(self.contents(self.pos))
+        self.world.carried = self.item("diamond", 20)
+        menu.choose(dict(playerId="player", token=self.world.messages[-1][2]["token"], index=0))
+        self.assertEqual([self.item("diamond", 20)], self.contents(self.pos))
+        self.assertFalse(self.world.carried)
 
     def test_disabled_wall_port_disconnects_in_both_update_orders(self):
         wall = (1, 62, 0)

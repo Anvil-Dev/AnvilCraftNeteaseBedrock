@@ -12,11 +12,11 @@ from java_models import resource_config
 
 sys.path.insert(0, os.path.join(ROOT, "behavior_pack"))
 from anvilcraft_scripts.common.logistics import (
-    CHUTE_BOXES, FIXED_DOWN, FIXED_UP, LOGISTICS, ORDINARY_CHUTES,
+    CHUTE_BOXES, FIXED_DOWN, FIXED_UP, ORDINARY_CHUTES, PIPES, SPLITTER,
     SIMPLE_FORMS, chute_item,
 )
 
-from anvilcraft_scripts.common.industry import ELECTRIC, POLES
+from anvilcraft_scripts.common.industry import CONTROLS, CRATE, DEVICE_BY_NAME, ELECTRIC, POLES, PRODUCTION
 
 MATERIALS = (
     ("capacitor_empty", u"空电容器"),
@@ -90,8 +90,9 @@ def main(upstream):
     for name, title in BLOCKS:
         identifier = "anvilcraft:" + name
         held = name.startswith("held_")
-        chute = identifier in LOGISTICS
-        base = chute_item(identifier) if chute else identifier
+        device = DEVICE_BY_NAME.get(identifier)
+        managed = device is not None or identifier in PIPES + (SPLITTER,)
+        base = chute_item(identifier) if managed else identifier
         hidden = held or identifier != base
         description = {"identifier": identifier, "category": "none" if hidden else "construction"}
         components = {
@@ -106,20 +107,18 @@ def main(upstream):
             components["netease:tier"] = {"digger": "pickaxe", "destroy_special": True, "level": 1}
         if name == "ferrite_core_magnet_block":
             components["netease:random_tick"] = {"enable": True, "tick_to_script": True}
-        if chute or not held:
+        if not held and identifier not in (CRATE, SPLITTER):
             components["netease:redstone"] = {"type": "consumer"}
-        if chute:
-            if identifier not in FIXED_UP + FIXED_DOWN:
+        if managed:
+            if identifier not in FIXED_UP + FIXED_DOWN and (not device or device.facing != "fixed"):
                 components["netease:face_directional"] = {"type": "facing_direction"}
-            if name == "item_splitter":
+            if identifier == SPLITTER:
                 components["netease:tier"] = {"digger": "pickaxe", "destroy_special": True, "level": 1}
                 components["minecraft:block_light_absorption"] = 15
-                del components["netease:redstone"]
-            else:
+            elif not device or device.inside:
                 components["netease:on_entity_inside"] = {"send_python_event": True}
             components["netease:neighborchanged_sendto_script"] = {"value": True}
-        if name in ("pulse_generator", "item_detector", "block_comparator"):
-            components.pop("netease:on_entity_inside", None)
+        if identifier in CONTROLS:
             components["netease:solid"] = {"value": False}
             components["minecraft:destroy_time"] = 0.0
             if name == "block_comparator":
@@ -128,15 +127,9 @@ def main(upstream):
             else:
                 box = {"min": [0, 0, 0], "max": [1, 0.25, 1]}
                 components["netease:aabb"] = {"collision": box, "clip": box}
-        if name in ("item_collector", "batch_crafter", "batch_cutter"):
-            components.pop("netease:on_entity_inside", None)
+        if identifier in PRODUCTION + ELECTRIC:
             components["netease:tier"] = {"digger": "pickaxe", "level": 1, "destroy_special": True}
-            if name == "item_collector":
-                components.pop("netease:face_directional", None)
         if identifier in ELECTRIC:
-            components.pop("netease:face_directional", None)
-            components.pop("netease:on_entity_inside", None)
-            components["netease:tier"] = {"digger": "pickaxe", "level": 1, "destroy_special": True}
             shapes = {"transmission_pole": [(0, 0, 16, 4), (3, 4, 13, 10), (6, 10, 10, 16)],
                       "transmission_pole_mid": [(6, 0, 10, 16)],
                       "transmission_pole_top": [(6, 0, 10, 5), (3, 5, 13, 16)],
@@ -159,18 +152,14 @@ def main(upstream):
                      for y, z, high in ((0, 4, 3), (3, 6, 13), (13, 4, 16))]
             components["netease:aabb"] = {"collision": boxes, "clip": boxes}
         if name == "crate":
-            for key in ("netease:face_directional", "netease:on_entity_inside", "netease:redstone"):
-                components.pop(key, None)
             components["minecraft:destroy_time"] = 2.0
             components["minecraft:explosion_resistance"] = 3.0
         if name == "redstone_wire":
-            components.pop("netease:on_entity_inside", None)
             components["minecraft:destroy_time"] = 0.0
             components["netease:solid"] = {"value": False}
             components["netease:aabb"] = {"collision": {"min": [0, 0, 0], "max": [0, 0, 0]},
                                         "clip": {"min": [0, 0, 0], "max": [1, 1, 0.125]}}
         if name == "block_devourer":
-            components.pop("netease:on_entity_inside", None)
             components["minecraft:explosion_resistance"] = 1200
             components["netease:tier"] = {"digger": "pickaxe", "destroy_special": True, "level": 1}
             components["netease:solid"] = {"value": False}
@@ -216,7 +205,7 @@ def main(upstream):
         else:
             particle = "anvilcraft_block_magnetic_chute_bottom"
         resources[identifier] = resource_config(
-            name, particle, base.split(":")[1] if chute else None)
+            name, particle, base.split(":")[1] if managed else None)
         write("behavior_pack/netease_blocks/" + name + ".json", {
             "format_version": "1.10.0", "minecraft:block": {
                 "description": description, "components": components}})

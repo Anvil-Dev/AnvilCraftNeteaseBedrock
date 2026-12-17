@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """物流方块、输入区域与六个输出方向。"""
 
-from anvilcraft_scripts.common.industry import BATCH, COLLECTOR, CRATE, ELECTRIC, HORIZONTAL, MACHINES, POLE, POLES, PULSE, TRAP, WIRE
+from anvilcraft_scripts.common.industry import BATCH, FIXED, HORIZONTAL, MACHINES, POLE, POLES, PULSE, TRAP, WIRE
 
 CHUTE = "anvilcraft:chute"
 CHUTE_DOWN = "anvilcraft:chute_down"
@@ -85,7 +85,7 @@ def placement_facing(name, face, sneaking, look, neighbours):
     if name in HORIZONTAL:
         face = max(range(2, 6), key=lambda i: sum(a * b for a, b in zip(look, DIRECTIONS[i])))
         return face ^ int(name in (PULSE, TRAP))
-    if name in (CRATE, COLLECTOR) + ELECTRIC:
+    if name in FIXED and name != WIRE:
         return 0
     if name == WIRE:
         return face ^ 1

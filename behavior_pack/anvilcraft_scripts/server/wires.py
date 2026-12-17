@@ -109,3 +109,20 @@ class Wires(object):
                 data["ports"], data["power"] = mask, power
                 self.world.system.BroadcastToAllClient(STATE_EVENT, {
                     "dimensionId": dim, "pos": list(cell), "ports": mask, "lit": power > 0})
+
+    def edit(self, player, dim, pos, args):
+        face = self.world.facing(dim, pos)
+        data = self.world.forms.entity_data(dim, pos)
+        if data is None:
+            return
+        if self.stations.factory.CreatePlayer(player).isSneaking():
+            for step in range(1, 6):
+                other = (face + step) % 6
+                support = self.world.name(dim, offset(pos, DIRECTIONS[other]))
+                if support and support not in (WIRE, "minecraft:air", "minecraft:water"):
+                    self.world.forms.update(dim, pos, other)
+                    return
+            return
+        hit = [args.get("click" + axis, 0.5) - 0.5 for axis in "XYZ"]
+        side = max(PORT_FACES[face], key=lambda i: sum(a * b for a, b in zip(hit, DIRECTIONS[i])))
+        data["disabled"] = (data["disabled"] or 0) ^ (1 << side)

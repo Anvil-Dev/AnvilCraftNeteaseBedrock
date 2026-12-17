@@ -43,6 +43,7 @@ class SignalTests(LogisticsFixture, unittest.TestCase):
         self.tick(self.pos, 2)
         data = self.world.block_data[0, self.pos]
         self.assertEqual(15, data["power"])
-        self.events._menu.configure(0, self.pos, {"items": []}, "precise", None)
+        self.events._menu.open("player", 0, self.pos, COMPARE)
+        self.events._menu.choose(dict(playerId="player", token=self.world.messages[-1][2]["token"], index=0))
         self.tick(self.pos, 2)
         self.assertEqual(0, data["power"])

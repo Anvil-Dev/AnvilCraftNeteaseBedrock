@@ -78,3 +78,16 @@ def detector(stacks, config):
     else:
         level = min([v for v in levels if v] or [0])
     return (level, 0 if level else 15, 15 - level)[config.get("output", 0)]
+
+
+def edit_filter(item, key, value):
+    config = content(item)
+    entries = config.setdefault("entries", [])
+    if key == "remove":
+        entries.pop(value)
+    elif key == "add":
+        if len(entries) < 18:
+            entries.append(value)
+    else:
+        config[key] = not config.get(key)
+    return dict(item, extraId="acf:" + json.dumps(config, separators=(",", ":")))

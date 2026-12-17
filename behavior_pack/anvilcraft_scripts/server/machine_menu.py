@@ -2,17 +2,17 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """机器分页界面只接受服务器本次展示的操作，库存变化后旧选项失效。"""
 
-import json
+from copy import deepcopy
 from random import getrandbits
 
 from anvilcraft_scripts.common.drop_recipes import item_name
 from anvilcraft_scripts.common.industry import (
     BATCH, CELLS, CHARGER, COLLECTOR, COMPARE, CONTROLS, CRATE, CUTTER, FILTER, POWER, PRODUCTION, PULSE, TRAP, WIRE,
+    configure,
 )
 from anvilcraft_scripts.server.production import INTERVALS, RADII
 from anvilcraft_scripts.server.placement import harvest
-from anvilcraft_scripts.common.signals import content, sample
-from anvilcraft_scripts.common.logistics import DIRECTIONS, PORT_FACES, offset
+from anvilcraft_scripts.common.signals import content, edit_filter, sample
 
 
 class MachineMenu(object):
@@ -46,33 +46,15 @@ class MachineMenu(object):
             if item_name(self.stations.carried(player) or {}) != WIRE:
                 return False
             args["cancel"] = True
-            self.edit_wire(player, dim, pos, args)
+            if self.flow.used.get(player, 0) <= self.stations.tick:
+                self.flow.used[player] = self.stations.tick + 8
+                self.machines.wires.edit(player, dim, pos, args)
             return True
         args["cancel"] = True
         if self.flow.used.get(player, 0) <= self.stations.tick:
             self.flow.used[player] = self.stations.tick + 10
             self.open(player, dim, pos, name)
         return True
-
-    def edit_wire(self, player, dim, pos, args):
-        if self.flow.used.get(player, 0) > self.stations.tick:
-            return
-        self.flow.used[player] = self.stations.tick + 8
-        face = self.flow.world.facing(dim, pos)
-        data = self.flow.forms.entity_data(dim, pos)
-        if data is None:
-            return
-        if self.stations.factory.CreatePlayer(player).isSneaking():
-            for step in range(1, 6):
-                other = (face + step) % 6
-                support = self.flow.world.name(dim, offset(pos, DIRECTIONS[other]))
-                if support and support not in (WIRE, "minecraft:air", "minecraft:water"):
-                    self.flow.forms.update(dim, pos, other)
-                    return
-            return
-        hit = [args.get("click" + axis, 0.5) - 0.5 for axis in "XYZ"]
-        side = max(PORT_FACES[face], key=lambda i: sum(a * b for a, b in zip(hit, DIRECTIONS[i])))
-        data["disabled"] = (data["disabled"] or 0) ^ (1 << side)
 
     def open(self, player, dim, pos, name, page=0):
         record = self.flow.inventory.get(dim, pos)
@@ -84,7 +66,8 @@ class MachineMenu(object):
             return
         stacks = record["items"]
         title = u"板条箱    %d / 2048" % sum(self.flow.containers.volume(row) for row in stacks)
-        rows = [(u"存入手持物品", "deposit", 0)]
+        carried = deepcopy(self.stations.carried(player))
+        rows = [(u"存入手持物品", "deposit", carried)]
         rows.extend((u"取出 %s × %d" % (item_name(row).split(":")[-1], row["count"]), "take", i)
                     for i, row in enumerate(stacks))
         if name == COLLECTOR:
@@ -92,7 +75,7 @@ class MachineMenu(object):
             title = u"物品收集器"
             rows.insert(0, (u"范围 %d 格" % RADII[config.get("radius", 0)], "radius", 4))
             rows.insert(1, (u"间隔 %d 刻" % INTERVALS[config.get("interval", 1)], "interval", 4))
-            rows.insert(2, (u"设置或清除手持过滤", "filter", self.stations.carried(player)))
+            rows.insert(2, (u"设置或清除手持过滤", "filter", carried))
         elif name in BATCH:
             title = u"批量切石机" if name == CUTTER else u"批量合成机"
             if record.get("dispatch"):
@@ -100,7 +83,6 @@ class MachineMenu(object):
             else:
                 plans = self.machines.production.plans(name, record)
                 if name != CUTTER:
-                    carried = self.stations.carried(player)
                     layout = record.get("layout", [None] * 9)
                     for slot, template in enumerate(layout):
                         label = item_name(template).split(":")[-1] if template else u"空"
@@ -149,26 +131,16 @@ class MachineMenu(object):
         if action == "page":
             page = value
         elif record == previous:
-            if action == "template":
-                slot, item = value
-                layout = record.setdefault("layout", [None] * 9)
-                layout[slot] = dict(item, count=1) if item and item.get("count") else None
-                if not any(layout):
-                    del record["layout"]
-                record.update(logistics=True, recipe=0)
-                self.stations.inventory.write(dim, pos, record)
-            elif action == "recipe":
-                record["recipe"] = value
-                self.stations.inventory.write(dim, pos, record)
-            elif action == "filter":
-                record.update(logistics=True, filter=value or None)
-                self.stations.inventory.write(dim, pos, record)
-            elif action in ("interval", "radius") or name in CONTROLS + (POWER,):
-                self.configure(dim, pos, record, action, value)
-            elif action == "deposit":
-                self.deposit(player, dim, pos, name, record)
-            elif action == "take":
+            if action == "take":
                 self.flow.withdraw(player, dim, pos, record, value, True)
+            elif action != "refresh":
+                expected = value[1] if action == "template" else value
+                if action not in ("template", "filter", "deposit") or self.stations.carried(player) == expected:
+                    if action == "deposit":
+                        self.flow.deposit(player, dim, pos, name, record, expected)
+                    else:
+                        configure(record, action, value)
+                        self.stations.inventory.write(dim, pos, record)
         if self.valid(player, dim, pos, name):
             self.open(player, dim, pos, name, page)
 
@@ -205,30 +177,6 @@ class MachineMenu(object):
                 rows.append((u"添加 %s ×%d" % (item_name(item).split(":")[-1], item["count"]), "add", item))
         return u"物品探测器", rows
 
-    def configure(self, dim, pos, record, key, value):
-        config = record.setdefault("config", {})
-        if key == "supply":
-            config[key] = max(-65536, min(65536, config.get(key, 8192) + value))
-        elif key == "remove":
-            config["samples"].pop(value)
-        elif key == "add":
-            config.setdefault("samples", []).append(value)
-        elif key in ("delay", "duration"):
-            other = "duration" if key == "delay" else "delay"
-            config[key] = min(24000, max(0, config.get(key, 2) + value))
-            if not config[key] and not config.get(other, 2):
-                config[other] = 1
-        elif key == "interval":
-            config[key] = (config.get(key, 1) + 1) % value
-        elif key == "range":
-            config[key] = config.get(key, 1) % value + 1
-        elif value is None:
-            config[key] = not config.get(key)
-        else:
-            config[key] = (config.get(key, 0) + 1) % value
-        record["logistics"] = True
-        self.stations.inventory.write(dim, pos, record)
-
     def use_filter(self, args):
         if item_name(args.get("itemDict") or {}) != FILTER:
             return
@@ -239,21 +187,15 @@ class MachineMenu(object):
             self.edit_filter(player, item, (None, None, None), 0)
 
     def edit_filter(self, player, item, row, page):
-        config = content(item)
-        entries = config.setdefault("entries", [])
         _, key, value = row
         if key == "page":
             page = value
         elif key:
-            if key == "remove":
-                entries.pop(value)
-            elif key == "add" and len(entries) < 18:
-                entries.append(value)
-            else:
-                config[key] = not config.get(key)
-            item = dict(item, extraId="acf:" + json.dumps(config, separators=(",", ":")))
+            item = edit_filter(item, key, value)
             if not self.stations.factory.CreateItem(player).SpawnItemToPlayerCarried(item, player):
                 return
+        config = content(item)
+        entries = config.get("entries", [])
         rows = [(u"拒绝列表" if config.get("deny") else u"允许列表", "deny", None),
                 (u"匹配附加数据" if config.get("precise") else u"仅匹配种类", "precise", None)]
         rows.extend((u"移除 " + rule[0].split(":")[-1], "remove", i) for i, rule in enumerate(entries))
@@ -261,21 +203,3 @@ class MachineMenu(object):
             rows.extend((u"添加 " + item_name(s).split(":")[-1], "add", sample(s))
                         for s in self.samples(player) if item_name(s) != FILTER)
         self.present(player, None, None, FILTER, u"过滤器  %d / 18" % len(entries), rows, page, item)
-
-    def deposit(self, player, dim, pos, name, record):
-        item = self.stations.carried(player)
-        if not item or not item.get("count"):
-            return
-        contents, amount = self.flow.containers.accept(record, name, item)
-        if not amount:
-            return
-        key = dim, pos
-        self.stations.busy.add(key)
-        try:
-            record.update(logistics=True, transfer={"op": "pull", "result": contents,
-                          "reserved": [dict(item, count=amount)]})
-            if self.stations.inventory.write(dim, pos, record):
-                self.flow.transfer.recover(dim, pos, bool(self.stations.replace_carried(player, item, amount)))
-        finally:
-            self.stations.busy.remove(key)
-            self.flow.orphan(dim, pos)
