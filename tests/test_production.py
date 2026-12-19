@@ -86,6 +86,24 @@ class ProductionTests(LogisticsFixture, unittest.TestCase):
         self.assertEqual(3, self.contents(self.pos)[0]["count"])
         self.assertEqual([32], [row.item["count"] for row in self.world.drops.values()])
 
+    def test_immediate_collection_pauses_on_redstone_and_resumes_for_new_drops(self):
+        self.cell(self.pos, COLLECTOR)
+        self.record(self.pos, config={"interval": 0})
+        self.tick(self.pos)
+        machine = self.events._automation.production
+        coal = GroundItem("minecraft:coal", 4, (0.5, 63.5, 1.0), 0)
+        self.world.drops["coal"] = coal
+        machine.spawned.add((0, (0, 63, 1), "coal"))
+        machine.spawned_items()
+        self.assertFalse(self.contents(self.pos))
+        self.world.power.clear()
+        stick = GroundItem("minecraft:stick", 2, (0.5, 63.5, 1.0), 0)
+        self.world.drops["stick"] = stick
+        machine.spawned.add((0, (0, 63, 1), "stick"))
+        machine.spawned_items()
+        self.assertEqual([stick.item], self.contents(self.pos))
+        self.assertEqual({"coal": coal}, self.world.drops)
+
     def test_competing_collectors_capture_only_once_and_preserve_metadata(self):
         self.world.power.clear()
         near = (0, 63, 1)

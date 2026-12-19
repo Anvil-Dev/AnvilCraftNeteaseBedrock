@@ -85,7 +85,7 @@ class Production(object):
             for key in self.net.candidates(dim, cell, 8):
                 _, pos = key
                 if (key in self.world.busy or self.world.name(dim, pos) != COLLECTOR or not self.net.working(key)
-                        or self.world.powered(dim, pos, -1)):
+                        or self.powered(dim, pos, -1)):
                     continue
                 config = self.flow.inventory.get(dim, pos).get("config", {})
                 if config.get("interval", 1) != 0:
