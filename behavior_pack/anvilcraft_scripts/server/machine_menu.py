@@ -111,6 +111,18 @@ class MachineMenu(object):
         self.system.NotifyToClient(player, "MachinePanel", dict(token=token, title=title,
                                    labels=[row[0] for row in actions]))
 
+    def expire(self):
+        if not self.sessions:
+            return
+        online = set(self.flow.world.api.GetPlayerList())
+        for player, session in self.sessions.items():
+            token, until, dim, pos, name, rows, previous, page = session
+            if player not in online:
+                del self.sessions[player]
+            elif until <= self.stations.tick and rows is not None:
+                # 丢弃过期选项和库存，在线玩家下次点击只能刷新原页面。
+                self.sessions[player] = (token, until, dim, pos, name, None, None, page)
+
     def choose(self, args):
         player, index = args.get("playerId"), args.get("index")
         if not isinstance(player, basestring) or type(index) not in (int, long):
@@ -120,11 +132,20 @@ class MachineMenu(object):
             return
         token, until, dim, pos, name, rows, previous, page = self.sessions.pop(player)
         if name == FILTER:
-            if until > self.stations.tick and 0 <= index < len(rows) and self.stations.carried(player) == previous:
-                self.edit_filter(player, previous, rows[index], page)
+            carried = self.stations.carried(player)
+            if item_name(carried or {}) != FILTER:
+                return
+            if until <= self.stations.tick or carried != previous:
+                self.edit_filter(player, carried, (None, None, None), page)
+            elif 0 <= index < len(rows):
+                self.edit_filter(player, carried, rows[index], page)
             return
-        if (until <= self.stations.tick or not 0 <= index < len(rows)
-                or not self.valid(player, dim, pos, name)):
+        if not self.valid(player, dim, pos, name):
+            return
+        if until <= self.stations.tick:
+            self.open(player, dim, pos, name, page)
+            return
+        if not 0 <= index < len(rows):
             return
         record = self.flow.inventory.get(dim, pos)
         _, action, value = rows[index]

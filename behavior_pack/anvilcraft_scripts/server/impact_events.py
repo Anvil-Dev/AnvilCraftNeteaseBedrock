@@ -300,9 +300,7 @@ class ImpactEvents(object):
         self._logistics.advance(self._tick)
         self._automation.advance(self._tick)
         if self._tick % 300 == 0:
-            for player, session in self._menu.sessions.items():
-                if session[1] <= self._tick:
-                    del self._menu.sessions[player]
+            self._menu.expire()
         self._drop_work.tick(self._tick)
         self._block_work.tick(self._tick)
         for entity, fall in self._vanilla.items():

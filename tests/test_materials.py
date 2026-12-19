@@ -28,6 +28,25 @@ class MaterialTests(LogisticsFixture, unittest.TestCase):
         self.assertEqual(self.item("coal", 1), self.world.carried)
         self.assertEqual(32, len(self.contents(self.pos)))
 
+    def test_idle_crate_refreshes_before_accepting_another_withdrawal(self):
+        self.cell(self.pos, CRATE)
+        self.record(self.pos, self.item("emerald", 11))
+        menu = self.events._menu
+        menu.open("player", 0, self.pos, CRATE)
+        stale = dict(playerId="player", token=self.world.messages[-1][2]["token"], index=1)
+        self.world.GetPlayerList = lambda: ["player"]
+        self.events._tick = 1199
+        self.events._advance()
+        self.record(self.pos, self.item("diamond", 5))
+        menu.choose(stale)
+        fresh = self.world.messages[-1][2]
+        self.assertNotEqual(stale["token"], fresh["token"])
+        self.assertIn("diamond", fresh["labels"][1])
+        menu.choose(stale)
+        self.assertEqual([self.item("diamond", 5)], self.contents(self.pos))
+        menu.choose(dict(stale, token=fresh["token"]))
+        self.assertFalse(self.contents(self.pos))
+
     def test_changed_hand_invalidates_selection_and_consumes_token(self):
         self.cell(self.pos, CRATE)
         menu = self.events._menu
