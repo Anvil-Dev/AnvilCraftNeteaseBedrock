@@ -40,26 +40,30 @@
                                     -53
                                 ],
                                 "$button_text": "",
-                                "$pressed_button_name": "button.anvilcraft_machine_0",
-                                "controls": [
-                                    {
-                                        "caption": {
-                                            "type": "label",
-                                            "text": "",
-                                            "size": [
-                                                149,
-                                                18
-                                            ],
-                                            "color": [
-                                                0.15,
-                                                0.15,
-                                                0.15
-                                            ],
-                                            "text_alignment": "center",
-                                            "layer": 12
-                                        }
-                                    }
-                                ]
+                                "$pressed_button_name": "button.anvilcraft_machine_0"
+                            }
+                        },
+                        {
+                            "caption0": {
+                                "type": "label",
+                                "text": "",
+                                "size": [
+                                    149,
+                                    18
+                                ],
+                                "color": [
+                                    0.15,
+                                    0.15,
+                                    0.15
+                                ],
+                                "text_alignment": "center",
+                                "layer": 12,
+                                "offset": [
+                                    -80,
+                                    -53
+                                ],
+                                "localize": false,
+                                "enable_scissor_test": true
                             }
                         },
                         {
@@ -73,26 +77,30 @@
                                     -53
                                 ],
                                 "$button_text": "",
-                                "$pressed_button_name": "button.anvilcraft_machine_1",
-                                "controls": [
-                                    {
-                                        "caption": {
-                                            "type": "label",
-                                            "text": "",
-                                            "size": [
-                                                149,
-                                                18
-                                            ],
-                                            "color": [
-                                                0.15,
-                                                0.15,
-                                                0.15
-                                            ],
-                                            "text_alignment": "center",
-                                            "layer": 12
-                                        }
-                                    }
-                                ]
+                                "$pressed_button_name": "button.anvilcraft_machine_1"
+                            }
+                        },
+                        {
+                            "caption1": {
+                                "type": "label",
+                                "text": "",
+                                "size": [
+                                    149,
+                                    18
+                                ],
+                                "color": [
+                                    0.15,
+                                    0.15,
+                                    0.15
+                                ],
+                                "text_alignment": "center",
+                                "layer": 12,
+                                "offset": [
+                                    80,
+                                    -53
+                                ],
+                                "localize": false,
+                                "enable_scissor_test": true
                             }
                         },
                         {
@@ -106,26 +114,30 @@
                                     -20
                                 ],
                                 "$button_text": "",
-                                "$pressed_button_name": "button.anvilcraft_machine_2",
-                                "controls": [
-                                    {
-                                        "caption": {
-                                            "type": "label",
-                                            "text": "",
-                                            "size": [
-                                                149,
-                                                18
-                                            ],
-                                            "color": [
-                                                0.15,
-                                                0.15,
-                                                0.15
-                                            ],
-                                            "text_alignment": "center",
-                                            "layer": 12
-                                        }
-                                    }
-                                ]
+                                "$pressed_button_name": "button.anvilcraft_machine_2"
+                            }
+                        },
+                        {
+                            "caption2": {
+                                "type": "label",
+                                "text": "",
+                                "size": [
+                                    149,
+                                    18
+                                ],
+                                "color": [
+                                    0.15,
+                                    0.15,
+                                    0.15
+                                ],
+                                "text_alignment": "center",
+                                "layer": 12,
+                                "offset": [
+                                    -80,
+                                    -20
+                                ],
+                                "localize": false,
+                                "enable_scissor_test": true
                             }
                         },
                         {
@@ -139,26 +151,30 @@
                                     -20
                                 ],
                                 "$button_text": "",
-                                "$pressed_button_name": "button.anvilcraft_machine_3",
-                                "controls": [
-                                    {
-                                        "caption": {
-                                            "type": "label",
-                                            "text": "",
-                                            "size": [
-                                                149,
-                                                18
-                                            ],
-                                            "color": [
-                                                0.15,
-                                                0.15,
-                                                0.15
-                                            ],
-                                            "text_alignment": "center",
-                                            "layer": 12
-                                        }
-                                    }
-                                ]
+                                "$pressed_button_name": "button.anvilcraft_machine_3"
+                            }
+                        },
+                        {
+                            "caption3": {
+                                "type": "label",
+                                "text": "",
+                                "size": [
+                                    149,
+                                    18
+                                ],
+                                "color": [
+                                    0.15,
+                                    0.15,
+                                    0.15
+                                ],
+                                "text_alignment": "center",
+                                "layer": 12,
+                                "offset": [
+                                    80,
+                                    -20
+                                ],
+                                "localize": false,
+                                "enable_scissor_test": true
                             }
                         },
                         {
@@ -172,26 +188,30 @@
                                     13
                                 ],
                                 "$button_text": "",
-                                "$pressed_button_name": "button.anvilcraft_machine_4",
-                                "controls": [
-                                    {
-                                        "caption": {
-                                            "type": "label",
-                                            "text": "",
-                                            "size": [
-                                                149,
-                                                18
-                                            ],
-                                            "color": [
-                                                0.15,
-                                                0.15,
-                                                0.15
-                                            ],
-                                            "text_alignment": "center",
-                                            "layer": 12
-                                        }
-                                    }
-                                ]
+                                "$pressed_button_name": "button.anvilcraft_machine_4"
+                            }
+                        },
+                        {
+                            "caption4": {
+                                "type": "label",
+                                "text": "",
+                                "size": [
+                                    149,
+                                    18
+                                ],
+                                "color": [
+                                    0.15,
+                                    0.15,
+                                    0.15
+                                ],
+                                "text_alignment": "center",
+                                "layer": 12,
+                                "offset": [
+                                    -80,
+                                    13
+                                ],
+                                "localize": false,
+                                "enable_scissor_test": true
                             }
                         },
                         {
@@ -205,26 +225,30 @@
                                     13
                                 ],
                                 "$button_text": "",
-                                "$pressed_button_name": "button.anvilcraft_machine_5",
-                                "controls": [
-                                    {
-                                        "caption": {
-                                            "type": "label",
-                                            "text": "",
-                                            "size": [
-                                                149,
-                                                18
-                                            ],
-                                            "color": [
-                                                0.15,
-                                                0.15,
-                                                0.15
-                                            ],
-                                            "text_alignment": "center",
-                                            "layer": 12
-                                        }
-                                    }
-                                ]
+                                "$pressed_button_name": "button.anvilcraft_machine_5"
+                            }
+                        },
+                        {
+                            "caption5": {
+                                "type": "label",
+                                "text": "",
+                                "size": [
+                                    149,
+                                    18
+                                ],
+                                "color": [
+                                    0.15,
+                                    0.15,
+                                    0.15
+                                ],
+                                "text_alignment": "center",
+                                "layer": 12,
+                                "offset": [
+                                    80,
+                                    13
+                                ],
+                                "localize": false,
+                                "enable_scissor_test": true
                             }
                         },
                         {
@@ -238,26 +262,30 @@
                                     46
                                 ],
                                 "$button_text": "",
-                                "$pressed_button_name": "button.anvilcraft_machine_6",
-                                "controls": [
-                                    {
-                                        "caption": {
-                                            "type": "label",
-                                            "text": "",
-                                            "size": [
-                                                149,
-                                                18
-                                            ],
-                                            "color": [
-                                                0.15,
-                                                0.15,
-                                                0.15
-                                            ],
-                                            "text_alignment": "center",
-                                            "layer": 12
-                                        }
-                                    }
-                                ]
+                                "$pressed_button_name": "button.anvilcraft_machine_6"
+                            }
+                        },
+                        {
+                            "caption6": {
+                                "type": "label",
+                                "text": "",
+                                "size": [
+                                    149,
+                                    18
+                                ],
+                                "color": [
+                                    0.15,
+                                    0.15,
+                                    0.15
+                                ],
+                                "text_alignment": "center",
+                                "layer": 12,
+                                "offset": [
+                                    -80,
+                                    46
+                                ],
+                                "localize": false,
+                                "enable_scissor_test": true
                             }
                         },
                         {
@@ -271,26 +299,30 @@
                                     46
                                 ],
                                 "$button_text": "",
-                                "$pressed_button_name": "button.anvilcraft_machine_7",
-                                "controls": [
-                                    {
-                                        "caption": {
-                                            "type": "label",
-                                            "text": "",
-                                            "size": [
-                                                149,
-                                                18
-                                            ],
-                                            "color": [
-                                                0.15,
-                                                0.15,
-                                                0.15
-                                            ],
-                                            "text_alignment": "center",
-                                            "layer": 12
-                                        }
-                                    }
-                                ]
+                                "$pressed_button_name": "button.anvilcraft_machine_7"
+                            }
+                        },
+                        {
+                            "caption7": {
+                                "type": "label",
+                                "text": "",
+                                "size": [
+                                    149,
+                                    18
+                                ],
+                                "color": [
+                                    0.15,
+                                    0.15,
+                                    0.15
+                                ],
+                                "text_alignment": "center",
+                                "layer": 12,
+                                "offset": [
+                                    80,
+                                    46
+                                ],
+                                "localize": false,
+                                "enable_scissor_test": true
                             }
                         },
                         {
@@ -304,8 +336,7 @@
                                     86
                                 ],
                                 "$button_text": "关闭",
-                                "$pressed_button_name": "button.anvilcraft_machine_8",
-                                "controls": []
+                                "$pressed_button_name": "button.anvilcraft_machine_8"
                             }
                         }
                     ]

@@ -5,6 +5,7 @@
 import mod.client.extraClientApi as client_api
 
 from anvilcraft_scripts.client.visual_events import VisualEvents
+from anvilcraft_scripts.client.machine_panel import MachinePanel
 
 
 class VisualsSystem(client_api.GetClientSystemCls()):
@@ -34,7 +35,11 @@ class VisualsSystem(client_api.GetClientSystemCls()):
             args["cancel"] = True
 
     def _panel(self, args):
-        client_api.PushScreen("AnvilCraft", "MachinePanel", args)
+        screen = client_api.GetTopScreen()
+        if isinstance(screen, MachinePanel):
+            screen.refresh(args)
+        else:
+            client_api.PushScreen("AnvilCraft", "MachinePanel", args)
 
     def _wheel(self, args):
         client_api.PushScreen("AnvilCraft", "HammerWheel", args)
