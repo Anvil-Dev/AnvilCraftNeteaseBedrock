@@ -97,8 +97,8 @@ def main(upstream):
         description = {"identifier": identifier, "category": "none" if hidden else "construction"}
         components = {
             "minecraft:destroy_time": 5.0,
-            "minecraft:explosion_resistance": 6.0,
-            "minecraft:loot": "loot_tables/blocks/" + name + ".json",
+            "minecraft:explosion_resistance": {"resistance": 6.0},
+            "minecraft:loot": {"table": "loot_tables/blocks/" + name + ".json"},
             "netease:listen_block_remove": {"value": True},
             "netease:block_entity": {"tick": not held, "movable": False},
             "minecraft:block_light_absorption": 0,
@@ -123,7 +123,6 @@ def main(upstream):
             components["minecraft:destroy_time"] = 0.0
             if name == "block_comparator":
                 components["netease:water_source"] = {"value": True}
-                components["netease:water_destory"] = {"value": False}
             else:
                 box = {"min": [0, 0, 0], "max": [1, 0.25, 1]}
                 components["netease:aabb"] = {"collision": box, "clip": box}
@@ -144,7 +143,6 @@ def main(upstream):
         if name == "crab_trap":
             components["netease:random_tick"] = {"enable": True, "tick_to_script": True}
             components["netease:water_source"] = {"value": True}
-            components["netease:water_destory"] = {"value": False}
             components["netease:solid"] = {"value": False}
         if name == "block_placer":
             components["netease:solid"] = {"value": False}
@@ -153,14 +151,14 @@ def main(upstream):
             components["netease:aabb"] = {"collision": boxes, "clip": boxes}
         if name == "crate":
             components["minecraft:destroy_time"] = 2.0
-            components["minecraft:explosion_resistance"] = 3.0
+            components["minecraft:explosion_resistance"]["resistance"] = 3.0
         if name == "redstone_wire":
             components["minecraft:destroy_time"] = 0.0
             components["netease:solid"] = {"value": False}
             components["netease:aabb"] = {"collision": {"min": [0, 0, 0], "max": [0, 0, 0]},
                                         "clip": {"min": [0, 0, 0], "max": [1, 1, 0.125]}}
         if name == "block_devourer":
-            components["minecraft:explosion_resistance"] = 1200
+            components["minecraft:explosion_resistance"]["resistance"] = 1200
             components["netease:tier"] = {"digger": "pickaxe", "destroy_special": True, "level": 1}
             components["netease:solid"] = {"value": False}
             box = {"min": [0, 0, 0.5], "max": [1, 1, 1]}
@@ -174,7 +172,6 @@ def main(upstream):
             components["netease:tier"] = {"digger": "pickaxe", "destroy_special": True, "level": 0}
         if identifier in SIMPLE_FORMS:
             components["netease:water_source"] = {"value": True}
-            components["netease:water_destory"] = {"value": False}
             components["netease:can_built_over"] = {"value": False}
         if held:
             components["netease:face_directional"] = {"type": "direction"}
@@ -188,7 +185,6 @@ def main(upstream):
                      {"min": [0.3125, 0, 0.6875], "max": [0.6875, 1, 1]}]
             components["netease:aabb"] = {"collision": boxes, "clip": {"min": [0, 0, 0], "max": [1, 1, 1]}}
             components["netease:water_source"] = {"value": True}
-            components["netease:water_destory"] = {"value": False}
             components["netease:solid"] = {"value": False}
         if held:
             particle = "anvilcraft_block_anvil"

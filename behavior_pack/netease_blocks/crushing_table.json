@@ -6,7 +6,9 @@
             "identifier": "anvilcraft:crushing_table"
         },
         "components": {
-            "minecraft:explosion_resistance": 6.0,
+            "minecraft:explosion_resistance": {
+                "resistance": 6.0
+            },
             "netease:block_entity": {
                 "tick": true,
                 "movable": false
@@ -138,6 +140,9 @@
                 ]
             },
             "minecraft:destroy_time": 2.0,
+            "netease:water_source": {
+                "value": true
+            },
             "netease:render_layer": {
                 "value": "alpha"
             },
@@ -145,7 +150,9 @@
             "netease:listen_block_remove": {
                 "value": true
             },
-            "minecraft:loot": "loot_tables/blocks/crushing_table.json",
+            "minecraft:loot": {
+                "table": "loot_tables/blocks/crushing_table.json"
+            },
             "netease:solid": {
                 "value": false
             }

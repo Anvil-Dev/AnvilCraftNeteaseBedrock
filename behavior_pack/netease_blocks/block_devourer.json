@@ -51,11 +51,15 @@
             "netease:listen_block_remove": {
                 "value": true
             },
-            "minecraft:loot": "loot_tables/blocks/block_devourer.json",
+            "minecraft:loot": {
+                "table": "loot_tables/blocks/block_devourer.json"
+            },
             "netease:face_directional": {
                 "type": "facing_direction"
             },
-            "minecraft:explosion_resistance": 1200,
+            "minecraft:explosion_resistance": {
+                "resistance": 1200
+            },
             "minecraft:destroy_time": 5.0,
             "netease:redstone": {
                 "type": "consumer"

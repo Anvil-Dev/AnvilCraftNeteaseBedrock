@@ -14,11 +14,15 @@
             "netease:listen_block_remove": {
                 "value": true
             },
-            "minecraft:loot": "loot_tables/blocks/held_anvil.json",
+            "minecraft:loot": {
+                "table": "loot_tables/blocks/held_anvil.json"
+            },
             "netease:face_directional": {
                 "type": "direction"
             },
-            "minecraft:explosion_resistance": 6.0,
+            "minecraft:explosion_resistance": {
+                "resistance": 6.0
+            },
             "minecraft:destroy_time": 5.0,
             "netease:aabb": {
                 "collision": {

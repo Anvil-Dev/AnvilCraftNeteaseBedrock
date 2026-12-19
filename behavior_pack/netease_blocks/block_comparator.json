@@ -13,9 +13,6 @@
             "netease:solid": {
                 "value": false
             },
-            "netease:water_destory": {
-                "value": false
-            },
             "netease:neighborchanged_sendto_script": {
                 "value": true
             },
@@ -23,11 +20,15 @@
             "netease:listen_block_remove": {
                 "value": true
             },
-            "minecraft:loot": "loot_tables/blocks/block_comparator.json",
+            "minecraft:loot": {
+                "table": "loot_tables/blocks/block_comparator.json"
+            },
             "netease:face_directional": {
                 "type": "facing_direction"
             },
-            "minecraft:explosion_resistance": 6.0,
+            "minecraft:explosion_resistance": {
+                "resistance": 6.0
+            },
             "minecraft:destroy_time": 0.0,
             "netease:water_source": {
                 "value": true

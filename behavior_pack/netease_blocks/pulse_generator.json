@@ -46,11 +46,15 @@
             "netease:listen_block_remove": {
                 "value": true
             },
-            "minecraft:loot": "loot_tables/blocks/pulse_generator.json",
+            "minecraft:loot": {
+                "table": "loot_tables/blocks/pulse_generator.json"
+            },
             "netease:face_directional": {
                 "type": "facing_direction"
             },
-            "minecraft:explosion_resistance": 6.0,
+            "minecraft:explosion_resistance": {
+                "resistance": 6.0
+            },
             "minecraft:destroy_time": 0.0,
             "netease:redstone": {
                 "type": "consumer"

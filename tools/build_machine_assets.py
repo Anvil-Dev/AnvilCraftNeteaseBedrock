@@ -37,12 +37,13 @@ def main():
         identifier = "anvilcraft:" + name
         components = {
             "minecraft:destroy_time": 2.0,
-            "minecraft:explosion_resistance": 6.0,
+            "minecraft:explosion_resistance": {"resistance": 6.0},
             "minecraft:block_light_absorption": 0,
-            "minecraft:loot": "loot_tables/blocks/" + name + ".json",
+            "minecraft:loot": {"table": "loot_tables/blocks/" + name + ".json"},
             "netease:block_entity": {"tick": True, "movable": False},
             "netease:listen_block_remove": {"value": True},
             "netease:solid": {"value": False},
+            "netease:water_source": {"value": True},
             "netease:render_layer": {"value": "alpha"},
             "netease:aabb": {},
         }

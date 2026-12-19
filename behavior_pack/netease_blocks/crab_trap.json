@@ -10,9 +10,6 @@
                 "tick": true,
                 "movable": false
             },
-            "netease:water_destory": {
-                "value": false
-            },
             "netease:solid": {
                 "value": false
             },
@@ -26,11 +23,15 @@
             "netease:listen_block_remove": {
                 "value": true
             },
-            "minecraft:loot": "loot_tables/blocks/crab_trap.json",
+            "minecraft:loot": {
+                "table": "loot_tables/blocks/crab_trap.json"
+            },
             "netease:face_directional": {
                 "type": "facing_direction"
             },
-            "minecraft:explosion_resistance": 6.0,
+            "minecraft:explosion_resistance": {
+                "resistance": 6.0
+            },
             "netease:random_tick": {
                 "enable": true,
                 "tick_to_script": true

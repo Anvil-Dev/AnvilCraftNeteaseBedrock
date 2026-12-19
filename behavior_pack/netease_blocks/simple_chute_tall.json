@@ -69,9 +69,6 @@
                 "destroy_special": true,
                 "level": 0
             },
-            "netease:water_destory": {
-                "value": false
-            },
             "netease:solid": {
                 "value": false
             },
@@ -88,11 +85,15 @@
             "netease:listen_block_remove": {
                 "value": true
             },
-            "minecraft:loot": "loot_tables/blocks/simple_chute_tall.json",
+            "minecraft:loot": {
+                "table": "loot_tables/blocks/simple_chute_tall.json"
+            },
             "netease:face_directional": {
                 "type": "facing_direction"
             },
-            "minecraft:explosion_resistance": 6.0,
+            "minecraft:explosion_resistance": {
+                "resistance": 6.0
+            },
             "minecraft:destroy_time": 5.0,
             "netease:water_source": {
                 "value": true

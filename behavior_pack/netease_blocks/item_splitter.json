@@ -22,11 +22,15 @@
             "netease:listen_block_remove": {
                 "value": true
             },
-            "minecraft:loot": "loot_tables/blocks/item_splitter.json",
+            "minecraft:loot": {
+                "table": "loot_tables/blocks/item_splitter.json"
+            },
             "netease:face_directional": {
                 "type": "facing_direction"
             },
-            "minecraft:explosion_resistance": 6.0,
+            "minecraft:explosion_resistance": {
+                "resistance": 6.0
+            },
             "minecraft:destroy_time": 5.0
         }
     }
