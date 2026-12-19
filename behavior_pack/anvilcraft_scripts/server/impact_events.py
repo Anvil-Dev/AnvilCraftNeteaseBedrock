@@ -85,33 +85,34 @@ class ImpactEvents(object):
         self._menu = MachineMenu(self._automation)
         system.ListenForEvent("AnvilCraft", "Visuals", "MachineAction", self._menu, self._menu.choose)
         self._hammer = Hammer(self._api, system, self._stations, self._logistics, self._process)
-        for event, callback in (
-            ("StartDestroyBlockServerEvent", self._hammer.hit),
-            ("ServerPlayerTryDestroyBlockEvent", self._hammer.hit),
-            ("LoadServerAddonScriptsAfter", self._load_tags),
-            ("HeavyBlockStartFallingServerEvent", self._start),
-            ("FallingBlockReturnHeavyBlockServerEvent", self._land),
-            ("FallingBlockBreakServerEvent", self._break),
-            ("AddEntityServerEvent", self._add_entity),
-            ("OnGroundServerEvent", self._on_ground),
-            ("EntityRemoveEvent", self._remove_entity),
-            ("ChunkAcquireDiscardedServerEvent", self._unload),
-            ("OnScriptTickServer", self._advance),
-            ("ServerBlockUseEvent", self._machine_use),
-            ("BlockRandomTickServerEvent", self._random_tick),
-            ("ServerItemTryUseEvent", self._use_item),
-            ("ServerItemUseOnEvent", self._hand.use),
-            ("ServerBlockEntityTickEvent", self._machine_tick),
-            ("BlockRemoveServerEvent", self._machine_remove),
-            ("BlockStrengthChangedServerEvent", self._magnets.signal),
-            ("ServerEntityTryPlaceBlockEvent", self._logistics.placement.place),
-            ("OnEntityInsideBlockServerEvent", self._logistics.inside),
-            ("BlockNeighborChangedServerEvent", self._logistics.changed),
-            ("ServerPlaceBlockEntityEvent", self._logistics.changed),
-            ("InventoryItemChangedServerEvent", self._logistics.inventory_changed),
+        # 网易按监听实例和方法名分派事件，跨对象回调必须注册到方法所属的实例。
+        for event, listener, callback in (
+            ("StartDestroyBlockServerEvent", self._hammer, self._hammer.hit),
+            ("ServerPlayerTryDestroyBlockEvent", self._hammer, self._hammer.hit),
+            ("LoadServerAddonScriptsAfter", self, self._load_tags),
+            ("HeavyBlockStartFallingServerEvent", self, self._start),
+            ("FallingBlockReturnHeavyBlockServerEvent", self, self._land),
+            ("FallingBlockBreakServerEvent", self, self._break),
+            ("AddEntityServerEvent", self, self._add_entity),
+            ("OnGroundServerEvent", self, self._on_ground),
+            ("EntityRemoveEvent", self, self._remove_entity),
+            ("ChunkAcquireDiscardedServerEvent", self, self._unload),
+            ("OnScriptTickServer", self, self._advance),
+            ("ServerBlockUseEvent", self, self._machine_use),
+            ("BlockRandomTickServerEvent", self, self._random_tick),
+            ("ServerItemTryUseEvent", self, self._use_item),
+            ("ServerItemUseOnEvent", self._hand, self._hand.use),
+            ("ServerBlockEntityTickEvent", self, self._machine_tick),
+            ("BlockRemoveServerEvent", self, self._machine_remove),
+            ("BlockStrengthChangedServerEvent", self._magnets, self._magnets.signal),
+            ("ServerEntityTryPlaceBlockEvent", self._logistics.placement, self._logistics.placement.place),
+            ("OnEntityInsideBlockServerEvent", self._logistics, self._logistics.inside),
+            ("BlockNeighborChangedServerEvent", self._logistics, self._logistics.changed),
+            ("ServerPlaceBlockEntityEvent", self._logistics, self._logistics.changed),
+            ("InventoryItemChangedServerEvent", self._logistics, self._logistics.inventory_changed),
         ):
             system.ListenForEvent(self._api.GetEngineNamespace(), self._api.GetEngineSystemName(),
-                                  event, self, callback)
+                                  event, listener, callback)
         system.ListenForEvent("AnvilCraft", "Visuals", "HammerDirection", self._hammer, self._hammer.choose)
         system.ListenForEvent("AnvilCraft", "Visuals", REQUEST_EVENT, self._magnets, self._magnets.request_visual)
 

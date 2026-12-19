@@ -74,6 +74,8 @@ class Engine(object):
         return self
 
     def ListenForEvent(self, namespace, system, name, listener, callback):
+        if callback.im_self is not listener:
+            raise ValueError("事件监听实例与回调所属实例不一致: %s" % name)
         self.callbacks[name] = callback
 
     def GetEngineCompFactory(self):
