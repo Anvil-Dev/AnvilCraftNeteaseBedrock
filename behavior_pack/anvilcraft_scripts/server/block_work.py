@@ -44,8 +44,11 @@ class BlockWork(object):
         if not self._factory.CreateChunkSource(self._level).CheckChunkState(dim, tuple(pos)):
             return None
         block = self._blocks.GetBlockNew(tuple(pos), dim)
-        states = self._states.GetBlockStates(tuple(pos), dim)
-        if block is None or states is None:
+        if not block:
+            return None
+        # 网易 3.10 对已加载的空气返回空指针。只有方块身份已确认时才把它视为空状态。
+        states = {} if block["name"] == "minecraft:air" else self._states.GetBlockStates(tuple(pos), dim)
+        if states is None:
             return None
         result = {"name": block["name"], "states": dict(states)}
         if block["name"] == "minecraft:cauldron":

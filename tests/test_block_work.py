@@ -43,6 +43,8 @@ class BlockWorkshop(Engine):
     def GetBlockStates(self, pos, dim):
         if not self.CheckChunkState(dim, pos):
             return None
+        if self.cells.get((dim, pos)) == "minecraft:air":
+            return None
         return copy.deepcopy(self.block_states.get((dim, pos), {}))
 
     def GetBlockEntityData(self, dim, pos):
@@ -132,6 +134,7 @@ class BlockWorkTests(unittest.TestCase):
                 self.fall()
                 self.assertEqual("minecraft:air", self.world.cells[1, self.upper], upper)
                 self.assertEqual(result, self.world.cells[1, self.lower], upper)
+                self.assertFalse(self.world.save.get(self.events._block_work.KEY), upper)
 
     def test_compression_precedes_crushing_and_failed_write_does_not_fall_through(self):
         CRUSH_RESULTS["minecraft:stone"] = "minecraft:cobblestone"
